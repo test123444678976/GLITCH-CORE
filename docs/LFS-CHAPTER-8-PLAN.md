@@ -68,3 +68,20 @@ The general workflow run #394 completed successfully on 2026-11-28:
 - MATE configuration validation run #200 also completed successfully (run ID `46145242550`).
 
 These results validate source/configuration checks and selected host-side component builds. They do **not** mean that Zlib or Bzip2 has been built inside the LFS root, that the full LFS Chapter 8 is complete, or that a graphical ISO exists. The Chapter 8.6 Zlib workflow still requires a manual dispatch using the successful Glibc run ID `46009716834`. Chapter 8.7 Bzip2 remains gated on a verified Zlib checkpoint.
+
+## Verified CI validation — 2026-11-29
+
+The general workflow run #397 completed successfully on 2026-11-29:
+
+- Run ID: `46274300581`
+- The native dpkg/APT source build, staging audit, and host smoke tests completed successfully.
+- The pinned xorgproto, xtrans, and libdrm component builds completed successfully.
+- The MATE/package-manager/script validation job and graphical build-host preflight completed successfully.
+- The workflow uploaded five artifacts: bootstrap components, libdrm, xtrans, xorgproto, and native dpkg/APT staging.
+- Separate MATE configuration validation run #202 completed successfully (run ID `46274300548`).
+
+These remain host-side component builds, staging artifacts, and configuration validations. The LFS Chapter 5 preparation, Chapter 5 cross-toolchain, and rescue ISO jobs were skipped. They do not prove a complete installed LFS rootfs, functional APT inside GLITCH//CORE, or a bootable graphical desktop.
+
+The Bzip2 checkpoint marker was also corrected so the builder writes the exact filename expected by its workflow. Its regression test now checks the marker name. This is a script-level correction; Chapter 8.7 still must wait for a successful Chapter 8.6 Zlib checkpoint.
+
+Chapter 8.6 Zlib remains the next real LFS build and still requires manual dispatch with source run ID `46009716834`.

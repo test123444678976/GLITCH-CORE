@@ -56,3 +56,15 @@ Chapter 8.6 is Zlib 1.3.2. The builder, preflight regression test, and manual wo
 
 To continue, manually dispatch the Zlib workflow and supply the successful Glibc source run ID `46009716834`. The workflow must restore and verify the Chapter 8.5 artifact before it starts the Zlib build. Do not start Chapter 8.7 Bzip2 until the Zlib workflow uploads its verified checkpoint.
 
+## Verified CI validation — 2026-11-28
+
+The general workflow run #394 completed successfully on 2026-11-28:
+
+- Run ID: `46145242537`
+- The validation job executed the Zlib and Bzip2 preflight regression tests successfully.
+- The LFS Chapter 8 manifest validator accepted all 80 package entries.
+- Native dpkg/APT source staging audit passed.
+- Separate CI artifacts were uploaded for X.Org protocol headers, xtrans, libdrm, native dpkg/APT staging, and the collected bootstrap components.
+- MATE configuration validation run #200 also completed successfully (run ID `46145242550`).
+
+These results validate source/configuration checks and selected host-side component builds. They do **not** mean that Zlib or Bzip2 has been built inside the LFS root, that the full LFS Chapter 8 is complete, or that a graphical ISO exists. The Chapter 8.6 Zlib workflow still requires a manual dispatch using the successful Glibc run ID `46009716834`. Chapter 8.7 Bzip2 remains gated on a verified Zlib checkpoint.

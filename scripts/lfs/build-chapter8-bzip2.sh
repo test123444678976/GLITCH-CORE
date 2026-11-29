@@ -5,7 +5,7 @@ if [[ "${1:-}" == --check-only ]]; then CHECK_ONLY=1; shift; fi
 [[ $# == 1 ]] || { echo "Usage: $0 [--check-only] /absolute/LFS" >&2; exit 2; }
 INPUT=$1 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 ARCHIVE=bzip2-1.0.8.tar.gz PATCH=bzip2-1.0.8-install_docs-1.patch
-MARKER=.glitchcore-ch8-bzip2-complete 
+MARKER=.glitchcore-ch8-bzip2-complete
 fail(){ echo "ERROR: $*" >&2; exit 1; }
 [[ "$INPUT" == /* && -d "$INPUT" && ! -L "$INPUT" ]] || fail "Unsafe LFS root."
 LFS="$(realpath -e "$INPUT")"; [[ "$LFS" != / ]] || fail "Refusing host root."

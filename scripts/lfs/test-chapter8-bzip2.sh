@@ -9,6 +9,7 @@ grep -Fq 'run-id: ${{ inputs.source_run_id }}' "$WORKFLOW" || fail "Bzip2 workfl
 grep -Fq 'SOURCE_RUN_ID: ${{ inputs.source_run_id }}' "$WORKFLOW" || fail "Bzip2 workflow does not validate its source run ID."
 grep -Fq '[[ "$SOURCE_RUN_ID" =~ ^[0-9]+$ ]]' "$WORKFLOW" || fail "Bzip2 workflow accepts non-numeric source run IDs."
 bash -n "$BUILDER" || fail "Invalid builder syntax."
+grep -Fxq "MARKER=.glitchcore-ch8-bzip2-complete" "$BUILDER" || fail "Bzip2 checkpoint marker name contains unexpected characters."
 T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
 L="$T/lfs"; mkdir -p "$L"/{sources,tools,etc,usr/bin,usr/lib,dev,proc,sys,run}
 for m in .glitchcore-chapter7-temporary-tools-complete .glitchcore-ch8-man-pages-complete .glitchcore-ch8-iana-etc-complete .glitchcore-ch8-glibc-complete .glitchcore-ch8-zlib-complete; do touch "$L/tools/$m"; done

@@ -82,7 +82,10 @@ jobs:
           archive="$GITHUB_WORKSPACE/work-lfs/glitch-core-lfs-chapter8-zlib-x86_64.tar.gz"
           sudo bash scripts/lfs/package-chapter8-checkpoint.sh "$GITHUB_WORKSPACE/work-lfs" "$archive" "$(id -u)" "$(id -g)" ".glitchcore-ch8-zlib-complete"
           test -s "$archive"
-          tar -tzf "$archive" | grep -Fxq "lfs/tools/.glitchcore-ch8-zlib-complete"
+          listing="$(mktemp)"
+          trap 'rm -f "$listing"' EXIT
+          tar -tzf "$archive" > "$listing"
+          grep -Fxq "lfs/tools/.glitchcore-ch8-zlib-complete" "$listing"
       - name: Upload Chapter 8.6 checkpoint
         uses: actions/upload-artifact@v4
         with:

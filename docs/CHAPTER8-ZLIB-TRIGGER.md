@@ -9,3 +9,5 @@ The source run ID is pinned to the successful Glibc run for this automatic trigg
 Do not start Chapter 8.7 Bzip2 until the Zlib workflow completes successfully and publishes `glitch-core-lfs-chapter8-zlib-x86_64`.
 
 Reference: https://www.linuxfromscratch.org/lfs/view/stable-systemd/chapter08/zlib.html
+
+The regression test accepts both supported source-run-ID wiring forms: a direct `inputs.source_run_id` artifact input, or the workflow's `SOURCE_RUN_ID` environment variable passed to `actions/download-artifact`. The test checks the YAML expressions as literal text so Bash cannot interpret GitHub Actions `${{ ... }}` expressions as shell substitutions.

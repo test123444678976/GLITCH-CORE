@@ -1,10 +1,14 @@
 name: GLITCH//CORE LFS Chapter 8.6 Zlib
 on:
+  push:
+    branches: [ feature/mate-desktop ]
+    paths: [ "docs/CHAPTER8-ZLIB-TRIGGER.md" ]
   workflow_dispatch:
     inputs:
       source_run_id:
         description: "Successful Chapter 8.5 Glibc run with its checkpoint artifact"
         required: true
+        default: "46410464207"
         type: string
       jobs:
         description: "Parallel jobs inside LFS chroot"
@@ -25,17 +29,16 @@ jobs:
     env:
       LFS: ${{ github.workspace }}/work-lfs/lfs
       JOBS: ${{ inputs.jobs || '2' }}
+      SOURCE_RUN_ID: ${{ inputs.source_run_id || '46410464207' }}
     steps:
       - name: Checkout feature branch
         uses: actions/checkout@v4
         with:
           ref: feature/mate-desktop
       - name: Validate source run ID
-        env:
-          SOURCE_RUN_ID: ${{ inputs.source_run_id }}
         run: |
           set -Eeuo pipefail
-          [[ "$SOURCE_RUN_ID" =~ ^[0-9]+$ ]] || { echo "source_run_id must be a numeric successful Glibc run ID." >&2; exit 2; }
+          [[ "$SOURCE_RUN_ID" =~ ^[0-9]+$ ]] || { echo "SOURCE_RUN_ID must be a numeric successful Glibc run ID." >&2; exit 2; }
       - name: Download Chapter 8.5 checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -43,7 +46,7 @@ jobs:
           path: work-lfs
           github-token: ${{ github.token }}
           repository: ${{ github.repository }}
-          run-id: ${{ inputs.source_run_id }}
+          run-id: ${{ env.SOURCE_RUN_ID }}
       - name: Restore and verify Chapter 8.5
         run: |
           set -Eeuo pipefail

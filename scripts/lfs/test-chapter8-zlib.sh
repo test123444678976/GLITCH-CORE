@@ -4,7 +4,11 @@ ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 fail(){ echo "ERROR: $*" >&2; exit 1; }
 WORKFLOW="$ROOT/.github/workflows/lfs-chapter8-zlib.yml"
 [[ -s "$WORKFLOW" ]] || fail "Zlib workflow is missing or empty."
-grep -Fq 'run-id: ${{ inputs.source_run_id }}' "$WORKFLOW" || fail "Zlib workflow does not use the supplied source run ID."
+if ! grep -Fq 'run-id: ${{ inputs.source_run_id }}' "$WORKFLOW" &&
+   ! { grep -Fq "SOURCE_RUN_ID: ${{ inputs.source_run_id || '46410464207' }}" "$WORKFLOW" &&
+       grep -Fq 'run-id: ${{ env.SOURCE_RUN_ID }}' "$WORKFLOW"; }; then
+  fail "Zlib workflow does not pass the supplied source run ID to artifact download."
+fi
 if grep -Fq "45616626689" "$WORKFLOW"; then fail "Stale failed Glibc run ID remains in Zlib workflow."; fi
 BUILDER="$ROOT/scripts/lfs/build-chapter8-zlib.sh"
 bash -n "$BUILDER" || fail "Invalid builder syntax."

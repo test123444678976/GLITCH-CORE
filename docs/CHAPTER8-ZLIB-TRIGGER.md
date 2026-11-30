@@ -1,15 +1,11 @@
-# GLITCH//CORE LFS Chapter 8.6 — Zlib 1.3.2
+# GLITCH//CORE — LFS Chapter 8.6 Zlib trigger
 
-This manually dispatched workflow continues the official LFS 13.1-systemd Chapter 8 sequence after a successful Chapter 8.5 Glibc checkpoint.
+This file starts the Chapter 8.6 Zlib build on `feature/mate-desktop`.
 
-## Gates
+The workflow restores the verified Chapter 8.5 Glibc checkpoint from run `46410464207`, checks its completion markers and provenance, runs the Zlib regression/preflight tests, builds Zlib 1.3.2 inside the LFS chroot, verifies the shared library and headers, then uploads a Chapter 8.6 checkpoint.
 
-- Restore the glitch-core-lfs-chapter8-glibc-x86_64 artifact from a successful Glibc workflow run.
-- Verify Chapter 7, Man-pages, IANA-etc, and Glibc checkpoint markers.
-- Verify the official LFS source archive against the rootfs sources/md5sums manifest.
-- Run shell/preflight regression tests.
-- Build Zlib inside the target LFS chroot using the LFS recipe: ./configure --prefix=/usr, make, make check, make install, then remove /usr/lib/libz.a.
-- Verify libz.so, zlib.h, pkg-config metadata, and the successful test log.
-- Publish a Chapter 8.6 checkpoint only after all checks pass.
+The source run ID is pinned to the successful Glibc run for this automatic trigger. Manual workflow dispatch remains available for later checkpoint runs.
 
-The workflow is intentionally manual: it must not start until Chapter 8.5 has produced its verified artifact. It does not modify the default branch or claim a bootable desktop ISO.
+Do not start Chapter 8.7 Bzip2 until the Zlib workflow completes successfully and publishes `glitch-core-lfs-chapter8-zlib-x86_64`.
+
+Reference: https://www.linuxfromscratch.org/lfs/view/stable-systemd/chapter08/zlib.html

@@ -66,6 +66,11 @@ jobs:
           set -Eeuo pipefail
           test -f "$LFS/tools/.glitchcore-ch8-glibc-complete"
           test -s "$LFS/usr/lib/libc.so.6"
+          test -e "$LFS/usr/lib/ld-linux-x86-64.so.2"
+          test -s "$LFS/usr/lib/crt1.o"
+          test -s "$LFS/usr/lib/crti.o"
+          test -s "$LFS/usr/lib/crtn.o"
+          test -s "$LFS/etc/ld.so.conf"
           test -x "$LFS/sbin/ldconfig"
           test -s "$LFS/sources/glibc-2.44-make-check.log"
           grep -Fq "Status: Glibc 2.44 built, full make check completed (only LFS-documented io/tst-lchmod chroot exception permitted), installed and verified inside LFS chroot" "$LFS/CHAPTER-8-BUILD-INFO.txt"

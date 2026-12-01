@@ -78,3 +78,9 @@ The workflow definitions for Bzip2, Xz, LZ4, Zstd, and File are present on `main
 4. Chapter 8.11 File is prepared with checksum/source-layout preflight, required Zstd marker validation, `make check`, install checks, a runtime smoke test, and checkpoint upload.
 5. Keep this plan synchronized with actual Actions run IDs and artifact state; never copy planned or historical IDs into current status.
 6. After the base LFS userspace is sufficiently complete, continue the separate systemd, kernel/boot, package-manager integration, and graphical milestones. Do not conflate these with Chapter 8 package success.
+
+## Cross-project CI validation — 2026-12-01
+
+General CI run #429 (46625264981, commit 48a17b3e130bfcd449cacc9d6154fda0a5cd97ae) completed successfully on feature/mate-desktop. The run validated pinned X.Org protocol headers, xtrans headers, MATE/desktop configuration, native dpkg/APT source builds, libdrm staging, and the combined bootstrap component bundle. It published these non-LFS staging artifacts: glitch-core-native-dpkg-apt-x86_64, glitch-core-bootstrap-components-x86_64, glitch-core-xorgproto-x86_64, glitch-core-xtrans-x86_64, and glitch-core-libdrm-x86_64.
+
+This is a successful integration/CI validation, not a Chapter 8 Bzip2 run and not a complete LFS build. The Chapter 8.7 Bzip2 gate remains unchanged until its manually dispatched workflow produces a successful run and checkpoint.

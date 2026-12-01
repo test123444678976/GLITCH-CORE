@@ -1,10 +1,14 @@
 name: GLITCH//CORE LFS Chapter 8.8 Xz
 on:
+  push:
+    branches: [ feature/mate-desktop ]
+    paths: [ "docs/CHAPTER8-XZ-TRIGGER.md" ]
   workflow_dispatch:
     inputs:
       source_run_id:
         description: "Successful Chapter 8.7 Bzip2 run containing the checkpoint artifact"
         required: true
+        default: "46622543135"
         type: string
 permissions:
   actions: read
@@ -12,6 +16,8 @@ permissions:
 concurrency:
   group: glitchcore-lfs-chapter8-xz
   cancel-in-progress: false
+env:
+  SOURCE_RUN_ID: ${{ inputs.source_run_id || '46622543135' }}
 jobs:
   build-xz:
     name: Restore Chapter 8.7 and build Xz 5.8.3
@@ -26,7 +32,7 @@ jobs:
           ref: feature/mate-desktop
       - name: Validate source run ID
         env:
-          SOURCE_RUN_ID: ${{ inputs.source_run_id }}
+          SOURCE_RUN_ID: ${{ env.SOURCE_RUN_ID }}
         run: |
           set -Eeuo pipefail
           [[ "$SOURCE_RUN_ID" =~ ^[0-9]+$ ]] || { echo "source_run_id must be a numeric successful Bzip2 run ID." >&2; exit 2; }
@@ -37,7 +43,7 @@ jobs:
           path: work-lfs
           github-token: ${{ github.token }}
           repository: ${{ github.repository }}
-          run-id: ${{ inputs.source_run_id }}
+          run-id: ${{ env.SOURCE_RUN_ID }}
       - name: Restore and verify Chapter 8.7
         run: |
           set -Eeuo pipefail

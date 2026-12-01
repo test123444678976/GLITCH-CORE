@@ -45,7 +45,7 @@ The Zlib workflow restored and verified the Glibc checkpoint, built and tested Z
 
 These are real package checkpoints, not a complete LFS system, finished rootfs, bootable graphical ISO, or completed APT integration.
 
-## Current next stage — Chapter 8.7 Bzip2
+## Current execution gate — Chapter 8.7 Bzip2
 
 Workflow: `.github/workflows/lfs-chapter8-bzip2.yml`
 
@@ -66,13 +66,15 @@ The workflow definition is also present on `main` so GitHub Actions can expose t
 | 8.8 | Xz | 5.8.3 | Successful Bzip2 run and checkpoint |
 | 8.9 | LZ4 | 1.10.0 | Successful Xz run and checkpoint |
 | 8.10 | Zstd | 1.5.7 | Successful LZ4 run and checkpoint |
+| 8.11 | File | 5.48 | Successful Zstd run and checkpoint |
 
-The workflow definitions for Bzip2, Xz, LZ4, and Zstd are present on `main` for Actions visibility and use `feature/mate-desktop` for the LFS checkout. The later stages are prepared but must remain gated on the immediately preceding verified artifact.
+The workflow definitions for Bzip2, Xz, LZ4, Zstd, and File are present on `main` for Actions visibility and use `feature/mate-desktop` for the LFS checkout. The File workflow, builder, and preflight regression test have now been added on `feature/mate-desktop`; its dispatch remains gated on a successful Zstd artifact.
 
 ## Next engineering priorities
 
 1. Run Chapter 8.7 Bzip2 and verify its job steps and uploaded checkpoint.
 2. Use the resulting Bzip2 run ID as the source for Chapter 8.8 Xz.
 3. Continue in manifest order, checking each checkpoint before dispatching the next stage.
-4. Keep this plan synchronized with actual Actions run IDs and artifact state; never copy planned or historical IDs into current status.
-5. After the base LFS userspace is sufficiently complete, continue the separate systemd, kernel/boot, package-manager integration, and graphical milestones. Do not conflate these with Chapter 8 package success.
+4. Chapter 8.11 File is prepared with checksum/source-layout preflight, required Zstd marker validation, `make check`, install checks, a runtime smoke test, and checkpoint upload.
+5. Keep this plan synchronized with actual Actions run IDs and artifact state; never copy planned or historical IDs into current status.
+6. After the base LFS userspace is sufficiently complete, continue the separate systemd, kernel/boot, package-manager integration, and graphical milestones. Do not conflate these with Chapter 8 package success.

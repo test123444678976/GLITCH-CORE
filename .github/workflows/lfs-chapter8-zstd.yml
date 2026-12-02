@@ -1,10 +1,15 @@
 name: GLITCH//CORE LFS Chapter 8.10 Zstd
 on:
+  push:
+    branches: [feature/mate-desktop]
+    paths:
+      - docs/CHAPTER8-ZSTD-TRIGGER.md
   workflow_dispatch:
     inputs:
       source_run_id:
         description: "Successful Chapter 8.9 LZ4 run containing the checkpoint artifact"
-        required: true
+        required: false
+        default: SET_AFTER_LZ4_SUCCESS
         type: string
 permissions:
   actions: read
@@ -19,6 +24,7 @@ jobs:
     timeout-minutes: 120
     env:
       LFS: ${{ github.workspace }}/work-lfs/lfs
+      SOURCE_RUN_ID: ${{ inputs.source_run_id || 'SET_AFTER_LZ4_SUCCESS' }}
     steps:
       - name: Checkout feature branch
         uses: actions/checkout@v4
@@ -26,7 +32,6 @@ jobs:
           ref: feature/mate-desktop
       - name: Validate source run ID
         env:
-          SOURCE_RUN_ID: ${{ inputs.source_run_id }}
         run: |
           set -Eeuo pipefail
           [[ "$SOURCE_RUN_ID" =~ ^[0-9]+$ ]] || { echo "source_run_id must be a numeric successful LZ4 run ID." >&2; exit 2; }
@@ -37,7 +42,7 @@ jobs:
           path: work-lfs
           github-token: ${{ github.token }}
           repository: ${{ github.repository }}
-          run-id: ${{ inputs.source_run_id }}
+          run-id: ${{ env.SOURCE_RUN_ID }}
       - name: Restore and verify Chapter 8.9
         run: |
           set -Eeuo pipefail

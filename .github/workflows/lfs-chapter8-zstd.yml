@@ -31,7 +31,6 @@ jobs:
         with:
           ref: feature/mate-desktop
       - name: Validate source run ID
-        env:
         run: |
           set -Eeuo pipefail
           [[ "$SOURCE_RUN_ID" =~ ^[0-9]+$ ]] || { echo "source_run_id must be a numeric successful LZ4 run ID." >&2; exit 2; }

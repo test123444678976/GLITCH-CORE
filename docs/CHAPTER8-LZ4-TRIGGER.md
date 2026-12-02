@@ -24,5 +24,9 @@ decompression smoke test.
 The checkpoint is uploaded as
 `glitch-core-lfs-chapter8-lz4-x86_64` only after all checks pass.
 
+The final archive listing is now written to a temporary file before checking
+the LZ4 marker. This avoids an early-closing grep pipe being treated as a
+checkpoint packaging failure under `pipefail`.
+
 Reference:
 https://www.linuxfromscratch.org/lfs/view/stable-systemd/chapter08/lz4.html

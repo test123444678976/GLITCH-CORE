@@ -6,7 +6,7 @@ The Chapter 8.8 Xz checkpoint was verified from successful GitHub Actions run
 [46689002557](https://github.com/test123444678976/GLITCH-CORE/actions/runs/46689002557).
 It published the artifact `glitch-core-lfs-chapter8-xz-x86_64`.
 
-Pushing this document to `feature/mate-desktop` triggers the Chapter 8.9 LZ4
+Updating this document on `feature/mate-desktop` triggers the Chapter 8.9 LZ4
 workflow automatically. The workflow restores the Xz checkpoint from run
 `46689002557`, verifies the Chapter 8.8 markers and provenance, and only then
 builds LZ4 1.10.0 inside the LFS chroot.

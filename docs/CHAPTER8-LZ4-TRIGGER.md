@@ -2,19 +2,27 @@
 
 Branch: `feature/mate-desktop`
 
-This manual workflow consumes a successful Chapter 8.8 artifact named
-`glitch-core-lfs-chapter8-xz-x86_64`. It restores the checkpoint, verifies the
-Chapter 7 and Chapter 8.3–8.8 markers and provenance, runs the LZ4 preflight
-regression suite, then builds LZ4 inside the restored LFS chroot.
+The Chapter 8.8 Xz checkpoint was verified from successful GitHub Actions run
+[46689002557](https://github.com/test123444678976/GLITCH-CORE/actions/runs/46689002557).
+It published the artifact `glitch-core-lfs-chapter8-xz-x86_64`.
+
+Pushing this document to `feature/mate-desktop` triggers the Chapter 8.9 LZ4
+workflow automatically. The workflow restores the Xz checkpoint from run
+`46689002557`, verifies the Chapter 8.8 markers and provenance, and only then
+builds LZ4 1.10.0 inside the LFS chroot.
+
+The manual **Run workflow** option remains available and defaults to the same
+verified Xz run ID. Do not replace the source run ID unless another successful
+Chapter 8.8 run has published the expected checkpoint artifact.
 
 The builder follows the LFS 13.1-systemd recipe:
 `make BUILD_STATIC=no PREFIX=/usr`, `make -j1 check`, and
-`make BUILD_STATIC=no PREFIX=/usr install`.
+`make BUILD_STATIC=no PREFIX=/usr install`. It then verifies the shared
+library and command-line compatibility links, and runs a compression /
+decompression smoke test.
 
-The workflow uploads `glitch-core-lfs-chapter8-lz4-x86_64` only after
-installation checks and a compression/decompression smoke test pass.
+The checkpoint is uploaded as
+`glitch-core-lfs-chapter8-lz4-x86_64` only after all checks pass.
 
-## Dispatch
-
-Do not dispatch until a successful Chapter 8.8 Xz run has uploaded its
-checkpoint artifact. Supply that successful run ID as `source_run_id`.
+Reference:
+https://www.linuxfromscratch.org/lfs/view/stable-systemd/chapter08/lz4.html

@@ -8,6 +8,8 @@ fail(){ echo "ERROR: $*" >&2; exit 1; }
 grep -Fq 'run-id: ${{ inputs.source_run_id }}' "$WORKFLOW" || fail "Workflow does not use the supplied Zstd run ID."
 grep -Fq 'SOURCE_RUN_ID: ${{ inputs.source_run_id }}' "$WORKFLOW" || fail "Workflow does not validate its source run ID."
 grep -Fq '[[ "$SOURCE_RUN_ID" =~ ^[0-9]+$ ]]' "$WORKFLOW" || fail "Workflow accepts non-numeric source run IDs."
+grep -Fq 'tar -tzf "$archive" > "$listing"' "$WORKFLOW" || fail "Workflow must capture the full checkpoint listing before marker matching."
+grep -Fq 'grep -Fxq "lfs/tools/.glitchcore-ch8-file-complete" "$listing"' "$WORKFLOW" || fail "Workflow checkpoint marker validation is missing."
 bash -n "$BUILDER" || fail "Invalid builder syntax."
 T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
 L="$T/lfs"; mkdir -p "$L"/{sources,tools,etc,usr/bin,usr/lib,dev,proc,sys,run}

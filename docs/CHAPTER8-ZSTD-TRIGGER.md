@@ -2,10 +2,13 @@
 
 Branch: `feature/mate-desktop`
 
-This manual workflow consumes a successful Chapter 8.9 artifact named
-`glitch-core-lfs-chapter8-lz4-x86_64`. It restores the checkpoint, verifies
-Chapter 7 and Chapter 8.3–8.9 markers and provenance, runs the Zstd preflight
-regression suite, then builds Zstd inside the restored LFS chroot.
+The Chapter 8.9 LZ4 checkpoint is now available from successful Actions run
+[#46858685687](https://github.com/test123444678976/GLITCH-CORE/actions/runs/46858685687).
+Its artifact is named `glitch-core-lfs-chapter8-lz4-x86_64`.
+
+This manual workflow consumes that artifact. It restores the checkpoint,
+verifies Chapter 7 and Chapter 8.3–8.9 markers and provenance, runs the Zstd
+preflight regression suite, then builds Zstd inside the restored LFS chroot.
 
 The builder follows LFS 13.1-systemd:
 `make prefix=/usr`, `make check`, `make prefix=/usr install`, and removes
@@ -13,9 +16,13 @@ The builder follows LFS 13.1-systemd:
 only actual `FAIL` results are test failures, and the test suite must pass.
 
 The workflow uploads `glitch-core-lfs-chapter8-zstd-x86_64` only after
-installation checks and a compression/decompression smoke test pass.
+installation checks and a compression/decompression smoke test pass. The
+checkpoint listing is captured to a file before marker matching, avoiding
+a SIGPIPE failure under `pipefail`.
 
 ## Dispatch
 
-Do not dispatch until a successful Chapter 8.9 LZ4 run has uploaded its
-checkpoint artifact. Supply that successful run ID as `source_run_id`.
+In GitHub, open Actions → **GLITCH//CORE LFS Chapter 8.10 Zstd** → Run workflow.
+Select branch `feature/mate-desktop` and enter `46858685687` as
+`source_run_id`. Do not use a different run unless it is a successful
+Chapter 8.9 run containing the LZ4 checkpoint artifact.

@@ -8,7 +8,7 @@ fail(){ echo "ERROR: $*" >&2; exit 1; }
 grep -Fq 'run-id: ${{ inputs.source_run_id }}' "$WORKFLOW" || fail "Workflow does not use the supplied Readline run ID."
 grep -Fq 'SOURCE_RUN_ID: ${{ inputs.source_run_id }}' "$WORKFLOW" || fail "Workflow does not validate its source run ID."
 grep -Fq '[[ "$SOURCE_RUN_ID" =~ ^[0-9]+$ ]]' "$WORKFLOW" || fail "Workflow accepts non-numeric source run IDs."
-grep -Fq 'tar -tjf "$LFS/sources/pcre2-10.47.tar.bz2" > "$listing"' "$BUILDER" || fail "Builder must safely capture the bzip2 archive listing."
+grep -Fq 'tar -tjf "$LFS/sources/$ARCHIVE" > "$listing"' "$BUILDER" || fail "Builder must safely capture the bzip2 archive listing."
 bash -n "$BUILDER" || fail "Invalid builder syntax."
 T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
 L="$T/lfs"; mkdir -p "$L"/{sources,tools,etc,usr/bin,usr/lib,dev,proc,sys,run}

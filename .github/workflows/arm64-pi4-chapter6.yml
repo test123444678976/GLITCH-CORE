@@ -1,0 +1,145 @@
+name: Build GLITCH//CORE Raspberry Pi 4B ARM64 LFS Chapter 6
+
+on:
+  push:
+    branches: [ feature/arm64-raspberry-pi-4b ]
+    paths: [ "docs/ARM64-CHAPTER6-TRIGGER.md" ]
+  workflow_dispatch:
+    inputs:
+      toolchain_run_id:
+        description: "Successful ARM64 Pass 1 run containing glitch-core-arm64-toolchain-pass1"
+        required: true
+        default: "47797212959"
+        type: string
+      headers_run_id:
+        description: "Successful ARM64 Linux headers run containing glitch-core-arm64-linux-api-headers"
+        required: true
+        default: "47797212965"
+        type: string
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: glitchcore-arm64-chapter6
+  cancel-in-progress: false
+
+jobs:
+  build-arm64-chapter6:
+    name: Restore AArch64 Pass 1 and build LFS Chapter 6
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    env:
+      LFS: ${{ github.workspace }}/work-lfs-arm64/lfs
+      TOOLS: ${{ github.workspace }}/work-lfs-arm64/lfs/tools-aarch64
+      LFS_TGT: aarch64-lfs-linux-gnu
+      JOBS: "2"
+    steps:
+      - name: Checkout ARM64 development branch
+        uses: actions/checkout@v4
+        with:
+          ref: feature/arm64-raspberry-pi-4b
+
+      - name: Download verified AArch64 Pass 1 checkpoint
+        uses: actions/download-artifact@v4
+        with:
+          name: glitch-core-arm64-toolchain-pass1
+          path: work-lfs-arm64/pass1
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: ${{ inputs.toolchain_run_id || '47797212959' }}
+
+      - name: Download verified ARM64 Linux API headers
+        uses: actions/download-artifact@v4
+        with:
+          name: glitch-core-arm64-linux-api-headers
+          path: work-lfs-arm64/headers
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: ${{ inputs.headers_run_id || '47797212965' }}
+
+      - name: Restore isolated ARM64 sysroot checkpoints
+        run: |
+          set -Eeuo pipefail
+          mkdir -p "$LFS/sources" "$TOOLS"
+          toolchain_archive=work-lfs-arm64/pass1/glitch-core-arm64-toolchain-pass1.tar.xz
+          headers_archive=work-lfs-arm64/headers/glitch-core-arm64-linux-headers.tar.xz
+          test -s "$toolchain_archive"
+          test -s "$headers_archive"
+          tar -tJf "$toolchain_archive" >/dev/null
+          tar -tJf "$headers_archive" >/dev/null
+          tar -xJf "$toolchain_archive" -C "$LFS"
+          tar -xJf "$headers_archive" -C "$LFS"
+          test -x "$TOOLS/bin/$LFS_TGT-gcc"
+          test -x "$TOOLS/bin/$LFS_TGT-ld"
+          "$TOOLS/bin/$LFS_TGT-gcc" -dumpmachine | grep -Fx "$LFS_TGT"
+          test -s "$LFS/usr/include/linux/version.h"
+          test -s "$LFS/usr/include/asm/unistd.h"
+          touch "$TOOLS/.glitchcore-arm64-linux-headers-complete"
+
+      - name: Install LFS Chapter 6 host dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential bison gawk m4 texinfo perl python3 patch diffutils findutils grep sed file gzip xz-utils wget ca-certificates
+
+      - name: Download only the pinned Chapter 6 source archives
+        run: |
+          set -Eeuo pipefail
+          wget -q --https-only https://www.linuxfromscratch.org/lfs/downloads/stable-systemd/wget-list -O "$LFS/sources/wget-list"
+          wget -q --https-only https://www.linuxfromscratch.org/lfs/downloads/stable-systemd/md5sums -O "$LFS/sources/md5sums"
+          grep -E '/(m4-1[.]4[.]21|ncurses-6[.]6|bash-5[.]3|coreutils-9[.]11|diffutils-3[.]12|file-5[.]48|findutils-4[.]11[.]0|gawk-5[.]4[.]1|grep-3[.]12|gzip-1[.]14|make-4[.]4[.]1|patch-2[.]8|sed-4[.]10|tar-1[.]35|xz-5[.]8[.]3|binutils-2[.]47|gcc-16[.]2[.]0|gmp-6[.]3[.]0|mpfr-4[.]2[.]2|mpc-1[.]4[.]1)[.]tar[.]' "$LFS/sources/wget-list" > "$LFS/sources/wget-list-arm64-chapter6"
+          test "$(wc -l < "$LFS/sources/wget-list-arm64-chapter6")" -eq 20
+          wget --https-only --continue --tries=3 --timeout=30 --waitretry=5 --input-file="$LFS/sources/wget-list-arm64-chapter6" --directory-prefix="$LFS/sources"
+          for archive in m4-1.4.21 ncurses-6.6 bash-5.3 coreutils-9.11 diffutils-3.12 file-5.48 findutils-4.11.0 gawk-5.4.1 grep-3.12 gzip-1.14 make-4.4.1 patch-2.8 sed-4.10 tar-1.35 xz-5.8.3 binutils-2.47 gcc-16.2.0 gmp-6.3.0 mpfr-4.2.2 mpc-1.4.1; do
+            matches=("$LFS"/sources/"$archive".tar.*)
+            test "${#matches[@]}" -eq 1
+            bash scripts/lfs/verify-lfs-archive.sh "$LFS/sources" "$(basename "${matches[0]}")"
+          done
+
+      - name: Run ARM64 Chapter 6 regression tests
+        run: bash scripts/lfs/test-arm64-toolchain-chapter6.sh
+
+      - name: Build LFS Chapter 6 temporary AArch64 tools
+        run: bash scripts/lfs/build-arm64-toolchain-chapter6.sh
+
+      - name: Verify native target tools and AArch64 ELF outputs
+        run: |
+          set -Eeuo pipefail
+          test -f "$TOOLS/.glitchcore-arm64-chapter6-complete"
+          test -f "$TOOLS/.glitchcore-arm64-binutils-pass2-complete"
+          test -f "$TOOLS/.glitchcore-arm64-gcc-pass2-complete"
+          test -x "$LFS/usr/bin/bash"
+          test -x "$LFS/usr/bin/gcc"
+          "$LFS/usr/bin/gcc" -dumpmachine | grep -Fx "$LFS_TGT"
+          readelf -h "$LFS/usr/bin/bash" | grep -Eq 'Machine:.*AArch64'
+          readelf -h "$LFS/usr/bin/gcc" | grep -Eq 'Machine:.*AArch64'
+          test -s "$LFS/usr/lib/libncursesw.so"
+
+      - name: Write ARM64 Chapter 6 build provenance
+        run: |
+          {
+            echo "GLITCH//CORE LFS 13.1-systemd — Raspberry Pi 4B AArch64 Chapter 6"
+            echo "Branch: $GITHUB_REF_NAME"
+            echo "Commit: $GITHUB_SHA"
+            echo "Target: $LFS_TGT"
+            echo "CPU: Cortex-A72 / ARMv8-A"
+            echo "Stages: M4, Ncurses, Bash, Coreutils, Diffutils, File, Findutils, Gawk, Grep, Gzip, Make, Patch, Sed, Tar, Xz, Binutils Pass 2, GCC Pass 2"
+            echo "Status: built and verified in this GitHub Actions job"
+          } > "$LFS/CHAPTER-6-BUILD-INFO.txt"
+
+      - name: Package ARM64 Chapter 6 checkpoint
+        run: |
+          set -Eeuo pipefail
+          archive="$GITHUB_WORKSPACE/work-lfs-arm64/glitch-core-lfs-toolchain-chapter6-arm64.tar.xz"
+          tar --numeric-owner -cJf "$archive" -C "$LFS" sources tools-aarch64 usr bin lib sbin lib64 CHAPTER-6-BUILD-INFO.txt
+          tar -tJf "$archive" >/dev/null
+          test -s "$archive"
+
+      - name: Upload ARM64 Chapter 6 checkpoint
+        uses: actions/upload-artifact@v4
+        with:
+          name: glitch-core-lfs-toolchain-chapter6-arm64
+          path: work-lfs-arm64/glitch-core-lfs-toolchain-chapter6-arm64.tar.xz
+          if-no-files-found: error
+          retention-days: 14

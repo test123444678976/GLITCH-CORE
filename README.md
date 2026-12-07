@@ -1,11 +1,16 @@
 # GLITCH//CORE
 
-Experimental independent x86_64 Linux distribution project.
+Experimental independent Linux distribution targeting x86_64 and AArch64 (ARM64).
 
-## Current status (November 2026)
+## Current status (December 2026)
 
 GLITCH//CORE is being developed as an independent Linux From Scratch (LFS)
 13.1-systemd-based distribution. Debian is **not** the operating-system base.
+
+The project has two first-class targets: x86_64 PCs and AArch64 Raspberry Pi 4
+Model B. This branch develops the ARM64 target; its current CI stage is building
+a genuine AArch64 cross-toolchain on an x86_64 Linux runner. The existing
+bootable rescue ISO remains an x86_64 prototype and is not an ARM64 image.
 
 The current bootable ISO is still a BusyBox rescue prototype. It is useful
 for checking the kernel, GRUB and initramfs, but it is **not** the finished
@@ -63,7 +68,11 @@ and package install/upgrade/remove tests pass in the target system.
 - `scripts/build-lfs.sh` — downloads and verifies the official LFS 13.1-systemd source set.
 - `scripts/lfs/check-host.sh` — read-only build-host preflight.
 - `scripts/lfs/check-desktop-build-host.sh` — read-only preflight for the graphical build host (Meson, Ninja, CMake, GTK/MATE build tooling and available resources). The manual `build.yml` workflow installs these host tools and runs the check; this still does not compile the desktop.
-- `scripts/lfs/build-toolchain-pass1.sh` — experimental Binutils/GCC cross-toolchain Pass 1.
+- `scripts/lfs/build-toolchain-pass1.sh` — experimental x86_64 LFS Binutils/GCC cross-toolchain Pass 1.
+- `scripts/lfs/build-arm64-toolchain-pass1.sh` — AArch64 Binutils/GCC Pass 1 for the Raspberry Pi 4B (`aarch64-lfs-linux-gnu`, ARMv8-A / Cortex-A72); produces a cross compiler, not a complete target system.
+- `scripts/lfs/test-arm64-toolchain-pass1.sh` — regression tests for the ARM64 target triplet, architecture flags and AArch64 ELF output guard.
+- `.github/workflows/arm64-pi4-toolchain.yml` — verifies official LFS source archives, builds the AArch64 Pass 1 toolchain and uploads a short-lived artifact.
+- `config/arm64-raspberry-pi-4b.txt` — Raspberry Pi 4B hardware, boot, userspace and release requirements; it is a target specification, not proof of implementation.
 - `scripts/lfs/verify-lfs-archive.sh` — verifies each LFS toolchain source archive against the official downloaded LFS checksum manifest immediately before extraction; rejects duplicate/missing entries and symlinked archives.
 - `scripts/lfs/test-toolchain-pass1.sh` — regression tests for correct, incorrect, duplicate and missing checksums, symlink rejection and path traversal; included in the main CI validation job.
 - `scripts/lfs/validate-mate-stack.sh` — validates the MATE target manifest.
@@ -103,9 +112,12 @@ milestones. They do not yet produce a complete LFS userspace.
 ## Build and CI
 
 GitHub Actions validates shell syntax, the MATE configuration and the
-package-manager plan on pushes and pull requests. The expensive rescue ISO
-build runs manually or on pushes to `main`. The manual workflow also offers
-LFS source preparation and the experimental toolchain Pass 1.
+package-manager plan on pushes and pull requests. The expensive x86_64 rescue
+ISO build runs manually or on pushes to `main`. The Raspberry Pi 4B workflow
+builds the AArch64 Binutils/GCC Pass 1 cross-toolchain from checksum-verified
+LFS sources and checks that GCC emits AArch64 ELF objects. Later ARM64 stages
+(headers, target Glibc, Chapters 6/7, kernel, rootfs and boot image) are not
+complete yet.
 
 A successful CI staging build is **not** proof that MATE or APT has been installed in the LFS target. A successful validation job is **not** proof that the full desktop has been built.
 A successful rescue ISO job is **not** a desktop ISO.
@@ -120,13 +132,15 @@ qemu-system-x86_64.exe -m 1024 -cdrom GLITCH-CORE.iso -boot d
 
 ## Architecture
 
-- Target architecture: x86_64
+- Target architectures: x86_64 and AArch64 (ARM64)
+- Raspberry Pi target: Raspberry Pi 4 Model B, BCM2711 / Cortex-A72, 2 GiB RAM
 - Intended base: LFS 13.1-systemd
 - Desktop: MATE
 - Display server: Xorg
 - Login manager: LightDM
 - Package management target: dpkg + APT, using GLITCH//CORE repositories
-- Current bootable milestone: Linux kernel + static BusyBox + initramfs + GRUB
+- Current bootable milestone: x86_64 Linux kernel + static BusyBox + initramfs + GRUB
+- ARM64 milestone: AArch64 cross-toolchain Pass 1 is being built; no Pi rootfs or bootable image yet
 
 The GitHub-hosted Ubuntu runner is only a temporary build machine. It does
 not install Ubuntu or Debian into GLITCH//CORE and does not install Linux on

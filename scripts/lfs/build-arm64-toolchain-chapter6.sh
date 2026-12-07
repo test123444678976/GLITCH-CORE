@@ -9,6 +9,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 LFS="${LFS:-$ROOT/work-lfs-arm64/lfs}"
 SOURCES="$LFS/sources"
 TOOLS="${TOOLS:-$LFS/tools-aarch64}"
+HOST_TOOLS="${HOST_TOOLS:-${LFS%/lfs}/host-tools}"
 LFS_TGT="${LFS_TGT:-aarch64-lfs-linux-gnu}"
 JOBS="${JOBS:-2}"
 
@@ -22,6 +23,8 @@ log() { echo; echo "==> $*"; }
 [[ "$JOBS" =~ ^[1-9][0-9]*$ ]] || fail "JOBS must be a positive integer."
 [[ -d "$LFS/sources" && -d "$TOOLS" ]] || fail "ARM64 Chapter 5 checkpoint is missing."
 [[ -w "$LFS" && -w "$TOOLS" ]] || fail "LFS workspace is not writable by this build user."
+mkdir -p "$HOST_TOOLS/bin"
+[[ -w "$HOST_TOOLS/bin" ]] || fail "Host-only tools directory is not writable."
 
 for cmd in tar make gcc g++ awk sed find patch readelf; do
   command -v "$cmd" >/dev/null 2>&1 || fail "Missing host command: $cmd"
@@ -36,7 +39,7 @@ for marker in \
 done
 
 export LFS LFS_TGT
-export PATH="$TOOLS/bin:$PATH"
+export PATH="$HOST_TOOLS/bin:$TOOLS/bin:$PATH"
 export LC_ALL=POSIX
 umask 022
 
@@ -89,10 +92,10 @@ if [[ ! -f "$TOOLS/.glitchcore-arm64-ch6-ncurses-complete" ]]; then
   cd "$src"
   mkdir -p build
   pushd build >/dev/null
-    ../configure --prefix="$TOOLS" AWK=gawk
+    ../configure --prefix="$HOST_TOOLS" AWK=gawk
     make -C include
     make -C progs tic
-    install -m755 progs/tic "$TOOLS/bin"
+    install -m755 progs/tic "$HOST_TOOLS/bin"
   popd >/dev/null
   if ! ./configure --prefix=/usr --host="$LFS_TGT" --build="$(./config.guess)" \
     --mandir=/usr/share/man --with-manpage-format=normal --with-shared \

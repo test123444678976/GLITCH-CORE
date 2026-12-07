@@ -42,4 +42,20 @@ if LFS="$tmp/lfs" TOOLS="$tmp/lfs/tools-aarch64" LFS_TGT=aarch64-lfs-linux-gnu b
   fail "ARM64 Chapter 6 builder accepted missing Chapter 5/header markers."
 fi
 
+
+if grep -Fq '"$LFS/usr/bin/gcc" -dumpmachine' "$SCRIPT"; then
+  fail "Chapter 6 must not execute the AArch64 GCC binary on the x86_64 build host."
+fi
+if grep -Fq '"$LFS/usr/bin/bash" --version' "$SCRIPT" || grep -Fq '"$LFS/usr/bin/make" --version' "$SCRIPT"; then
+  fail "Chapter 6 must inspect target ELF files without executing AArch64 target binaries."
+fi
+for required in \
+  'readelf -h "$LFS/usr/bin/bash"' \
+  'readelf -h "$LFS/usr/bin/gcc"' \
+  'readelf -h "$LFS/usr/bin/make"' \
+  '.glitchcore-glibc-complete' \
+  '.glitchcore-libstdcxx-complete'; do
+  grep -Fq -- "$required" "$SCRIPT" || fail "Missing cross-build safety or Chapter 5 dependency: $required"
+done
+
 echo "GLITCH//CORE ARM64 LFS Chapter 6 regression tests: OK"

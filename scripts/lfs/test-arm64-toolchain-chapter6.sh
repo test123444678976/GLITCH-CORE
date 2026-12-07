@@ -58,4 +58,15 @@ for required in \
   grep -Fq -- "$required" "$SCRIPT" || fail "Missing cross-build safety or Chapter 5 dependency: $required"
 done
 
+
+for required in \
+  'HOST_TOOLS="${HOST_TOOLS:-${LFS%/lfs}/host-tools}"' \
+  '../configure --prefix="$HOST_TOOLS" AWK=gawk' \
+  'install -m755 progs/tic "$HOST_TOOLS/bin"'; do
+  grep -Fq -- "$required" "$SCRIPT" || fail "Host/target toolchain isolation is missing: $required"
+done
+if grep -Fq 'install -m755 progs/tic "$TOOLS/bin"' "$SCRIPT"; then
+  fail "The host x86_64 ncurses tic must not be stored in the AArch64 target-tool prefix."
+fi
+
 echo "GLITCH//CORE ARM64 LFS Chapter 6 regression tests: OK"

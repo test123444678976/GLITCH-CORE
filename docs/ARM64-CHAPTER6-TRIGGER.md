@@ -13,3 +13,5 @@ The target CPU flags are ARMv8-A / Cortex-A72. This checkpoint is not a bootable
 No files on `main` are changed by this workflow.
 
 Implementation note: the Chapter 6 builder is architecture-isolated under `tools-aarch64`; it rejects x86_64 target triplets and deliberately omits the x86-only GCC `i386/t-linux64` patch.
+
+Regression follow-up: Chapter 6 now uses consistently ARM64-prefixed Pass 2 completion markers and verifies that the installed Bash and GCC binaries are AArch64 ELF files. The regression test checks for the ELF inspection command without treating a regular-expression pattern as literal text.

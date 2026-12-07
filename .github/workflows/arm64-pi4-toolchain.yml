@@ -53,11 +53,11 @@ jobs:
           mkdir -p "$LFS/sources" "$TOOLS"
           wget -q --https-only https://www.linuxfromscratch.org/lfs/downloads/stable-systemd/wget-list -O "$LFS/sources/wget-list"
           wget -q --https-only https://www.linuxfromscratch.org/lfs/downloads/stable-systemd/md5sums -O "$LFS/sources/md5sums"
-          grep -E '/(binutils-2\.47|gcc-16\.2\.0|gmp-6\.3\.0|mpfr-4\.2\.2|mpc-1\.4\.1)\.tar\.' "$LFS/sources/wget-list" > "$LFS/sources/wget-list-arm64"
+          grep -E '/(binutils-2[.]47|gcc-16[.]2[.]0|gmp-6[.]3[.]0|mpfr-4[.]2[.]2|mpc-1[.]4[.]1)[.]tar[.]' "$LFS/sources/wget-list" > "$LFS/sources/wget-list-arm64"
           test "$(wc -l < "$LFS/sources/wget-list-arm64")" -eq 5
           wget --https-only --continue --tries=3 --timeout=30 --waitretry=5 --input-file="$LFS/sources/wget-list-arm64" --directory-prefix="$LFS/sources"
           for archive in binutils-2.47 gcc-16.2.0 gmp-6.3.0 mpfr-4.2.2 mpc-1.4.1; do
-            grep -q "  $archive\\.tar\\." "$LFS/sources/md5sums" || { echo "Missing checksum for $archive"; exit 1; }
+            grep -q "  $archive[.]tar[.]" "$LFS/sources/md5sums" || { echo "Missing checksum for $archive"; exit 1; }
           done
       - name: Verify the selected official source archives
         run: |

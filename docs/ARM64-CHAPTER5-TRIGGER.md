@@ -21,3 +21,5 @@ Cross-built ARM64 executables are inspected as AArch64 ELF files but are never e
 This checkpoint is not a bootable Raspberry Pi image. Chapter 6/7, final Glibc/systemd, kernel, firmware, rootfs, LXQt, Mesa and Pi boot validation remain separate milestones.
 
 No files on `main` or the x86_64 `feature/mate-desktop` branch are changed by this workflow.
+
+Regression-test update: the ARM64 Chapter 5 test now allows the builder to explicitly reject the x86_64 loader path while still forbidding creation of an x86_64 loader symlink. The official source downloads and checksum-verification step passed in the first workflow attempt; the build is being retried with the narrowed assertion.

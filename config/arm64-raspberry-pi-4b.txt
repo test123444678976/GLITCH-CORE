@@ -1,0 +1,78 @@
+# GLITCH//CORE ARM64 target — Raspberry Pi 4 Model B
+# Status: target specification; not yet a bootable image.
+# Base: independent LFS 13.1-systemd, not Debian.
+# Build architecture: aarch64-linux-gnu / AArch64 LP64
+# Runtime architecture: AArch64 (64-bit)
+# Board: Raspberry Pi 4 Model B, BCM2711, Cortex-A72 (4 cores)
+# Memory target: 2 GiB
+
+[identity]
+architecture=aarch64
+target_triplet=aarch64-lfs-linux-gnu
+board=Raspberry Pi 4 Model B
+soc=BCM2711
+cpu=cortex-a72
+lfs=13.1-systemd
+init=systemd
+
+[boot]
+bootloader=on-board EEPROM bootloader
+boot_partition=FAT32
+root_partition=ext4
+firmware=start4.elf,fixup4.dat
+device_tree=bcm2711-rpi-4-b.dtb
+kernel=kernel8.img
+kernel_mode=arm_64bit
+arm_64bit=1
+boot_config=config.txt
+root_mount=UUID
+root_filesystem=ext4
+
+[required_hardware]
+storage=microSD
+ethernet=BCM2711 integrated Gigabit Ethernet
+wifi=Broadcom wireless; verify brcmfmac firmware and regulatory configuration
+bluetooth=Bluetooth; verify UART and firmware integration
+usb=USB 2.0 and USB 3.0 host controllers
+display=HDMI with VC4/V3D DRM/KMS where supported
+audio=HDMI and analog audio support
+gpio=on-board 40-pin GPIO
+
+[linux_kernel_capabilities]
+architecture=ARM64
+soc_support=BCM2711
+device_tree_support=required
+mmc_sd_host=required
+usb_xhci_and_ehci=required
+ethernet_driver=required
+brcmfmac_wifi=required
+bluetooth_uart=required
+vc4_v3d_drm=required-for-accelerated-desktop
+thermal_monitoring=required
+cpufreq=desired
+watchdog=desired
+
+[base_system]
+libc=glibc
+init=systemd
+package_manager=apt-and-dpkg-native-aarch64-builds
+shell=bash
+network=NetworkManager
+desktop=MATE
+display_server=Xorg
+graphics=Mesa
+audio=ALSA-and-PulseAudio-or-PipeWire-after-validation
+
+[release_gates]
+- Every executable in the target rootfs must be AArch64; no x86_64 host binaries copied into target.
+- Kernel, firmware, Device Tree and overlays must match Raspberry Pi 4 Model B.
+- First boot must reach a systemd login on serial or local console.
+- Ethernet and Wi-Fi must be independently tested on the physical board.
+- APT/dpkg must install, query, upgrade and remove a test package in the target.
+- MATE must start with working input and display output; measure idle and session memory on the 2 GiB board.
+- Preserve a recoverable microSD image and build provenance for each release candidate.
+
+[notes]
+- The Pi 4 uses its on-board EEPROM bootloader; do not package the legacy bootcode.bin as the Pi 4 boot stage.
+- Firmware loads the kernel and Device Tree from the FAT boot partition. Confirm exact firmware files and overlays against the selected Raspberry Pi firmware revision.
+- This file is a requirements manifest, not proof that any listed driver or service is already built or working.

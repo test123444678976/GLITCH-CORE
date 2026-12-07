@@ -6,7 +6,9 @@ The Chapter 8.9 LZ4 checkpoint is now available from successful Actions run
 [#46858685687](https://github.com/test123444678976/GLITCH-CORE/actions/runs/46858685687).
 Its artifact is named `glitch-core-lfs-chapter8-lz4-x86_64`.
 
-This manual workflow consumes that artifact. It restores the checkpoint,
+Push-triggered build: updating this document on `feature/mate-desktop` starts the Zstd workflow using the verified run ID above. Manual dispatch remains available.
+
+The workflow consumes that artifact. It restores the checkpoint,
 verifies Chapter 7 and Chapter 8.3–8.9 markers and provenance, runs the Zstd
 preflight regression suite, then builds Zstd inside the restored LFS chroot.
 

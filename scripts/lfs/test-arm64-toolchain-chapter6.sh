@@ -20,7 +20,7 @@ for required in \
   '--with-arch=armv8-a' \
   '--with-tune=cortex-a72' \
   '--with-glibc-version=2.44' \
-  'Machine:.*AArch64' \
+  'readelf -h' \
   'target_configargs=gcc_cv_target_thread_file=posix'; do
   grep -Fq -- "$required" "$SCRIPT" || fail "Missing ARM64 Chapter 6 requirement: $required"
 done

@@ -101,8 +101,11 @@ jobs:
           readelf -h "$LFS/usr/bin/gcc" | grep -Eq 'Machine:.*AArch64'
           test -s "$LFS/usr/lib/libncursesw.so"
 
-      - name: Write ARM64 Chapter 6 build provenance
+      - name: Write ARM64 Chapter 6 build provenance and Chapter 7 handoff marker
         run: |
+          set -Eeuo pipefail
+          mkdir -p "$LFS/tools"
+          touch "$LFS/tools/.glitchcore-chapter6-complete"
           {
             echo "GLITCH//CORE LFS 13.1-systemd — Raspberry Pi 4B AArch64 Chapter 6"
             echo "Branch: $GITHUB_REF_NAME"
@@ -110,15 +113,19 @@ jobs:
             echo "Target: $LFS_TGT"
             echo "CPU: Cortex-A72 / ARMv8-A"
             echo "Stages: M4, Ncurses, Bash, Coreutils, Diffutils, File, Findutils, Gawk, Grep, Gzip, Make, Patch, Sed, Tar, Xz, Binutils Pass 2, GCC Pass 2"
-            echo "Status: built and verified in this GitHub Actions job"
+            echo "Status: cross-built target tools inspected as AArch64 ELF; no target executable was run on the x86_64 host"
           } > "$LFS/CHAPTER-6-BUILD-INFO.txt"
+          printf 'LFS_BOOK=13.1-systemd\nTARGET=aarch64-lfs-linux-gnu\n' > "$GITHUB_WORKSPACE/work-lfs-arm64/LFS-VERSION"
 
-      - name: Package ARM64 Chapter 6 checkpoint
+      - name: Package ARM64 Chapter 6 checkpoint for native AArch64 Chapter 7
         run: |
           set -Eeuo pipefail
           archive="$GITHUB_WORKSPACE/work-lfs-arm64/glitch-core-lfs-toolchain-chapter6-arm64.tar.xz"
-          tar --numeric-owner -cJf "$archive" -C "$LFS" sources tools-aarch64 usr bin lib sbin CHAPTER-6-BUILD-INFO.txt
-          tar -tJf "$archive" >/dev/null
+          tar --numeric-owner -cJf "$archive" -C "$GITHUB_WORKSPACE/work-lfs-arm64" LFS-VERSION lfs/sources lfs/tools lfs/tools-aarch64 lfs/usr lfs/bin lfs/lib lfs/sbin lfs/CHAPTER-6-BUILD-INFO.txt
+          tar -tJf "$archive" > "$RUNNER_TEMP/arm64-chapter6-list.txt"
+          grep -Fxq 'lfs/tools/.glitchcore-chapter6-complete' "$RUNNER_TEMP/arm64-chapter6-list.txt"
+          grep -Fxq 'lfs/tools-aarch64/.glitchcore-arm64-chapter6-complete' "$RUNNER_TEMP/arm64-chapter6-list.txt"
+          grep -Fxq 'LFS-VERSION' "$RUNNER_TEMP/arm64-chapter6-list.txt"
           test -s "$archive"
 
       - name: Upload ARM64 Chapter 6 checkpoint

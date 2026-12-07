@@ -1,0 +1,132 @@
+name: Build GLITCH//CORE Raspberry Pi 4B ARM64 LFS Chapter 5 cross-toolchain
+
+on:
+  push:
+    branches: [ feature/arm64-raspberry-pi-4b ]
+    paths: [ "docs/ARM64-CHAPTER5-TRIGGER.md" ]
+  workflow_dispatch:
+    inputs:
+      toolchain_run_id:
+        description: "Successful ARM64 Pass 1 run containing glitch-core-arm64-toolchain-pass1"
+        required: true
+        default: "47797212959"
+        type: string
+      headers_run_id:
+        description: "Successful ARM64 Linux headers run containing glitch-core-arm64-linux-api-headers"
+        required: true
+        default: "47797212965"
+        type: string
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: glitchcore-arm64-chapter5
+  cancel-in-progress: false
+
+jobs:
+  build-arm64-chapter5:
+    name: Restore AArch64 Pass 1 and build Glibc plus Libstdc++
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    env:
+      LFS: ${{ github.workspace }}/work-lfs-arm64/lfs
+      TOOLS: ${{ github.workspace }}/work-lfs-arm64/lfs/tools-aarch64
+      LFS_TGT: aarch64-lfs-linux-gnu
+      JOBS: "2"
+    steps:
+      - name: Checkout ARM64 development branch
+        uses: actions/checkout@v4
+        with:
+          ref: feature/arm64-raspberry-pi-4b
+
+      - name: Download verified AArch64 Pass 1 checkpoint
+        uses: actions/download-artifact@v4
+        with:
+          name: glitch-core-arm64-toolchain-pass1
+          path: work-lfs-arm64/pass1
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: ${{ inputs.toolchain_run_id || '47797212959' }}
+
+      - name: Download verified ARM64 Linux API headers
+        uses: actions/download-artifact@v4
+        with:
+          name: glitch-core-arm64-linux-api-headers
+          path: work-lfs-arm64/headers
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: ${{ inputs.headers_run_id || '47797212965' }}
+
+      - name: Restore isolated ARM64 Pass 1 and Linux headers
+        run: |
+          set -Eeuo pipefail
+          mkdir -p "$LFS/sources" "$TOOLS"
+          toolchain_archive=work-lfs-arm64/pass1/glitch-core-arm64-toolchain-pass1.tar.xz
+          headers_archive=work-lfs-arm64/headers/glitch-core-arm64-linux-headers.tar.xz
+          test -s "$toolchain_archive"
+          test -s "$headers_archive"
+          tar -tJf "$toolchain_archive" >/dev/null
+          tar -tJf "$headers_archive" >/dev/null
+          tar -xJf "$toolchain_archive" -C "$LFS"
+          tar -xJf "$headers_archive" -C "$LFS"
+          test -x "$TOOLS/bin/$LFS_TGT-gcc"
+          test -x "$TOOLS/bin/$LFS_TGT-ld"
+          "$TOOLS/bin/$LFS_TGT-gcc" -dumpmachine | grep -Fx "$LFS_TGT"
+          test -s "$LFS/usr/include/linux/version.h"
+          test -s "$LFS/usr/include/asm/unistd.h"
+
+      - name: Install LFS Chapter 5 host dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential bison gawk m4 texinfo perl python3 patch diffutils findutils grep sed file gzip xz-utils wget ca-certificates
+
+      - name: Download and verify official Glibc, GCC, and patch sources
+        run: |
+          set -Eeuo pipefail
+          wget -q --https-only https://www.linuxfromscratch.org/lfs/downloads/stable-systemd/wget-list -O "$LFS/sources/wget-list"
+          wget -q --https-only https://www.linuxfromscratch.org/lfs/downloads/stable-systemd/md5sums -O "$LFS/sources/md5sums"
+          grep -E '/(glibc-2[.]44[.]tar[.]xz|gcc-16[.]2[.]0[.]tar[.]xz)' "$LFS/sources/wget-list" > "$LFS/sources/wget-list-arm64-chapter5"
+          test "$(wc -l < "$LFS/sources/wget-list-arm64-chapter5")" -eq 2
+          wget --https-only --continue --tries=3 --timeout=30 --waitretry=5 --input-file="$LFS/sources/wget-list-arm64-chapter5" --directory-prefix="$LFS/sources"
+          wget -q --https-only https://www.linuxfromscratch.org/patches/lfs/13.1/glibc-fhs-1.patch -O "$LFS/sources/glibc-fhs-1.patch"
+          wget -q --https-only https://www.linuxfromscratch.org/patches/lfs/13.1/glibc-2.44-upstream_fixes-1.patch -O "$LFS/sources/glibc-2.44-upstream_fixes-1.patch"
+          for archive in glibc-2.44.tar.xz gcc-16.2.0.tar.xz glibc-fhs-1.patch glibc-2.44-upstream_fixes-1.patch; do
+            bash scripts/lfs/verify-lfs-archive.sh "$LFS/sources" "$archive"
+          done
+
+      - name: Run ARM64 Chapter 5 regression tests
+        run: bash scripts/lfs/test-arm64-toolchain-chapter5.sh
+
+      - name: Build and verify AArch64 Glibc and Libstdc++
+        run: bash scripts/lfs/build-arm64-toolchain-chapter5.sh
+
+      - name: Verify the complete Chapter 5 target sysroot
+        run: |
+          set -Eeuo pipefail
+          for marker in .glitchcore-arm64-binutils-pass1-complete .glitchcore-arm64-gcc-pass1-complete .glitchcore-arm64-linux-headers-complete .glitchcore-glibc-complete .glitchcore-libstdcxx-complete; do
+            test -f "$TOOLS/$marker"
+          done
+          for file in libc.so.6 libstdc++.so.6 crt1.o crti.o crtn.o ld-linux-aarch64.so.1; do
+            test -s "$LFS/usr/lib/$file"
+          done
+          readelf -h "$LFS/usr/lib/libc.so.6" | grep -Eq 'Machine:.*AArch64'
+          readelf -h "$LFS/usr/lib/libstdc++.so.6" | grep -Eq 'Machine:.*AArch64'
+          "$LFS_TGT-gcc" -dumpmachine | grep -Fx "$LFS_TGT"
+
+      - name: Package complete ARM64 Chapter 5 cross-toolchain checkpoint
+        run: |
+          set -Eeuo pipefail
+          archive="$GITHUB_WORKSPACE/work-lfs-arm64/glitch-core-arm64-chapter5-cross-toolchain.tar.xz"
+          tar --numeric-owner -cJf "$archive" -C "$LFS" tools-aarch64 usr bin lib sbin CHAPTER-5-ARM64-BUILD-INFO.txt
+          tar -tJf "$archive" >/dev/null
+          test -s "$archive"
+
+      - name: Upload ARM64 Chapter 5 cross-toolchain checkpoint
+        uses: actions/upload-artifact@v4
+        with:
+          name: glitch-core-arm64-chapter5-cross-toolchain
+          path: work-lfs-arm64/glitch-core-arm64-chapter5-cross-toolchain.tar.xz
+          if-no-files-found: error
+          retention-days: 14

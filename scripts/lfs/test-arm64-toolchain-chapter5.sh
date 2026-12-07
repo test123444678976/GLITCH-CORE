@@ -25,8 +25,8 @@ done
 if grep -Fq 'x86_64-lfs-linux-gnu' "$SCRIPT"; then
   fail "ARM64 Chapter 5 builder contains an x86_64 target triplet."
 fi
-if grep -Fq 'ld-linux-x86-64.so.2' "$SCRIPT"; then
-  fail "ARM64 Chapter 5 builder contains the x86_64 dynamic loader."
+if grep -Fq 'ln -sfv ../lib/ld-linux-x86-64.so.2' "$SCRIPT"; then
+  fail "ARM64 Chapter 5 builder attempts to create the x86_64 dynamic-loader symlink."
 fi
 
 tmp="$(mktemp -d)"

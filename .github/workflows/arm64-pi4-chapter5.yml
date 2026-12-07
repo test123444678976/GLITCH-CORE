@@ -111,6 +111,8 @@ jobs:
           for file in libc.so.6 libstdc++.so.6 crt1.o crti.o crtn.o ld-linux-aarch64.so.1; do
             test -s "$LFS/usr/lib/$file"
           done
+          test ! -e "$LFS/usr/lib64"
+          test ! -L "$LFS/usr/lib64"
           readelf -h "$LFS/usr/lib/libc.so.6" | grep -Eq 'Machine:.*AArch64'
           readelf -h "$LFS/usr/lib/libstdc++.so.6" | grep -Eq 'Machine:.*AArch64'
           "$LFS_TGT-gcc" -dumpmachine | grep -Fx "$LFS_TGT"

@@ -3,7 +3,9 @@
 # source manifest. Update only alongside a reviewed recipe and source refresh.
 LFS_BOOK=13.1-systemd
 LFS_SERIES=13.1-systemd
-TARGET=x86_64-lfs-linux-gnu
+TARGET=aarch64-lfs-linux-gnu
+TARGET_ARCH=arm64
+CPU_TUNE=cortex-a72
 
 BINUTILS=2.47
 GCC=16.2.0

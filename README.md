@@ -7,16 +7,23 @@ Experimental independent Linux distribution targeting x86_64 and AArch64 (ARM64)
 GLITCH//CORE is being developed as an independent Linux From Scratch (LFS)
 13.1-systemd-based distribution. Debian is **not** the operating-system base.
 
-The project has two first-class targets: x86_64 PCs and AArch64 Raspberry Pi 4
-Model B. This branch develops the ARM64 target; its current CI stage is building
-a genuine AArch64 cross-toolchain on an x86_64 Linux runner. The existing
-bootable rescue ISO remains an x86_64 prototype and is not an ARM64 image.
+The delivery order is **x86_64 with MATE first**, followed by **ARM64 with LXQt**
+for the Raspberry Pi 4 Model B (2 GiB RAM). This branch develops the second
+stage. It reuses source recipes and configuration from the x86_64 work, but
+rebuilds target binaries for AArch64; x86_64 executables cannot be converted
+into ARM64 binaries. The existing bootable rescue ISO remains an x86_64
+prototype and is not an ARM64 image.
 
 The current bootable ISO is still a BusyBox rescue prototype. It is useful
 for checking the kernel, GRUB and initramfs, but it is **not** the finished
 desktop operating system.
 
-## Desktop target: MATE
+## Desktop targets: MATE on x86_64, LXQt on ARM64
+
+- x86_64 first milestone: MATE with Xorg and Mesa.
+- Raspberry Pi 4B ARM64 milestone: LXQt, selected for the board's 2 GiB RAM budget.
+
+## Desktop target: MATE (x86_64)
 
 The primary desktop target is **MATE**, replacing the earlier GNOME plan.
 The intended stack includes:
@@ -138,7 +145,7 @@ qemu-system-x86_64.exe -m 1024 -cdrom GLITCH-CORE.iso -boot d
 - Target architectures: x86_64 and AArch64 (ARM64)
 - Raspberry Pi target: Raspberry Pi 4 Model B, BCM2711 / Cortex-A72, 2 GiB RAM
 - Intended base: LFS 13.1-systemd
-- Desktop: MATE
+- Desktop: MATE on x86_64; LXQt on Raspberry Pi 4B ARM64
 - Display server: Xorg
 - Login manager: LightDM
 - Package management target: dpkg + APT, using GLITCH//CORE repositories

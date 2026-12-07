@@ -36,6 +36,7 @@ done
 for header in linux/version.h linux/types.h asm/unistd.h asm/errno.h; do
   [[ -s "$LFS/usr/include/$header" ]] || fail "Restored ARM64 API header missing: $header"
 done
+touch "$TOOLS/.glitchcore-arm64-linux-headers-complete"
 
 export LFS LFS_TGT
 export PATH="$TOOLS/bin:$PATH"
@@ -57,7 +58,7 @@ extract_source(){
 }
 
 prepare_lfs_layout(){
-  mkdir -p "$LFS/etc" "$LFS/var" "$LFS/usr/bin" "$LFS/usr/lib" "$LFS/usr/sbin" "$LFS/usr/share" "$LFS/lib64"
+  mkdir -p "$LFS/etc" "$LFS/var" "$LFS/usr/bin" "$LFS/usr/lib" "$LFS/usr/sbin" "$LFS/usr/share"
   for path in bin lib sbin; do
     if [[ -L "$LFS/$path" ]]; then
       [[ "$(readlink "$LFS/$path")" == "usr/$path" ]] || fail "Unexpected merged-/usr symlink: $LFS/$path"

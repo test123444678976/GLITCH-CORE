@@ -11,3 +11,5 @@ The Chapter 6 workflow restores both artifacts into an isolated AArch64 LFS sysr
 The target CPU flags are ARMv8-A / Cortex-A72. This checkpoint is not a bootable Raspberry Pi image; Chapter 7, target Glibc, kernel, firmware, rootfs, LXQt, Mesa and Pi boot validation remain separate milestones.
 
 No files on `main` are changed by this workflow.
+
+Implementation note: the Chapter 6 builder is architecture-isolated under `tools-aarch64`; it rejects x86_64 target triplets and deliberately omits the x86-only GCC `i386/t-linux64` patch.

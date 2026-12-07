@@ -1,0 +1,63 @@
+name: Build GLITCH//CORE Raspberry Pi 4B ARM64 Linux API headers
+
+on:
+  push:
+    branches: [ feature/arm64-raspberry-pi-4b ]
+    paths:
+      - 'scripts/lfs/build-arm64-linux-headers.sh'
+      - 'scripts/lfs/test-arm64-linux-headers.sh'
+      - '.github/workflows/arm64-pi4-headers.yml'
+      - 'config/lfs-toolchain.lock'
+  pull_request:
+    branches: [ feature/arm64-raspberry-pi-4b ]
+    paths:
+      - 'scripts/lfs/build-arm64-linux-headers.sh'
+      - 'scripts/lfs/test-arm64-linux-headers.sh'
+      - '.github/workflows/arm64-pi4-headers.yml'
+      - 'config/lfs-toolchain.lock'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate ARM64 Linux header recipe
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test ARM64 header recipe
+        run: |
+          bash -n scripts/lfs/build-arm64-linux-headers.sh
+          bash scripts/lfs/test-arm64-linux-headers.sh
+
+  build-arm64-headers:
+    name: Build and stage Linux 7.1.8 AArch64 API headers
+    needs: validate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      LFS: ${{ github.workspace }}/work-lfs-arm64/lfs
+      TARGET_ARCH: arm64
+      JOBS: "2"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare isolated LFS sysroot and fetch official source manifest
+        run: |
+          mkdir -p "$LFS/sources"
+          wget -q --https-only https://www.linuxfromscratch.org/lfs/downloads/stable-systemd/wget-list -O "$LFS/sources/wget-list"
+          wget -q --https-only https://www.linuxfromscratch.org/lfs/downloads/stable-systemd/md5sums -O "$LFS/sources/md5sums"
+          grep -E '/linux-7[.]1[.]8[.]tar[.]' "$LFS/sources/wget-list" > "$LFS/sources/wget-list-arm64-headers"
+          test "$(wc -l < "$LFS/sources/wget-list-arm64-headers")" -eq 1
+          wget --https-only --continue --tries=3 --timeout=30 --waitretry=5 --input-file="$LFS/sources/wget-list-arm64-headers" --directory-prefix="$LFS/sources"
+      - name: Verify and install exported ARM64 headers
+        run: bash scripts/lfs/build-arm64-linux-headers.sh
+      - name: Preserve header checkpoint
+        run: |
+          tar --numeric-owner -cJf "$RUNNER_TEMP/glitch-core-arm64-linux-headers.tar.xz" -C "$LFS" usr/include
+      - uses: actions/upload-artifact@v4
+        with:
+          name: glitch-core-arm64-linux-api-headers
+          path: ${{ runner.temp }}/glitch-core-arm64-linux-headers.tar.xz
+          if-no-files-found: error
+          retention-days: 7

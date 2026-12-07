@@ -185,7 +185,7 @@ touch "$TARGET/var/log/btmp" "$TARGET/var/log/lastlog" \
 # The Chapter 7 temporary system is owned by root; source archives remain inputs.
 chown -h root:root "$TARGET"
 chown -hR root:root \
-  "$TARGET/etc" "$TARGET/usr" "$TARGET/var" "$TARGET/tools" "$TARGET/lib64" \
+  "$TARGET/etc" "$TARGET/usr" "$TARGET/var" "$TARGET/tools" "$TARGET/tools-aarch64" \
   "$TARGET/home" "$TARGET/root" "$TARGET/boot" "$TARGET/mnt" "$TARGET/opt" \
   "$TARGET/srv" "$TARGET/media" "$TARGET/dev" "$TARGET/proc" "$TARGET/sys" \
   "$TARGET/run" "$TARGET/tmp"
@@ -208,7 +208,7 @@ if (( PREPARE_ONLY )); then
   exit 0
 fi
 
-for cmd in mount umount mountpoint chroot realpath; do
+for cmd in mount umount mountpoint chroot realpath readelf; do
   command -v "$cmd" >/dev/null 2>&1 || fail "Missing host command: $cmd"
 done
 for relative in dev proc sys run; do

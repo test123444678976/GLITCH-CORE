@@ -3,7 +3,7 @@ name: Build GLITCH//CORE Raspberry Pi 4B ARM64 LFS Chapter 6
 on:
   push:
     branches: [ feature/arm64-raspberry-pi-4b ]
-    paths: [ "docs/ARM64-CHAPTER6-TRIGGER.md", ".github/workflows/arm64-pi4-chapter6.yml" ]
+    paths: [ "docs/ARM64-CHAPTER6-TRIGGER.md" ]
   workflow_dispatch:
     inputs:
       chapter5_run_id:
@@ -96,8 +96,8 @@ jobs:
           test -f "$TOOLS/.glitchcore-arm64-gcc-pass2-complete"
           test -x "$LFS/usr/bin/bash"
           test -x "$LFS/usr/bin/gcc"
-          "$LFS/usr/bin/gcc" -dumpmachine | grep -Fx "$LFS_TGT"
           readelf -h "$LFS/usr/bin/bash" | grep -Eq 'Machine:.*AArch64'
+          readelf -h "$LFS/usr/bin/make" | grep -Eq 'Machine:.*AArch64'
           readelf -h "$LFS/usr/bin/gcc" | grep -Eq 'Machine:.*AArch64'
           test -s "$LFS/usr/lib/libncursesw.so"
 

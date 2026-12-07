@@ -3,18 +3,13 @@ name: Build GLITCH//CORE Raspberry Pi 4B ARM64 LFS Chapter 6
 on:
   push:
     branches: [ feature/arm64-raspberry-pi-4b ]
-    paths: [ "docs/ARM64-CHAPTER6-TRIGGER.md" ]
+    paths: [ "docs/ARM64-CHAPTER6-TRIGGER.md", ".github/workflows/arm64-pi4-chapter6.yml" ]
   workflow_dispatch:
     inputs:
-      toolchain_run_id:
-        description: "Successful ARM64 Pass 1 run containing glitch-core-arm64-toolchain-pass1"
+      chapter5_run_id:
+        description: "Successful ARM64 Chapter 5 run containing glitch-core-arm64-chapter5-cross-toolchain"
         required: true
-        default: "47797212959"
-        type: string
-      headers_run_id:
-        description: "Successful ARM64 Linux headers run containing glitch-core-arm64-linux-api-headers"
-        required: true
-        default: "47797212965"
+        default: "REPLACE_WITH_ARM64_CHAPTER5_RUN_ID"
         type: string
 
 permissions:
@@ -41,47 +36,37 @@ jobs:
         with:
           ref: feature/arm64-raspberry-pi-4b
 
-      - name: Download verified AArch64 Pass 1 checkpoint
+      - name: Download verified ARM64 Chapter 5 cross-toolchain checkpoint
         uses: actions/download-artifact@v4
         with:
-          name: glitch-core-arm64-toolchain-pass1
-          path: work-lfs-arm64/pass1
+          name: glitch-core-arm64-chapter5-cross-toolchain
+          path: work-lfs-arm64/chapter5
           github-token: ${{ github.token }}
           repository: ${{ github.repository }}
-          run-id: ${{ inputs.toolchain_run_id || '47797212959' }}
+          run-id: ${{ inputs.chapter5_run_id || 'REPLACE_WITH_ARM64_CHAPTER5_RUN_ID' }}
 
-      - name: Download verified ARM64 Linux API headers
-        uses: actions/download-artifact@v4
-        with:
-          name: glitch-core-arm64-linux-api-headers
-          path: work-lfs-arm64/headers
-          github-token: ${{ github.token }}
-          repository: ${{ github.repository }}
-          run-id: ${{ inputs.headers_run_id || '47797212965' }}
-
-      - name: Restore isolated ARM64 sysroot checkpoints
+      - name: Restore and verify complete ARM64 Chapter 5 sysroot
         run: |
           set -Eeuo pipefail
           mkdir -p "$LFS/sources" "$TOOLS"
-          toolchain_archive=work-lfs-arm64/pass1/glitch-core-arm64-toolchain-pass1.tar.xz
-          headers_archive=work-lfs-arm64/headers/glitch-core-arm64-linux-headers.tar.xz
-          test -s "$toolchain_archive"
-          test -s "$headers_archive"
-          tar -tJf "$toolchain_archive" >/dev/null
-          tar -tJf "$headers_archive" >/dev/null
-          tar -xJf "$toolchain_archive" -C "$LFS"
-          tar -xJf "$headers_archive" -C "$LFS"
+          archive=work-lfs-arm64/chapter5/glitch-core-arm64-chapter5-cross-toolchain.tar.xz
+          test -s "$archive"
+          tar -tJf "$archive" >/dev/null
+          tar -xJf "$archive" -C "$LFS"
+          for marker in .glitchcore-arm64-binutils-pass1-complete .glitchcore-arm64-gcc-pass1-complete .glitchcore-arm64-linux-headers-complete .glitchcore-glibc-complete .glitchcore-libstdcxx-complete; do
+            test -f "$TOOLS/$marker"
+          done
           test -x "$TOOLS/bin/$LFS_TGT-gcc"
           test -x "$TOOLS/bin/$LFS_TGT-ld"
           "$TOOLS/bin/$LFS_TGT-gcc" -dumpmachine | grep -Fx "$LFS_TGT"
-          test -s "$LFS/usr/include/linux/version.h"
-          test -s "$LFS/usr/include/asm/unistd.h"
-          touch "$TOOLS/.glitchcore-arm64-linux-headers-complete"
+          for file in linux/version.h asm/unistd.h; do test -s "$LFS/usr/include/$file"; done
+          for file in libc.so.6 libstdc++.so.6 crt1.o crti.o crtn.o ld-linux-aarch64.so.1; do test -s "$LFS/usr/lib/$file"; done
+          readelf -h "$LFS/usr/lib/libc.so.6" | grep -Eq 'Machine:.*AArch64'
 
       - name: Install LFS Chapter 6 host dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential bison gawk m4 texinfo perl python3 patch diffutils findutils grep sed file gzip xz-utils wget ca-certificates
+          sudo apt-get install -y binutils build-essential bison gawk m4 texinfo perl python3 patch diffutils findutils grep sed file gzip xz-utils wget ca-certificates
 
       - name: Download only the pinned Chapter 6 source archives
         run: |
@@ -132,7 +117,7 @@ jobs:
         run: |
           set -Eeuo pipefail
           archive="$GITHUB_WORKSPACE/work-lfs-arm64/glitch-core-lfs-toolchain-chapter6-arm64.tar.xz"
-          tar --numeric-owner -cJf "$archive" -C "$LFS" sources tools-aarch64 usr bin lib sbin lib64 CHAPTER-6-BUILD-INFO.txt
+          tar --numeric-owner -cJf "$archive" -C "$LFS" sources tools-aarch64 usr bin lib sbin CHAPTER-6-BUILD-INFO.txt
           tar -tJf "$archive" >/dev/null
           test -s "$archive"
 

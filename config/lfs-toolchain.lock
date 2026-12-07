@@ -27,3 +27,7 @@ CHAPTER5_TARGET_PREFIX=tools-aarch64
 CHAPTER5_ARTIFACT=glitch-core-arm64-chapter5-cross-toolchain
 CHAPTER6_ARTIFACT=glitch-core-lfs-toolchain-chapter6-arm64
 TARGET_BINARY_POLICY=inspect-aarch64-elf-on-x86_64;execute-only-inside-target-chroot
+
+CHAPTER7_ARM64_RUNNER=ubuntu-24.04-arm
+CHAPTER7_ARM64_ARTIFACT=glitch-core-lfs-toolchain-chapter7-arm64
+CHAPTER7_ARM64_EXECUTION=native-aarch64-chroot

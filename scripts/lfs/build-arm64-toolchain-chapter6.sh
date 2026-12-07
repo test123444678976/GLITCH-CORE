@@ -206,7 +206,7 @@ if [[ ! -f "$TOOLS/.glitchcore-arm64-binutils-pass2-complete" ]]; then
   make -j"$JOBS"
   make DESTDIR="$LFS" install
   rm -f "$LFS"/usr/lib/lib{bfd,ctf,ctf-nobfd,opcodes,sframe}.{a,la}
-  touch "$TOOLS/.glitchcore-binutils-pass2-complete"
+  touch "$TOOLS/.glitchcore-arm64-binutils-pass2-complete"
 fi
 
 # 6.18 GCC Pass 2
@@ -234,17 +234,19 @@ if [[ ! -f "$TOOLS/.glitchcore-arm64-gcc-pass2-complete" ]]; then
   make -j"$JOBS"
   make DESTDIR="$LFS" install
   ln -sfv gcc "$LFS/usr/bin/cc"
-  touch "$TOOLS/.glitchcore-gcc-pass2-complete"
+  touch "$TOOLS/.glitchcore-arm64-gcc-pass2-complete"
 fi
 
 # Verify key outputs before recording the milestone.
 "$LFS/usr/bin/bash" --version >/dev/null
 "$LFS/usr/bin/make" --version >/dev/null
 "$LFS/usr/bin/gcc" -dumpmachine | grep -Fx "$LFS_TGT" >/dev/null
+readelf -h "$LFS/usr/bin/bash" | grep -Eq 'Machine:.*AArch64'
+readelf -h "$LFS/usr/bin/gcc" | grep -Eq 'Machine:.*AArch64'
 test -s "$LFS/usr/lib/libncursesw.so"
 test -x "$LFS/usr/sbin/chroot"
-test -f "$TOOLS/.glitchcore-binutils-pass2-complete"
-test -f "$TOOLS/.glitchcore-gcc-pass2-complete"
+test -f "$TOOLS/.glitchcore-arm64-binutils-pass2-complete"
+test -f "$TOOLS/.glitchcore-arm64-gcc-pass2-complete"
 touch "$TOOLS/.glitchcore-arm64-chapter6-complete"
 
 log "LFS Chapter 6 temporary AArch64 cross-tools completed and verified."

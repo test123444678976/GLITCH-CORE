@@ -17,6 +17,9 @@ for required in \
   'libc_cv_slibdir=/usr/lib' \
   '--enable-kernel=5.10' \
   '--with-gxx-include-dir="/tools-aarch64/' \
+  '--libdir=/usr/lib' \
+  'test ! -e "$LFS/usr/lib64"' \
+  'test ! -L "$LFS/usr/lib64"' \
   'ld-linux-aarch64.so.1' \
   'Machine:.*AArch64'; do
   grep -Fq -- "$required" "$SCRIPT" || fail "Missing Chapter 5 ARM64 requirement: $required"

@@ -70,6 +70,9 @@ and package install/upgrade/remove tests pass in the target system.
 - `scripts/lfs/check-desktop-build-host.sh` — read-only preflight for the graphical build host (Meson, Ninja, CMake, GTK/MATE build tooling and available resources). The manual `build.yml` workflow installs these host tools and runs the check; this still does not compile the desktop.
 - `scripts/lfs/build-toolchain-pass1.sh` — experimental x86_64 LFS Binutils/GCC cross-toolchain Pass 1.
 - `scripts/lfs/build-arm64-toolchain-pass1.sh` — AArch64 Binutils/GCC Pass 1 for the Raspberry Pi 4B (`aarch64-lfs-linux-gnu`, ARMv8-A / Cortex-A72); produces a cross compiler, not a complete target system.
+- `scripts/lfs/build-arm64-linux-headers.sh` — exports Linux 7.1.8 UAPI headers for `ARCH=arm64` into the isolated ARM64 LFS sysroot; this is a headers checkpoint, not a kernel or boot image.
+- `scripts/lfs/test-arm64-linux-headers.sh` — checks the ARM64 header build safeguards and rejects an x86_64 target selection.
+- `.github/workflows/arm64-pi4-headers.yml` — verifies the official LFS archive checksum, builds/stages the ARM64 API headers and uploads a short-lived artifact.
 - `scripts/lfs/test-arm64-toolchain-pass1.sh` — regression tests for the ARM64 target triplet, architecture flags and AArch64 ELF output guard.
 - `.github/workflows/arm64-pi4-toolchain.yml` — verifies official LFS source archives, builds the AArch64 Pass 1 toolchain and uploads a short-lived artifact.
 - `config/arm64-raspberry-pi-4b.txt` — Raspberry Pi 4B hardware, boot, userspace and release requirements; it is a target specification, not proof of implementation.

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# CI fixture suite is executed on a native ubuntu-24.04-arm runner.
 set -Eeuo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"

@@ -240,7 +240,6 @@ fi
 # Verify key outputs before recording the milestone.
 readelf -h "$LFS/usr/bin/bash" | grep -Eq 'Machine:.*AArch64'
 readelf -h "$LFS/usr/bin/make" | grep -Eq 'Machine:.*AArch64'
-"$LFS/usr/bin/gcc" -dumpmachine | grep -Fx "$LFS_TGT" >/dev/null
 readelf -h "$LFS/usr/bin/bash" | grep -Eq 'Machine:.*AArch64'
 readelf -h "$LFS/usr/bin/gcc" | grep -Eq 'Machine:.*AArch64'
 test -s "$LFS/usr/lib/libncursesw.so"

@@ -23,3 +23,5 @@ This checkpoint is not a bootable Raspberry Pi image. Chapter 6/7, final Glibc/s
 No files on `main` or the x86_64 `feature/mate-desktop` branch are changed by this workflow.
 
 Regression-test update: the ARM64 Chapter 5 test now allows the builder to explicitly reject the x86_64 loader path while still forbidding creation of an x86_64 loader symlink. The official source downloads and checksum-verification step passed in the first workflow attempt; the build is being retried with the narrowed assertion.
+
+Libstdc++ layout correction: the GCC 16.2.0 target Libstdc++ configure step now pins `--libdir=/usr/lib`. The Chapter 5 builder and workflow reject `/usr/lib64`, keeping the ARM64 sysroot consistent with the merged-/usr layout and the AArch64 loader under `/usr/lib`. The previous run compiled and installed the library to GCC's default `/usr/lib/../lib64`, then failed its expected `/usr/lib/libstdc++.so.6` check; this trigger starts a clean retry with the corrected target library directory.

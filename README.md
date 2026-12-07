@@ -78,6 +78,10 @@ and package install/upgrade/remove tests pass in the target system.
 - `scripts/lfs/build-toolchain-pass1.sh` — experimental x86_64 LFS Binutils/GCC cross-toolchain Pass 1.
 - `scripts/lfs/build-arm64-toolchain-pass1.sh` — AArch64 Binutils/GCC Pass 1 for the Raspberry Pi 4B (`aarch64-lfs-linux-gnu`, ARMv8-A / Cortex-A72); produces a cross compiler, not a complete target system.
 - `scripts/lfs/build-arm64-linux-headers.sh` — exports Linux 7.1.8 UAPI headers for `ARCH=arm64` into the isolated ARM64 LFS sysroot; this is a headers checkpoint, not a kernel or boot image.
+- `scripts/lfs/build-arm64-toolchain-chapter5.sh` — completes the AArch64 LFS Chapter 5 cross-toolchain with Glibc 2.44 and target Libstdc++ after Pass 1 and Linux API headers; target programs are inspected as AArch64 ELF files, never run on the x86_64 build host.
+- `scripts/lfs/test-arm64-toolchain-chapter5.sh` — checks the ARM64 Chapter 5 triplet, prerequisites, target loader path and architecture-specific toolchain layout.
+- `.github/workflows/arm64-pi4-chapter5.yml` — restores the verified Pass 1 and ARM64 headers artifacts, builds target Glibc and Libstdc++, and uploads `glitch-core-arm64-chapter5-cross-toolchain`.
+- `scripts/lfs/build-arm64-toolchain-chapter6.sh` — cross-compiles LFS Chapter 6 temporary tools, Binutils Pass 2 and GCC Pass 2 against the completed Chapter 5 target sysroot.
 - `scripts/lfs/test-arm64-linux-headers.sh` — checks the ARM64 header build safeguards and rejects an x86_64 target selection.
 - `.github/workflows/arm64-pi4-headers.yml` — verifies the official LFS archive checksum, builds/stages the ARM64 API headers and uploads a short-lived artifact.
 - `scripts/lfs/test-arm64-toolchain-pass1.sh` — regression tests for the ARM64 target triplet, architecture flags and AArch64 ELF output guard.
@@ -123,11 +127,7 @@ milestones. They do not yet produce a complete LFS userspace.
 
 GitHub Actions validates shell syntax, the MATE configuration and the
 package-manager plan on pushes and pull requests. The expensive x86_64 rescue
-ISO build runs manually or on pushes to `main`. The Raspberry Pi 4B workflow
-builds the AArch64 Binutils/GCC Pass 1 cross-toolchain from checksum-verified
-LFS sources and checks that GCC emits AArch64 ELF objects. Later ARM64 stages
-(headers, target Glibc, Chapters 6/7, kernel, rootfs and boot image) are not
-complete yet.
+ISO build runs manually or on pushes to `main`. The Raspberry Pi 4B pipeline has verified AArch64 Binutils/GCC Pass 1 and Linux 7.1.8 API-header checkpoints. The new Chapter 5 workflow is now building the target Glibc 2.44 and Libstdc++ cross-toolchain; Chapter 6 is gated on that completed artifact. Chapter 6/7, the final system, kernel, firmware, rootfs and boot image are not complete yet.
 
 A successful CI staging build is **not** proof that MATE or APT has been installed in the LFS target. A successful validation job is **not** proof that the full desktop has been built.
 A successful rescue ISO job is **not** a desktop ISO.

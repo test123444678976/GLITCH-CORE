@@ -15,7 +15,7 @@ L="$T/lfs"; mkdir -p "$L"/{sources,tools,etc,usr/bin,usr/lib,dev,proc,sys,run}
 for m in .glitchcore-chapter7-temporary-tools-complete .glitchcore-ch8-man-pages-complete .glitchcore-ch8-iana-etc-complete .glitchcore-ch8-glibc-complete .glitchcore-ch8-zlib-complete .glitchcore-ch8-bzip2-complete .glitchcore-ch8-xz-complete .glitchcore-ch8-lz4-complete .glitchcore-ch8-zstd-complete .glitchcore-ch8-file-complete; do touch "$L/tools/$m"; done
 for b in bash make gcc; do printf '#!/bin/sh\nexit 0\n' > "$L/usr/bin/$b"; chmod 755 "$L/usr/bin/$b"; done
 ln -s usr/bin "$L/bin"
-: > "$L/usr/lib/libncursesw.so"; 
+printf "fixture\\n" > "$L/usr/lib/libncursesw.so"; 
 mkdir -p "$T/src/readline-8.3/support"
 for f in Makefile.in input.c support/shlib-install support/shobj-conf; do printf '# fixture\n' > "$T/src/readline-8.3/$f"; done
 tar -czf "$L/sources/readline-8.3.tar.gz" -C "$T/src" readline-8.3

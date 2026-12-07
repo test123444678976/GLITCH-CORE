@@ -6,7 +6,7 @@ set -Eeuo pipefail
 # Run as the unprivileged LFS build account, never as root.
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-LFS="${LFS:-$ROOT/work-lfs/lfs}"
+LFS="${LFS:-$ROOT/work-lfs-arm64/lfs}"
 SOURCES="$LFS/sources"
 TOOLS="${TOOLS:-$LFS/tools-aarch64}"
 LFS_TGT="${LFS_TGT:-aarch64-lfs-linux-gnu}"
@@ -83,7 +83,7 @@ build_autoconf m4 1.4.21 m4-1.4.21.tar.xz \
   '--prefix=/usr --host="$LFS_TGT" --build="$(build-aux/config.guess)"'
 
 # 6.3 Ncurses: build the host tic utility first, then the target shared libraries.
-if [[ ! -f "$TOOLS/.glitchcore-ch6-ncurses-complete" ]]; then
+if [[ ! -f "$TOOLS/.glitchcore-arm64-ch6-ncurses-complete" ]]; then
   src="$SOURCES/ncurses-6.6"
   extract_clean ncurses-6.6.tar.gz "$src"
   cd "$src"
@@ -149,7 +149,7 @@ build_autoconf diffutils 3.12 diffutils-3.12.tar.xz \
   '--prefix=/usr --host="$LFS_TGT" gl_cv_func_strcasecmp_works=yes --build="$(./build-aux/config.guess)"'
 
 # 6.7 File: build a host-side file utility for the cross build.
-if [[ ! -f "$TOOLS/.glitchcore-ch6-file-complete" ]]; then
+if [[ ! -f "$TOOLS/.glitchcore-arm64-ch6-file-complete" ]]; then
   src="$SOURCES/file-5.48"
   extract_clean file-5.48.tar.gz "$src"
   cd "$src"
@@ -169,7 +169,7 @@ fi
 build_autoconf findutils 4.11.0 findutils-4.11.0.tar.xz \
   '--prefix=/usr --localstatedir=/var/lib/locate --host="$LFS_TGT" --build="$(build-aux/config.guess)"'
 
-if [[ ! -f "$TOOLS/.glitchcore-ch6-gawk-complete" ]]; then
+if [[ ! -f "$TOOLS/.glitchcore-arm64-ch6-gawk-complete" ]]; then
   src="$SOURCES/gawk-5.4.1"; extract_clean gawk-5.4.1.tar.xz "$src"; cd "$src"
   sed -i 's/extras//' Makefile.in
   ./configure --prefix=/usr --host="$LFS_TGT" --build="$(build-aux/config.guess)"
@@ -238,13 +238,14 @@ if [[ ! -f "$TOOLS/.glitchcore-arm64-gcc-pass2-complete" ]]; then
 fi
 
 # Verify key outputs before recording the milestone.
-"$LFS/usr/bin/bash" --version >/dev/null
-"$LFS/usr/bin/make" --version >/dev/null
+readelf -h "$LFS/usr/bin/bash" | grep -Eq 'Machine:.*AArch64'
+readelf -h "$LFS/usr/bin/make" | grep -Eq 'Machine:.*AArch64'
 "$LFS/usr/bin/gcc" -dumpmachine | grep -Fx "$LFS_TGT" >/dev/null
 readelf -h "$LFS/usr/bin/bash" | grep -Eq 'Machine:.*AArch64'
 readelf -h "$LFS/usr/bin/gcc" | grep -Eq 'Machine:.*AArch64'
 test -s "$LFS/usr/lib/libncursesw.so"
 test -x "$LFS/usr/sbin/chroot"
+readelf -h "$LFS/usr/sbin/chroot" | grep -Eq 'Machine:.*AArch64'
 test -f "$TOOLS/.glitchcore-arm64-binutils-pass2-complete"
 test -f "$TOOLS/.glitchcore-arm64-gcc-pass2-complete"
 touch "$TOOLS/.glitchcore-arm64-chapter6-complete"

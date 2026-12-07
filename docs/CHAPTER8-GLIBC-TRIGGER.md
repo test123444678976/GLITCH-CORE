@@ -17,3 +17,5 @@ Failure diagnostics now also archive the individual `.out` and `.test-result` fi
 The chroot setup now mounts devpts at `/dev/pts` (`gid=5,mode=0620`) before `make check`, so terminal and pseudo-terminal tests use the LFS chroot's own devpts instance. The mount is explicitly unmounted during cleanup.
 
 The only accepted test-suite exception is `io/tst-lchmod`, which LFS 13.1 documents as a known chroot-environment failure. The builder requires that it be the sole failed test, requires at least 6000 passing tests, and checks the test output for the descriptor-path mismatch. Any other failure remains fatal.
+
+Execution requested on 2026-12-07: start the Chapter 8.5 Glibc 2.44 build from the verified Chapter 8.4 IANA-etc checkpoint in workflow run 45596825403. Keep this x86_64 build isolated to feature/mate-desktop; do not merge into main.

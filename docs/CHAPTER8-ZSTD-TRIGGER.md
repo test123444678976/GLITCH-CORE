@@ -28,3 +28,5 @@ In GitHub, open Actions → **GLITCH//CORE LFS Chapter 8.10 Zstd** → Run workf
 Select branch `feature/mate-desktop` and enter `46858685687` as
 `source_run_id`. Do not use a different run unless it is a successful
 Chapter 8.9 run containing the LZ4 checkpoint artifact.
+
+Regression follow-up: the Zstd preflight test now accepts the workflow's validated default source-run fallback as well as manual dispatch input. The restored LZ4 checkpoint remains verified before the build proceeds.

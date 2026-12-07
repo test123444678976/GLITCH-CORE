@@ -1,0 +1,34 @@
+name: Validate GLITCH//CORE Raspberry Pi 4B ARM64 target
+
+on:
+  push:
+    branches: [ feature/arm64-raspberry-pi-4b ]
+    paths:
+      - 'config/arm64-raspberry-pi-4b.txt'
+      - 'scripts/lfs/*arm64*pi4*.sh'
+      - '.github/workflows/arm64-pi4-validation.yml'
+  pull_request:
+    branches: [ feature/arm64-raspberry-pi-4b ]
+    paths:
+      - 'config/arm64-raspberry-pi-4b.txt'
+      - 'scripts/lfs/*arm64*pi4*.sh'
+      - '.github/workflows/arm64-pi4-validation.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-arm64-target:
+    name: Validate Raspberry Pi 4B ARM64 target definition
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout ARM64 development branch
+        uses: actions/checkout@v4
+      - name: Validate shell syntax
+        run: |
+          bash -n scripts/lfs/validate-arm64-pi4-target.sh
+          bash -n scripts/lfs/test-arm64-pi4-target.sh
+      - name: Validate target manifest and safety gates
+        run: |
+          bash scripts/lfs/test-arm64-pi4-target.sh

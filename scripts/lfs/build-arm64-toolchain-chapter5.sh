@@ -134,6 +134,7 @@ build_libstdcxx(){
       --build="$(../config.guess)" \
       CXX="$LFS_TGT-gcc" \
       --prefix=/usr \
+      --libdir=/usr/lib \
       --disable-multilib \
       --disable-nls \
       --disable-libstdcxx-pch \
@@ -143,7 +144,8 @@ build_libstdcxx(){
     rm -f "$LFS/usr/lib/libstdc++.la" "$LFS/usr/lib/libstdc++exp.la" "$LFS/usr/lib/libstdc++fs.la" "$LFS/usr/lib/libsupc++.la"
     touch "$TOOLS/.glitchcore-libstdcxx-complete"
   fi
-  [[ -s "$LFS/usr/lib/libstdc++.so.6" ]] || fail "Target Libstdc++ shared library is missing."
+  [[ -s "$LFS/usr/lib/libstdc++.so.6" ]] || fail "Target Libstdc++ shared library is missing from /usr/lib."
+  [[ ! -e "$LFS/usr/lib64" && ! -L "$LFS/usr/lib64" ]] || fail "ARM64 Libstdc++ installation created forbidden /usr/lib64."
   [[ -d "$LFS/tools-aarch64/$LFS_TGT/include/c++/$GCC_VERSION" ]] || fail "Target Libstdc++ headers are missing from the isolated AArch64 toolchain path."
 }
 
@@ -168,6 +170,8 @@ test -f "$TOOLS/.glitchcore-glibc-complete"
 test -f "$TOOLS/.glitchcore-libstdcxx-complete"
 test -s "$LFS/usr/lib/libc.so.6"
 test -s "$LFS/usr/lib/libstdc++.so.6"
+test ! -e "$LFS/usr/lib64"
+test ! -L "$LFS/usr/lib64"
 test -s "$LFS/usr/lib/crt1.o"
 test -s "$LFS/usr/lib/crti.o"
 test -s "$LFS/usr/lib/crtn.o"

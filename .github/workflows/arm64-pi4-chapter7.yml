@@ -1,0 +1,154 @@
+name: Build GLITCH//CORE Raspberry Pi 4B ARM64 LFS Chapter 7 on native ARM64
+
+on:
+  push:
+    branches: [ feature/arm64-raspberry-pi-4b ]
+    paths: [ "docs/ARM64-CHAPTER7-TRIGGER.md" ]
+  workflow_dispatch:
+    inputs:
+      chapter6_run_id:
+        description: "Successful ARM64 Chapter 6 run containing glitch-core-lfs-toolchain-chapter6-arm64"
+        required: true
+        default: "REPLACE_WITH_ARM64_CHAPTER6_RUN_ID"
+        type: string
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: glitchcore-arm64-chapter7
+  cancel-in-progress: false
+
+jobs:
+  build-arm64-chapter7:
+    name: Restore ARM64 Chapter 6 and build Chapter 7 temporary tools natively
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 360
+    env:
+      LFS: ${{ github.workspace }}/work-lfs-arm64/lfs
+      LFS_TGT: aarch64-lfs-linux-gnu
+      JOBS: "2"
+    steps:
+      - name: Checkout Raspberry Pi development branch
+        uses: actions/checkout@v4
+        with:
+          ref: feature/arm64-raspberry-pi-4b
+
+      - name: Assert native ARM64 runner
+        run: |
+          set -Eeuo pipefail
+          test "$(uname -s)" = Linux
+          test "$(uname -m)" = aarch64
+          test "$LFS_TGT" = aarch64-lfs-linux-gnu
+          command -v chroot
+          command -v readelf
+
+      - name: Download verified Chapter 6 ARM64 checkpoint
+        uses: actions/download-artifact@v4
+        with:
+          name: glitch-core-lfs-toolchain-chapter6-arm64
+          path: work-lfs-arm64/chapter6
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: ${{ inputs.chapter6_run_id || 'REPLACE_WITH_ARM64_CHAPTER6_RUN_ID' }}
+
+      - name: Restore and verify Chapter 6 ARM64 rootfs
+        run: |
+          set -Eeuo pipefail
+          mkdir -p "$LFS"
+          archive=work-lfs-arm64/chapter6/glitch-core-lfs-toolchain-chapter6-arm64.tar.xz
+          test -s "$archive"
+          tar -tJf "$archive" > "$RUNNER_TEMP/arm64-chapter6-list.txt"
+          grep -Fxq 'LFS-VERSION' "$RUNNER_TEMP/arm64-chapter6-list.txt"
+          grep -Fxq 'lfs/tools/.glitchcore-chapter6-complete' "$RUNNER_TEMP/arm64-chapter6-list.txt"
+          grep -Fxq 'lfs/tools-aarch64/.glitchcore-arm64-chapter6-complete' "$RUNNER_TEMP/arm64-chapter6-list.txt"
+          tar -xJf "$archive" -C "$GITHUB_WORKSPACE/work-lfs-arm64"
+          grep -Fxq 'LFS_BOOK=13.1-systemd' work-lfs-arm64/LFS-VERSION
+          grep -Fxq 'TARGET=aarch64-lfs-linux-gnu' work-lfs-arm64/LFS-VERSION
+          test -f "$LFS/tools/.glitchcore-chapter6-complete"
+          test -f "$LFS/tools-aarch64/.glitchcore-arm64-chapter6-complete"
+          test -x "$LFS/usr/bin/bash"
+          test -x "$LFS/usr/bin/gcc"
+          test -s "$LFS/usr/lib/libc.so.6"
+          test -s "$LFS/usr/lib/libstdc++.so.6"
+          test -s "$LFS/usr/lib/ld-linux-aarch64.so.1"
+          readelf -h "$LFS/usr/bin/bash" | grep -Eq 'Machine:.*AArch64'
+          readelf -h "$LFS/usr/bin/gcc" | grep -Eq 'Machine:.*AArch64'
+          test ! -e "$LFS/lib64"
+          test ! -L "$LFS/lib64"
+
+      - name: Install native ARM64 LFS build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential binutils bison gawk m4 texinfo perl python3 patch diffutils findutils grep sed file gzip xz-utils wget ca-certificates
+
+      - name: Download and verify official Chapter 7 source archives
+        run: |
+          set -Eeuo pipefail
+          test -s "$LFS/sources/wget-list"
+          test -s "$LFS/sources/md5sums"
+          grep -E '/(gettext-1[.]0|bison-3[.]8[.]2|perl-5[.]44[.]0|zlib-1[.]3[.]2|mpdecimal-4[.]0[.]1|Python-3[.]14[.]7|texinfo-7[.]3|util-linux-2[.]42[.]2)[.]tar[.]' "$LFS/sources/wget-list" > "$RUNNER_TEMP/wget-list-arm64-chapter7"
+          test "$(wc -l < "$RUNNER_TEMP/wget-list-arm64-chapter7")" -eq 8
+          sudo wget --https-only --continue --tries=3 --timeout=30 --waitretry=5 --input-file="$RUNNER_TEMP/wget-list-arm64-chapter7" --directory-prefix="$LFS/sources"
+          sudo chown -R "$(id -u):$(id -g)" "$LFS/sources"
+          bash scripts/lfs/validate-toolchain-chapter7-sources.sh "$LFS/sources"
+
+      - name: Run native ARM64 Chapter 7 and checkpoint regression tests
+        run: |
+          sudo bash scripts/lfs/test-arm64-toolchain-chapter7.sh
+          sudo bash scripts/lfs/test-package-arm64-chroot-checkpoint.sh
+
+      - name: Prepare and smoke-test the ARM64 target chroot
+        run: |
+          sudo bash scripts/lfs/prepare-arm64-chroot-rootfs.sh "$LFS"
+          grep -Fxq 'TARGET=aarch64-lfs-linux-gnu' "$LFS/CHAPTER-7-CHROOT-PREP-INFO.txt"
+          grep -Fxq 'CHROOT_SMOKE=passed' "$LFS/CHAPTER-7-CHROOT-PREP-INFO.txt"
+          test -f "$LFS/tools/.glitchcore-chroot-ready"
+
+      - name: Run Chapter 7 builder preflight
+        run: bash scripts/lfs/build-arm64-toolchain-chapter7.sh --check-only "$LFS"
+
+      - name: Build all eight LFS Chapter 7 temporary packages inside the native ARM64 chroot
+        run: sudo --preserve-env=JOBS,GITHUB_SHA,GITHUB_REF_NAME,GITHUB_RUN_ID,LFS_TGT bash scripts/lfs/build-arm64-toolchain-chapter7.sh "$LFS"
+
+      - name: Verify the native ARM64 Chapter 7 tools
+        run: |
+          set -Eeuo pipefail
+          for package in gettext bison perl zlib mpdecimal python texinfo util-linux; do
+            test -f "$LFS/tools/.glitchcore-ch7-$package-complete"
+          done
+          test -f "$LFS/tools/.glitchcore-chapter7-temporary-tools-complete"
+          test -s "$LFS/CHAPTER-7-BUILD-INFO.txt"
+          grep -Fq 'Target: aarch64-lfs-linux-gnu' "$LFS/CHAPTER-7-BUILD-INFO.txt"
+          for binary in bash gcc python3 bison perl makeinfo mount; do
+            readelf -h "$LFS/usr/bin/$binary" | grep -Eq 'Machine:.*AArch64'
+          done
+          test -s "$LFS/usr/lib/libz.so"
+          test -s "$LFS/usr/lib/libmpdec.so"
+          sudo chroot "$LFS" /usr/bin/env -i PATH=/usr/bin:/usr/sbin /bin/bash -c '
+            set -Eeuo pipefail
+            test "$(/usr/bin/gcc -dumpmachine)" = aarch64-lfs-linux-gnu
+            /usr/bin/python3 --version
+            /usr/bin/bison --version | /usr/bin/head -n 1
+            /usr/bin/makeinfo --version | /usr/bin/head -n 1
+            /usr/bin/mount --version | /usr/bin/head -n 1
+          '
+
+      - name: Package native ARM64 Chapter 7 checkpoint
+        run: |
+          set -Eeuo pipefail
+          archive="$GITHUB_WORKSPACE/work-lfs-arm64/glitch-core-lfs-toolchain-chapter7-arm64.tar.gz"
+          sudo bash scripts/lfs/package-arm64-chroot-checkpoint.sh "$GITHUB_WORKSPACE/work-lfs-arm64" "$archive" "$(id -u)" "$(id -g)"
+          tar -tzf "$archive" > "$RUNNER_TEMP/arm64-chapter7-list.txt"
+          grep -Fxq 'lfs/tools/.glitchcore-chapter7-temporary-tools-complete' "$RUNNER_TEMP/arm64-chapter7-list.txt"
+          grep -Fxq 'lfs/tools-aarch64/.glitchcore-arm64-chapter6-complete' "$RUNNER_TEMP/arm64-chapter7-list.txt"
+          test -s "$archive"
+
+      - name: Upload ARM64 Chapter 7 temporary-tools checkpoint
+        uses: actions/upload-artifact@v4
+        with:
+          name: glitch-core-lfs-toolchain-chapter7-arm64
+          path: work-lfs-arm64/glitch-core-lfs-toolchain-chapter7-arm64.tar.gz
+          if-no-files-found: error
+          retention-days: 14

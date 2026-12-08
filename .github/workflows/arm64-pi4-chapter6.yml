@@ -35,6 +35,13 @@ jobs:
         with:
           ref: feature/arm64-raspberry-pi-4b
 
+      - name: Validate Chapter 5 source run ID
+        env:
+          CHAPTER5_RUN_ID: ${{ inputs.chapter5_run_id }}
+        run: |
+          set -Eeuo pipefail
+          [[ "$CHAPTER5_RUN_ID" =~ ^[0-9]+$ ]] || { echo "chapter5_run_id must be the numeric ID of a successful ARM64 Chapter 5 run." >&2; exit 2; }
+
       - name: Download verified ARM64 Chapter 5 cross-toolchain checkpoint
         uses: actions/download-artifact@v4
         with:

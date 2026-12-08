@@ -20,8 +20,11 @@ The File workflow now has two supported triggers:
   choose `feature/mate-desktop`, and enter `47906535042` as
   `source_run_id`.
 
-The workflow restores the Zstd checkpoint and verifies the Chapter 7 and
-Chapter 8.3–8.10 completion markers and provenance before building File.
+Before downloading, the workflow confirms that the supplied source run is
+completed successfully, belongs to `feature/mate-desktop`, and is the
+Chapter 8.10 Zstd workflow. It then restores the Zstd checkpoint and verifies
+the Chapter 7 and Chapter 8.3–8.10 completion markers and provenance before
+building File.
 
 ## Build and verification
 

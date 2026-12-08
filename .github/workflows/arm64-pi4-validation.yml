@@ -1,4 +1,4 @@
-name: Validate GLITCH//CORE Raspberry Pi 4B ARM64 target
+name: Validate GLITCH//CORE Raspberry Pi 4B ARM64 target and Chapter 6
 
 on:
   push:
@@ -6,12 +6,18 @@ on:
     paths:
       - 'config/arm64-raspberry-pi-4b.txt'
       - 'scripts/lfs/*arm64*pi4*.sh'
+      - 'scripts/lfs/build-arm64-toolchain-chapter6.sh'
+      - 'scripts/lfs/test-arm64-toolchain-chapter6.sh'
+      - '.github/workflows/arm64-pi4-chapter6.yml'
       - '.github/workflows/arm64-pi4-validation.yml'
   pull_request:
     branches: [ feature/arm64-raspberry-pi-4b ]
     paths:
       - 'config/arm64-raspberry-pi-4b.txt'
       - 'scripts/lfs/*arm64*pi4*.sh'
+      - 'scripts/lfs/build-arm64-toolchain-chapter6.sh'
+      - 'scripts/lfs/test-arm64-toolchain-chapter6.sh'
+      - '.github/workflows/arm64-pi4-chapter6.yml'
       - '.github/workflows/arm64-pi4-validation.yml'
   workflow_dispatch:
 
@@ -20,7 +26,7 @@ permissions:
 
 jobs:
   validate-arm64-target:
-    name: Validate Raspberry Pi 4B ARM64 target definition
+    name: Validate Raspberry Pi 4B ARM64 target and Chapter 6 toolchain
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout ARM64 development branch
@@ -29,6 +35,9 @@ jobs:
         run: |
           bash -n scripts/lfs/validate-arm64-pi4-target.sh
           bash -n scripts/lfs/test-arm64-pi4-target.sh
+          bash -n scripts/lfs/build-arm64-toolchain-chapter6.sh
+          bash -n scripts/lfs/test-arm64-toolchain-chapter6.sh
       - name: Validate target manifest and safety gates
         run: |
           bash scripts/lfs/test-arm64-pi4-target.sh
+          bash scripts/lfs/test-arm64-toolchain-chapter6.sh

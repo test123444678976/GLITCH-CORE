@@ -69,4 +69,11 @@ if grep -Fq 'install -m755 progs/tic "$TOOLS/bin"' "$SCRIPT"; then
   fail "The host x86_64 ncurses tic must not be stored in the AArch64 target-tool prefix."
 fi
 
+# The manual Chapter 6 workflow must reject blank and non-numeric source run IDs
+# before attempting to download an artifact.
+CH6_WORKFLOW="$ROOT/.github/workflows/arm64-pi4-chapter6.yml"
+test -s "$CH6_WORKFLOW" || fail "ARM64 Chapter 6 workflow is missing."
+grep -Fq 'CHAPTER5_RUN_ID: ${{ inputs.chapter5_run_id }}' "$CH6_WORKFLOW" || fail "Chapter 6 workflow does not validate the supplied Chapter 5 run ID."
+grep -Fq '[[ "$CHAPTER5_RUN_ID" =~ ^[0-9]+$ ]]' "$CH6_WORKFLOW" || fail "Chapter 6 workflow accepts non-numeric source run IDs."
+grep -Fq 'required: true' "$CH6_WORKFLOW" || fail "Chapter 6 source run ID must be required."
 echo "GLITCH//CORE ARM64 LFS Chapter 6 regression tests: OK"

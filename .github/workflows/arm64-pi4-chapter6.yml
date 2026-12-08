@@ -9,7 +9,6 @@ on:
       chapter5_run_id:
         description: "Successful ARM64 Chapter 5 run containing glitch-core-arm64-chapter5-cross-toolchain"
         required: true
-        default: "REPLACE_WITH_ARM64_CHAPTER5_RUN_ID"
         type: string
 
 permissions:
@@ -43,7 +42,7 @@ jobs:
           path: work-lfs-arm64/chapter5
           github-token: ${{ github.token }}
           repository: ${{ github.repository }}
-          run-id: ${{ inputs.chapter5_run_id || 'REPLACE_WITH_ARM64_CHAPTER5_RUN_ID' }}
+          run-id: ${{ inputs.chapter5_run_id }}
 
       - name: Restore and verify complete ARM64 Chapter 5 sysroot
         run: |

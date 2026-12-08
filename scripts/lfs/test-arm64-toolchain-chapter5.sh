@@ -18,6 +18,7 @@ for required in \
   '--enable-kernel=5.10' \
   '--with-gxx-include-dir="/tools-aarch64/' \
   '--libdir=/usr/lib' \
+  '--with-toolexeclibdir=/usr/lib' \
   'test ! -e "$LFS/usr/lib64"' \
   'test ! -L "$LFS/usr/lib64"' \
   'ld-linux-aarch64.so.1' \

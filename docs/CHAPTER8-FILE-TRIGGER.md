@@ -1,15 +1,38 @@
-# GLITCH//CORE — LFS Chapter 8.11 File trigger
+# GLITCH//CORE — LFS Chapter 8.11 File 5.48
 
-This manual workflow must only be dispatched after a successful Chapter 8.10 Zstd run has uploaded the artifact
-`glitch-core-lfs-chapter8-zstd-x86_64`.
+Branch: `feature/mate-desktop`
 
-1. Open the [File workflow](https://github.com/test123444678976/GLITCH-CORE/actions/workflows/lfs-chapter8-file.yml).
-2. Select **Run workflow** on `feature/mate-desktop`.
-3. Enter the run ID of the successful Chapter 8.10 Zstd workflow.
-4. Confirm that the restore step verifies the Zstd checkpoint and provenance before the File build starts.
+## Verified input checkpoint
 
-The builder follows the LFS 13.1-systemd File 5.48 instructions: configure with `--prefix=/usr`, compile, run `make check`, install, and smoke-test the `file` utility and `libmagic` shared library inside the LFS chroot.
+The Chapter 8.10 Zstd build completed successfully in Actions run
+[#47906535042](https://github.com/test123444678976/GLITCH-CORE/actions/runs/47906535042).
+Its artifact, `glitch-core-lfs-chapter8-zstd-x86_64`, was checked and is
+currently available.
 
-Do not dispatch this workflow until the Chapter 8.10 Zstd checkpoint has been built and verified.
+## Start the File build
 
-Reference: https://www.linuxfromscratch.org/lfs/view/stable-systemd/chapter08/file.html
+The File workflow now has two supported triggers:
+
+- **Push trigger:** update this document on `feature/mate-desktop`. The
+  workflow uses the verified Zstd run ID above.
+- **Manual dispatch:** open
+  [GLITCH//CORE LFS Chapter 8.11 File](https://github.com/test123444678976/GLITCH-CORE/actions/workflows/lfs-chapter8-file.yml),
+  choose `feature/mate-desktop`, and enter `47906535042` as
+  `source_run_id`.
+
+The workflow restores the Zstd checkpoint and verifies the Chapter 7 and
+Chapter 8.3–8.10 completion markers and provenance before building File.
+
+## Build and verification
+
+The builder follows the LFS 13.1-systemd File 5.48 recipe:
+
+1. Verify the source archive checksum and expected source-tree layout.
+2. Configure with `--prefix=/usr`, compile, and run `make check`.
+3. Install inside the restored LFS chroot.
+4. Smoke-test `file` and the `libmagic` shared library.
+5. Package and upload `glitch-core-lfs-chapter8-file-x86_64`.
+
+Do not advance beyond Chapter 8.11 until the build succeeds and the resulting
+checkpoint artifact is verified. This is still a build checkpoint, not a
+complete or bootable GLITCH//CORE system.

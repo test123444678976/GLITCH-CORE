@@ -34,6 +34,24 @@ jobs:
         run: |
           set -Eeuo pipefail
           [[ "$SOURCE_RUN_ID" =~ ^[0-9]+$ ]] || { echo "source_run_id must be a numeric successful Zstd run ID." >&2; exit 2; }
+      - name: Verify source Zstd run provenance
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RUN_ID: ${{ inputs.source_run_id || '47906535042' }}
+        run: |
+          set -Eeuo pipefail
+          run_json="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN_ID")"
+          jq -e --arg run_id "$SOURCE_RUN_ID" '
+            .id == ($run_id | tonumber)
+            and .status == "completed"
+            and .conclusion == "success"
+            and .head_branch == "feature/mate-desktop"
+            and .name == "GLITCH//CORE LFS Chapter 8.10 Zstd"
+          ' <<< "$run_json" >/dev/null || {
+            echo "Source must be a successful Chapter 8.10 Zstd run from feature/mate-desktop." >&2
+            exit 1
+          }
+
       - name: Download Chapter 8.10 checkpoint
         uses: actions/download-artifact@v4
         with:

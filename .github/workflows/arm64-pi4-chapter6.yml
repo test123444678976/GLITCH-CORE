@@ -42,6 +42,24 @@ jobs:
           set -Eeuo pipefail
           [[ "$CHAPTER5_RUN_ID" =~ ^[0-9]+$ ]] || { echo "chapter5_run_id must be the numeric ID of a successful ARM64 Chapter 5 run." >&2; exit 2; }
 
+      - name: Verify Chapter 5 run provenance
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHAPTER5_RUN_ID: ${{ inputs.chapter5_run_id }}
+        run: |
+          set -Eeuo pipefail
+          run_json="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$CHAPTER5_RUN_ID")"
+          jq -e --arg run_id "$CHAPTER5_RUN_ID" '
+            .id == ($run_id | tonumber)
+            and .status == "completed"
+            and .conclusion == "success"
+            and .head_branch == "feature/arm64-raspberry-pi-4b"
+            and .name == "Build GLITCH//CORE Raspberry Pi 4B ARM64 LFS Chapter 5 cross-toolchain"
+          ' <<< "$run_json" >/dev/null || {
+            echo "Source must be a successful ARM64 Chapter 5 run from feature/arm64-raspberry-pi-4b." >&2
+            exit 1
+          }
+
       - name: Download verified ARM64 Chapter 5 cross-toolchain checkpoint
         uses: actions/download-artifact@v4
         with:

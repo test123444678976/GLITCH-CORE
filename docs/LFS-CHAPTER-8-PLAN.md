@@ -32,52 +32,48 @@ Reference: https://www.linuxfromscratch.org/lfs/view/stable-systemd/chapter08/ch
 - dpkg and APT are the intended native GLITCH//CORE package-management layer. CI-host binaries must never be copied into the target as target-native builds.
 - The official LFS book remains the build reference. No Debian/Ubuntu root filesystem or binary package base is introduced.
 
-## Verified Chapter 8 progress — 2026-12-01
+## Verified Chapter 8 progress — 2026-12-08
 
-The following package checkpoints have completed successfully in GitHub Actions on `feature/mate-desktop`:
+The following Chapter 8 builds completed successfully on
+`feature/mate-desktop`. Each checkpoint artifact was checked in Actions and
+is currently available:
 
-| LFS section | Package | Version | Successful run ID | Checkpoint |
+| LFS section | Package | Version | Successful run ID | Checkpoint artifact |
 |---|---|---:|---:|---|
-| 8.5 | Glibc | 2.44 | `46410464207` | `glitch-core-lfs-chapter8-glibc-x86_64` |
+| 8.5 | Glibc | 2.44 | `47834150702` | `glitch-core-lfs-chapter8-glibc-x86_64` |
 | 8.6 | Zlib | 1.3.2 | `46452794411` | `glitch-core-lfs-chapter8-zlib-x86_64` |
+| 8.7 | Bzip2 | 1.0.8 | `46622543135` | `glitch-core-lfs-chapter8-bzip2-x86_64` |
+| 8.8 | Xz | 5.8.3 | `46689002557` | `glitch-core-lfs-chapter8-xz-x86_64` |
+| 8.9 | LZ4 | 1.10.0 | `46858685687` | `glitch-core-lfs-chapter8-lz4-x86_64` |
+| 8.10 | Zstd | 1.5.7 | `47906535042` | `glitch-core-lfs-chapter8-zstd-x86_64` |
 
-The Zlib workflow restored and verified the Glibc checkpoint, built and tested Zlib inside the LFS chroot, checked the installation, packaged the Chapter 8.6 checkpoint, and uploaded the artifact. Its artifact was verified as present (artifact ID `15394744695`; approximately 5.73 GB; SHA-256 `8917e4988c8d2746e5eddb7e9c568fc7c9ea4f253dc4423cf1c140c570dee6ff`). The artifact expires on 2026-12-14, so it must be retained or regenerated before then if later stages still depend on it.
+These are real build checkpoints, not a complete LFS system, finished
+rootfs, bootable graphical ISO, or completed APT integration.
 
-These are real package checkpoints, not a complete LFS system, finished rootfs, bootable graphical ISO, or completed APT integration.
+## Current execution gate — Chapter 8.11 File
 
-## Current execution gate — Chapter 8.7 Bzip2
+Workflow: `.github/workflows/lfs-chapter8-file.yml`
 
-Workflow: `.github/workflows/lfs-chapter8-bzip2.yml`
-
-Dispatch URL: https://github.com/test123444678976/GLITCH-CORE/actions/workflows/lfs-chapter8-bzip2.yml
-
-Manual input:
+Verified source:
 - Branch: `feature/mate-desktop`
-- `source_run_id`: `46452794411` (successful Chapter 8.6 Zlib run)
+- Successful Zstd run: `47906535042`
+- Artifact: `glitch-core-lfs-chapter8-zstd-x86_64`
 
-The workflow definition is also present on `main` so GitHub Actions can expose the manually triggered workflow in the UI. Its checkout explicitly uses `feature/mate-desktop` for the LFS source tree; the actual LFS build work remains on that feature branch.
-
-**Status:** prepared and visible, but do not mark as started until a new Actions run appears. Do not start Chapter 8.8 until the Bzip2 workflow succeeds and its Chapter 8.7 checkpoint artifact is verified.
-
-## Following stages — gated
-
-| LFS section | Package | Version | Required source |
-|---|---|---:|---|
-| 8.8 | Xz | 5.8.3 | Successful Bzip2 run and checkpoint |
-| 8.9 | LZ4 | 1.10.0 | Successful Xz run and checkpoint |
-| 8.10 | Zstd | 1.5.7 | Successful LZ4 run and checkpoint |
-| 8.11 | File | 5.48 | Successful Zstd run and checkpoint |
-
-The workflow definitions for Bzip2, Xz, LZ4, Zstd, and File are present on `main` for Actions visibility and use `feature/mate-desktop` for the LFS checkout. The File workflow, builder, and preflight regression test have now been added on `feature/mate-desktop`; its dispatch remains gated on a successful Zstd artifact.
+**Status:** source run and artifact verified. The File workflow is prepared
+for a push-trigger from `docs/CHAPTER8-FILE-TRIGGER.md` or manual dispatch.
+Do not mark File as started until a new Chapter 8.11 Actions run appears.
+Do not advance to Chapter 8.12 until File succeeds and its checkpoint artifact
+is verified.
 
 ## Next engineering priorities
 
-1. Run Chapter 8.7 Bzip2 and verify its job steps and uploaded checkpoint.
-2. Use the resulting Bzip2 run ID as the source for Chapter 8.8 Xz.
-3. Continue in manifest order, checking each checkpoint before dispatching the next stage.
-4. Chapter 8.11 File is prepared with checksum/source-layout preflight, required Zstd marker validation, `make check`, install checks, a runtime smoke test, and checkpoint upload.
-5. Keep this plan synchronized with actual Actions run IDs and artifact state; never copy planned or historical IDs into current status.
-6. After the base LFS userspace is sufficiently complete, continue the separate systemd, kernel/boot, package-manager integration, and graphical milestones. Do not conflate these with Chapter 8 package success.
+1. Start Chapter 8.11 File using only the verified Zstd checkpoint above.
+2. Inspect the File build steps, package checks, and uploaded checkpoint.
+3. Continue in the exact order recorded in
+   `config/lfs-chapter8-build-order.txt`; require each immediately preceding
+   checkpoint and artifact before starting the next package.
+4. Keep the LFS base build separate from the later systemd, kernel/boot,
+   native APT/dpkg integration, and MATE graphical milestones.
 
 ## Cross-project CI validation — 2026-12-01
 

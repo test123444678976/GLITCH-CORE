@@ -135,6 +135,7 @@ build_libstdcxx(){
       CXX="$LFS_TGT-gcc" \
       --prefix=/usr \
       --libdir=/usr/lib \
+      --with-toolexeclibdir=/usr/lib \
       --disable-multilib \
       --disable-nls \
       --disable-libstdcxx-pch \

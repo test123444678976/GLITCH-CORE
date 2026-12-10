@@ -5,6 +5,10 @@ SCRIPT="$ROOT/scripts/lfs/build-arm64-toolchain-chapter5.sh"
 fail(){ echo "ERROR: $*" >&2; exit 1; }
 
 bash -n "$SCRIPT" || fail "ARM64 Chapter 5 builder has invalid Bash syntax."
+grep -Fq 'TOOLCHAIN_RUN_ID: ${{ inputs.toolchain_run_id ||' "$ROOT/.github/workflows/arm64-pi4-chapter5.yml" || fail "Chapter 5 workflow does not select the verified Pass 1 run."
+grep -Fq 'HEADERS_RUN_ID: ${{ inputs.headers_run_id ||' "$ROOT/.github/workflows/arm64-pi4-chapter5.yml" || fail "Chapter 5 workflow does not select the verified headers run."
+grep -Fq 'and .conclusion == "success"' "$ROOT/.github/workflows/arm64-pi4-chapter5.yml" || fail "Chapter 5 workflow does not require successful source runs."
+grep -Fq 'and .head_branch == "feature/arm64-raspberry-pi-4b"' "$ROOT/.github/workflows/arm64-pi4-chapter5.yml" || fail "Chapter 5 workflow does not enforce the ARM64 source branch."
 bash -n "$ROOT/scripts/lfs/normalize-arm64-libstdcxx-libdir.sh" || fail "ARM64 Libstdc++ normalizer has invalid Bash syntax."
 bash "$ROOT/scripts/lfs/test-normalize-arm64-libstdcxx-libdir.sh"
 grep -Fq 'bash "$ROOT/scripts/lfs/normalize-arm64-libstdcxx-libdir.sh" "$LFS"' "$SCRIPT" || fail "Chapter 5 builder does not normalize the GCC Libstdc++ runtime path."

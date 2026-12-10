@@ -5,6 +5,9 @@ SCRIPT="$ROOT/scripts/lfs/build-arm64-toolchain-chapter5.sh"
 fail(){ echo "ERROR: $*" >&2; exit 1; }
 
 bash -n "$SCRIPT" || fail "ARM64 Chapter 5 builder has invalid Bash syntax."
+bash -n "$ROOT/scripts/lfs/normalize-arm64-libstdcxx-libdir.sh" || fail "ARM64 Libstdc++ normalizer has invalid Bash syntax."
+bash "$ROOT/scripts/lfs/test-normalize-arm64-libstdcxx-libdir.sh"
+grep -Fq 'bash "$ROOT/scripts/lfs/normalize-arm64-libstdcxx-libdir.sh" "$LFS"' "$SCRIPT" || fail "Chapter 5 builder does not normalize the GCC Libstdc++ runtime path."
 for required in \
   'aarch64-lfs-linux-gnu' \
   'GLIBC_VERSION="2.44"' \

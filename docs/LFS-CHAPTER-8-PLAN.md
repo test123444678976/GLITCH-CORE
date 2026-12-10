@@ -50,28 +50,36 @@ is currently available:
 These are real build checkpoints, not a complete LFS system, finished
 rootfs, bootable graphical ISO, or completed APT integration.
 
-## Current execution gate — Chapter 8.11 File
+## Verified Chapter 8.11 File checkpoint — 2026-12-08
 
-Workflow: `.github/workflows/lfs-chapter8-file.yml`
-
-Verified source:
+- Successful Actions run: [`48032765285`](https://github.com/test123444678976/GLITCH-CORE/actions/runs/48032765285)
 - Branch: `feature/mate-desktop`
-- Successful Zstd run: `47906535042`
-- Artifact: `glitch-core-lfs-chapter8-zstd-x86_64`
+- Artifact: `glitch-core-lfs-chapter8-file-x86_64`
+- Artifact size: approximately 5.37 GiB (5,766,040,294 bytes)
+- Result: build, package checks, checkpoint packaging, and upload completed successfully.
 
-**Status:** source run and artifact verified. The File workflow is prepared
-for a push-trigger from `docs/CHAPTER8-FILE-TRIGGER.md` or manual dispatch.
-Do not mark File as started until a new Chapter 8.11 Actions run appears.
-Do not advance to Chapter 8.12 until File succeeds and its checkpoint artifact
-is verified.
+This is a Chapter 8.11 checkpoint, not a complete LFS system or bootable image.
+
+## Current execution gate — Chapter 8.12 Readline
+
+Workflow: `.github/workflows/lfs-chapter8-readline.yml`
+
+The verified source is File run `48032765285`. The Readline workflow now
+supports a push trigger from `docs/CHAPTER8-READLINE-TRIGGER.md` and manual
+dispatch. Before downloading, it checks that the source run succeeded and
+belongs to the expected branch and File workflow.
+
+Do not advance to Chapter 8.13 until Readline succeeds and its checkpoint
+artifact is verified.
 
 ## Next engineering priorities
 
-1. Start Chapter 8.11 File using only the verified Zstd checkpoint above.
-2. Inspect the File build steps, package checks, and uploaded checkpoint.
-3. Continue in the exact order recorded in
+1. Complete Chapter 8.12 Readline 8.3 from the verified File checkpoint.
+2. Continue in the exact order recorded in
    `config/lfs-chapter8-build-order.txt`; require each immediately preceding
    checkpoint and artifact before starting the next package.
+3. Repair the independent x86_64 full LFS source-preparation failure by
+   recovering any missing source archives against the official MD5 manifest.
 4. Keep the LFS base build separate from the later systemd, kernel/boot,
    native APT/dpkg integration, and MATE graphical milestones.
 

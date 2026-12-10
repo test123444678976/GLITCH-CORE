@@ -102,6 +102,7 @@ build_glibc(){
     # LFS recommends a serial Glibc build because parallel builds can fail intermittently.
     make
     make DESTDIR="$LFS" install
+    bash "$ROOT/scripts/lfs/normalize-arm64-libstdcxx-libdir.sh" "$LFS"
     [[ -f "$LFS/usr/bin/ldd" ]] || fail "Cross Glibc ldd script was not installed."
     sed '/RTLDLIST=/s@/usr@@g' -i "$LFS/usr/bin/ldd"
     touch "$TOOLS/.glitchcore-glibc-complete"
@@ -142,7 +143,6 @@ build_libstdcxx(){
       --with-gxx-include-dir="/tools-aarch64/$LFS_TGT/include/c++/$GCC_VERSION"
     make -j"$JOBS"
     make DESTDIR="$LFS" install
-    rm -f "$LFS/usr/lib/libstdc++.la" "$LFS/usr/lib/libstdc++exp.la" "$LFS/usr/lib/libstdc++fs.la" "$LFS/usr/lib/libsupc++.la"
     touch "$TOOLS/.glitchcore-libstdcxx-complete"
   fi
   [[ -s "$LFS/usr/lib/libstdc++.so.6" ]] || fail "Target Libstdc++ shared library is missing from /usr/lib."

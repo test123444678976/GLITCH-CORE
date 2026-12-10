@@ -6,8 +6,13 @@ on:
     paths:
       - 'config/arm64-raspberry-pi-4b.txt'
       - 'scripts/lfs/*arm64*pi4*.sh'
+      - 'scripts/lfs/build-arm64-toolchain-chapter5.sh'
+      - 'scripts/lfs/test-arm64-toolchain-chapter5.sh'
+      - 'scripts/lfs/normalize-arm64-libstdcxx-libdir.sh'
+      - 'scripts/lfs/test-normalize-arm64-libstdcxx-libdir.sh'
       - 'scripts/lfs/build-arm64-toolchain-chapter6.sh'
       - 'scripts/lfs/test-arm64-toolchain-chapter6.sh'
+      - '.github/workflows/arm64-pi4-chapter5.yml'
       - '.github/workflows/arm64-pi4-chapter6.yml'
       - '.github/workflows/arm64-pi4-validation.yml'
   pull_request:
@@ -35,9 +40,14 @@ jobs:
         run: |
           bash -n scripts/lfs/validate-arm64-pi4-target.sh
           bash -n scripts/lfs/test-arm64-pi4-target.sh
+          bash -n scripts/lfs/build-arm64-toolchain-chapter5.sh
+          bash -n scripts/lfs/test-arm64-toolchain-chapter5.sh
+          bash -n scripts/lfs/normalize-arm64-libstdcxx-libdir.sh
+          bash -n scripts/lfs/test-normalize-arm64-libstdcxx-libdir.sh
           bash -n scripts/lfs/build-arm64-toolchain-chapter6.sh
           bash -n scripts/lfs/test-arm64-toolchain-chapter6.sh
       - name: Validate target manifest and safety gates
         run: |
           bash scripts/lfs/test-arm64-pi4-target.sh
+          bash scripts/lfs/test-arm64-toolchain-chapter5.sh
           bash scripts/lfs/test-arm64-toolchain-chapter6.sh

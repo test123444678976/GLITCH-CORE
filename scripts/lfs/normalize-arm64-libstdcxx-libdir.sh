@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+LFS="${1:?Usage: normalize-arm64-libstdcxx-libdir.sh LFS_ROOT}"
+fail(){ echo "ERROR: $*" >&2; exit 1; }
+[[ "$LFS" == /* && -d "$LFS" && ! -L "$LFS" ]] || fail "LFS root must be an absolute, real directory."
+LFS="$(realpath -e "$LFS")"
+[[ "$LFS" != / ]] || fail "Refusing host root."
+LIB="$LFS/usr/lib"
+LIB64="$LFS/usr/lib64"
+[[ -d "$LIB" && ! -L "$LIB" ]] || fail "LFS /usr/lib is missing or unsafe."
+
+if [[ -e "$LIB64" || -L "$LIB64" ]]; then
+  [[ -d "$LIB64" && ! -L "$LIB64" ]] || fail "Unexpected non-directory /usr/lib64 path."
+  shopt -s nullglob dotglob
+  entries=("$LIB64"/*)
+  shopt -u nullglob dotglob
+  (("${#entries[@]}" > 0)) || fail "Unexpected empty /usr/lib64 directory."
+  for entry in "${entries[@]}"; do
+    name="$(basename "$entry")"
+    case "$name" in
+      libstdc++*|libsupc++*) ;;
+      *) fail "Refusing to move unexpected ARM64 /usr/lib64 entry: $name" ;;
+    esac
+    target="$LIB/$name"
+    [[ ! -e "$target" && ! -L "$target" ]] || fail "Refusing to overwrite existing /usr/lib/$name."
+    mv -- "$entry" "$target"
+  done
+  rmdir "$LIB64" || fail "Could not remove normalized /usr/lib64 directory."
+fi
+
+shopt -s nullglob
+for helper in "$LIB/"*gdb.py; do
+  [[ -f "$helper" && ! -L "$helper" ]] || continue
+  sed -i 's#/usr/lib/../lib64#/usr/lib#g' "$helper"
+done
+shopt -u nullglob
+rm -f -- "$LIB/libstdc++.la" "$LIB/libstdc++exp.la" "$LIB/libstdc++fs.la" "$LIB/libsupc++.la"
+[[ -s "$LIB/libstdc++.so.6" ]] || fail "Target Libstdc++ shared library is missing after directory normalization."
+[[ ! -e "$LIB64" && ! -L "$LIB64" ]] || fail "Forbidden /usr/lib64 remains after normalization."
+echo "ARM64 Libstdc++ runtime normalized into /usr/lib."

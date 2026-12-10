@@ -41,6 +41,38 @@ jobs:
         with:
           ref: feature/arm64-raspberry-pi-4b
 
+      - name: Verify Pass 1 and Linux headers source run provenance
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TOOLCHAIN_RUN_ID: ${{ inputs.toolchain_run_id || '47797212959' }}
+          HEADERS_RUN_ID: ${{ inputs.headers_run_id || '47797212965' }}
+        run: |
+          set -Eeuo pipefail
+          [[ "$TOOLCHAIN_RUN_ID" =~ ^[0-9]+$ ]] || { echo "Invalid Pass 1 run ID." >&2; exit 2; }
+          [[ "$HEADERS_RUN_ID" =~ ^[0-9]+$ ]] || { echo "Invalid Linux headers run ID." >&2; exit 2; }
+          toolchain_json="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$TOOLCHAIN_RUN_ID")"
+          jq -e --arg run_id "$TOOLCHAIN_RUN_ID" '
+            .id == ($run_id | tonumber)
+            and .status == "completed"
+            and .conclusion == "success"
+            and .head_branch == "feature/arm64-raspberry-pi-4b"
+            and .name == "Build GLITCH//CORE Raspberry Pi 4B AArch64 cross-toolchain Pass 1"
+          ' <<< "$toolchain_json" >/dev/null || {
+            echo "Pass 1 source must be a successful ARM64 Pass 1 run from the ARM64 feature branch." >&2
+            exit 1
+          }
+          headers_json="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$HEADERS_RUN_ID")"
+          jq -e --arg run_id "$HEADERS_RUN_ID" '
+            .id == ($run_id | tonumber)
+            and .status == "completed"
+            and .conclusion == "success"
+            and .head_branch == "feature/arm64-raspberry-pi-4b"
+            and .name == "Build GLITCH//CORE Raspberry Pi 4B ARM64 Linux API headers"
+          ' <<< "$headers_json" >/dev/null || {
+            echo "Linux headers source must be a successful ARM64 headers run from the ARM64 feature branch." >&2
+            exit 1
+          }
+
       - name: Download verified AArch64 Pass 1 checkpoint
         uses: actions/download-artifact@v4
         with:

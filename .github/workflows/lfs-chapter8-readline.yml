@@ -1,10 +1,14 @@
 name: GLITCH//CORE LFS Chapter 8.12 Readline
 on:
+  push:
+    branches: [ feature/mate-desktop ]
+    paths: [ "docs/CHAPTER8-READLINE-TRIGGER.md" ]
   workflow_dispatch:
     inputs:
       source_run_id:
         description: "Successful Chapter 8.11 File run containing the checkpoint artifact"
         required: true
+        default: "48032765285"
         type: string
 permissions:
   actions: read
@@ -26,10 +30,28 @@ jobs:
           ref: feature/mate-desktop
       - name: Validate source run ID
         env:
-          SOURCE_RUN_ID: ${{ inputs.source_run_id }}
+          SOURCE_RUN_ID: ${{ inputs.source_run_id || '48032765285' }}
         run: |
           set -Eeuo pipefail
           [[ "$SOURCE_RUN_ID" =~ ^[0-9]+$ ]] || { echo "source_run_id must be a numeric successful File run ID." >&2; exit 2; }
+      - name: Verify source File run provenance
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RUN_ID: ${{ inputs.source_run_id || '48032765285' }}
+        run: |
+          set -Eeuo pipefail
+          run_json="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN_ID")"
+          jq -e --arg run_id "$SOURCE_RUN_ID" '
+            .id == ($run_id | tonumber)
+            and .status == "completed"
+            and .conclusion == "success"
+            and .head_branch == "feature/mate-desktop"
+            and .name == "GLITCH//CORE LFS Chapter 8.11 File"
+          ' <<< "$run_json" >/dev/null || {
+            echo "Source must be a successful Chapter 8.11 File run from feature/mate-desktop." >&2
+            exit 1
+          }
+
       - name: Download Chapter 8.11 checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -37,7 +59,7 @@ jobs:
           path: work-lfs
           github-token: ${{ github.token }}
           repository: ${{ github.repository }}
-          run-id: ${{ inputs.source_run_id }}
+          run-id: ${{ inputs.source_run_id || '48032765285' }}
       - name: Restore and verify Chapter 8.11
         run: |
           set -Eeuo pipefail

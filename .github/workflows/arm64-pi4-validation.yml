@@ -23,6 +23,8 @@ on:
       - 'scripts/lfs/validate-package-manager*.sh'
       - 'scripts/lfs/install-package-manager-config.sh'
       - 'scripts/lfs/test-graphics-stack.sh'
+      - 'scripts/lfs/test-graphics-target.sh'
+      - 'scripts/lfs/check-graphics-target.sh'
       - 'scripts/lfs/validate-graphics-stack.sh'
       - '.github/workflows/arm64-pi4-chapter5.yml'
       - '.github/workflows/arm64-pi4-chapter6.yml'
@@ -44,7 +46,7 @@ permissions:
 jobs:
   validate-arm64-target:
     name: Validate Raspberry Pi 4B ARM64 target and Chapter 6 toolchain
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-24.04-arm
     steps:
       - name: Checkout ARM64 development branch
         uses: actions/checkout@v4
@@ -67,3 +69,4 @@ jobs:
           bash scripts/lfs/test-package-manager-build.sh
           bash scripts/lfs/test-package-manager-config.sh
           bash scripts/lfs/test-graphics-stack.sh
+          bash scripts/lfs/test-graphics-target.sh

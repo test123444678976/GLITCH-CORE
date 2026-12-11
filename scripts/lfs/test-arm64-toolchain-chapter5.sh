@@ -12,6 +12,9 @@ grep -Fq 'and .head_branch == "feature/arm64-raspberry-pi-4b"' "$ROOT/.github/wo
 bash -n "$ROOT/scripts/lfs/normalize-arm64-libstdcxx-libdir.sh" || fail "ARM64 Libstdc++ normalizer has invalid Bash syntax."
 bash "$ROOT/scripts/lfs/test-normalize-arm64-libstdcxx-libdir.sh"
 grep -Fq 'bash "$ROOT/scripts/lfs/normalize-arm64-libstdcxx-libdir.sh" "$LFS"' "$SCRIPT" || fail "Chapter 5 builder does not normalize the GCC Libstdc++ runtime path."
+install_line="$(grep -n 'make DESTDIR="$LFS" install' "$SCRIPT" | tail -n 1 | cut -d: -f1)"
+normalize_line="$(grep -n 'bash "$ROOT/scripts/lfs/normalize-arm64-libstdcxx-libdir.sh" "$LFS"' "$SCRIPT" | tail -n 1 | cut -d: -f1)"
+[[ -n "$install_line" && -n "$normalize_line" && "$normalize_line" -gt "$install_line" ]] || fail "Libstdc++ normalization must run after its installation, not after Glibc."
 for required in \
   'aarch64-lfs-linux-gnu' \
   'GLIBC_VERSION="2.44"' \

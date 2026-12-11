@@ -1,0 +1,43 @@
+# GLITCH//CORE — proposed LXQt build order
+# Target: Raspberry Pi 4B, AArch64, LFS 13.1-systemd, 2 GiB RAM.
+# Planning only. Pin exact versions, URLs and SHA-256 values before building.
+
+## Gate 0 — completed native LFS base
+- AArch64 Chapter 5 cross-toolchain and target sysroot.
+- Native AArch64 Chapter 6 and Chapter 7 temporary tools.
+- Complete LFS Chapter 8 base, systemd, D-Bus and target chroot.
+- Native AArch64 dpkg and APT installed and tested inside the target rootfs.
+
+## Stage 1 — device and graphics foundations
+- Linux kernel configured for BCM2711, Device Tree, MMC, USB, Ethernet and Wi-Fi.
+- Raspberry Pi firmware and overlays matched to the selected kernel.
+- libdrm, libinput, libevdev, mtdev and X.Org protocol dependencies.
+- Mesa configured for the Pi VC4/V3D driver stack; retain software rendering as fallback.
+- Do not claim acceleration until a real Pi test confirms the renderer.
+
+## Stage 2 — X.Org
+- Build X.Org server, xinit, xauth, xkeyboard-config and xf86-input-libinput.
+- Validate a minimal X session on the physical Pi before adding LXQt.
+
+## Stage 3 — Qt base
+- Build QtBase first, then QtTools, QtSvg and only the Qt modules required by LXQt.
+- Build libqtxdg and LXQt build tools.
+- Keep examples, tests and optional modules disabled only where upstream supports it safely.
+
+## Stage 4 — LXQt core
+- Build liblxqt and lxqt-themes.
+- Build lxqt-session, lxqt-globalkeys, lxqt-notificationd and lxqt-policykit.
+- Build lxqt-panel, lxqt-runner and lxqt-config.
+- Build pcmanfm-qt, qtermwidget and qterminal.
+
+## Stage 5 — login and system integration
+- Use a lightweight display manager only after startx/xinit and the LXQt session work.
+- Integrate systemd-logind, D-Bus, polkit and NetworkManager.
+- Add removable-media integration only after udisks2/GVFS tests.
+
+## Raspberry Pi acceptance gates
+- Every installed executable and shared library is AArch64.
+- HDMI display, keyboard, mouse, USB and network work on the physical Pi 4B.
+- VC4/V3D acceleration is verified; software rendering remains a fallback.
+- Measure idle memory and memory during a normal LXQt session on the 2 GiB board.
+- Keep optional services and applications out until the base desktop is stable.

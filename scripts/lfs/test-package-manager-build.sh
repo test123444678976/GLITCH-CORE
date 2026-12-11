@@ -29,8 +29,8 @@ for package in dpkg apt; do
 done
 for bin in dpkg dpkg-deb dpkg-query; do cp /bin/true "$stage/dpkg/usr/bin/$bin"; chmod 0755 "$stage/dpkg/usr/bin/$bin"; done
 for bin in apt-get apt-cache; do cp /bin/true "$stage/apt/usr/bin/$bin"; chmod 0755 "$stage/apt/usr/bin/$bin"; done
-printf 'package=dpkg\nversion=1.23.11\nsource_sha256=%064d\ninstall_mode=DESTDIR\n' 0 > "$stage/dpkg/usr/share/glitch-core/dpkg-build-info"
-printf 'package=apt\nversion=3.0.4\nsource_sha256=%064d\ninstall_mode=DESTDIR\n' 0 > "$stage/apt/usr/share/glitch-core/apt-build-info"
+printf 'package=dpkg\nversion=1.23.11\narchitecture=%s\nsource_sha256=%064d\ninstall_mode=DESTDIR\n' "$package_arch" 0 > "$stage/dpkg/usr/share/glitch-core/dpkg-build-info"
+printf 'package=apt\nversion=3.0.4\narchitecture=%s\nsource_sha256=%064d\ninstall_mode=DESTDIR\n' "$package_arch" 0 > "$stage/apt/usr/share/glitch-core/apt-build-info"
 (cd "$stage/dpkg" && find . -type f -print | LC_ALL=C sort > installed-files.txt)
 (cd "$stage/apt" && find . -type f -print | LC_ALL=C sort > installed-files.txt)
 bash "$ROOT/scripts/lfs/test-package-manager-stage.sh" "$stage"

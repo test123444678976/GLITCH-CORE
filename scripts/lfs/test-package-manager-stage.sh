@@ -21,12 +21,19 @@ check_executable(){
   [[ -f "$path" && -x "$path" && ! -L "$path" ]] || fail "Missing regular staged executable: $path"
   local description
   description="$(file -b "$path")"
-  [[ "$description" == *"ELF 64-bit"* && "$description" == *"x86-64"* ]] ||
-    fail "$path is not an x86_64 ELF executable: $description"
+  local expected_arch
+  case "$(uname -m)" in
+    x86_64) expected_arch="x86-64"; expected_package_arch="amd64" ;;
+    aarch64) expected_arch="ARM aarch64"; expected_package_arch="arm64" ;;
+    *) fail "Unsupported staging audit host architecture: $(uname -m)" ;;
+  esac
+  [[ "$description" == *"ELF 64-bit"* && "$description" == *"$expected_arch"* ]] ||
+    fail "$path is not a native $expected_package_arch ELF executable: $description"
   echo "[ OK ] $binary — $description"
   local metadata="$stage/usr/share/glitch-core/$info"
   [[ -s "$metadata" ]] || fail "Missing build provenance: $metadata"
   grep -Fxq "package=$package" "$metadata" || fail "Wrong package identity in $info"
+  grep -Fxq "architecture=$expected_package_arch" "$metadata" || fail "Wrong package architecture in $info"
   grep -Eq '^version=[0-9][A-Za-z0-9.+:~_-]*$' "$metadata" ||
     fail "Invalid version metadata in $info"
   grep -Eq '^source_sha256=[0-9a-f]{64}$' "$metadata" ||

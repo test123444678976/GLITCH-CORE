@@ -58,7 +58,8 @@ shell=bash
 network=NetworkManager
 desktop=LXQt
 display_server=Xorg
-graphics=Mesa-VC4-V3D
+graphics=Mesa
+graphics_drivers=VC4-V3D
 audio=ALSA-and-PipeWire-after-validation
 
 [delivery_priority]

@@ -1,11 +1,8 @@
 # GLITCH//CORE ARM64 target — Raspberry Pi 4 Model B
-# Status: target specification; not yet a bootable image.
-# Delivery order: after x86_64 + MATE; ARM64 desktop target is LXQt.
-# Base: independent LFS 13.1-systemd, not Debian.
-# Build architecture: aarch64-linux-gnu / AArch64 LP64
-# Runtime architecture: AArch64 (64-bit)
-# Board: Raspberry Pi 4 Model B, BCM2711, Cortex-A72 (4 cores)
-# Memory target: 2 GiB
+# Priority target through 2027-01-01. This is a specification, not a bootable image.
+# Independent LFS 13.1-systemd; not Debian.
+# Build/runtime architecture: AArch64 LP64
+# Board: BCM2711, Cortex-A72, 4 cores, 2 GiB RAM
 
 [identity]
 architecture=aarch64
@@ -61,8 +58,15 @@ shell=bash
 network=NetworkManager
 desktop=LXQt
 display_server=Xorg
-graphics=Mesa
-audio=ALSA-and-PulseAudio-or-PipeWire-after-validation
+graphics=Mesa-VC4-V3D
+audio=ALSA-and-PipeWire-after-validation
+
+[delivery_priority]
+until=2027-01-01
+first_hardware_test=2026-12-25
+pre-hardware-goal=ARM64-Chapter5-6-7-and-native-APT-dpkg-readiness
+first-boot-goal=systemd-console-login
+desktop-goal=install-LXQt-manually-after-APT-dpkg-is-usable
 
 [release_gates]
 - Every executable in the target rootfs must be AArch64; no x86_64 host binaries copied into target.

@@ -1,0 +1,45 @@
+# GLITCH//CORE — Raspberry Pi 4B X.Org + Mesa build order
+# Target: AArch64, BCM2711 / Cortex-A72, LFS 13.1-systemd.
+# Plan only: pin exact source releases/checksums and validate Meson options.
+
+## Stage A — target prerequisites
+- Complete the native AArch64 LFS base, including pkgconf, Python, Meson,
+  Ninja, compiler/binutils and target development headers.
+- Build on a native AArch64 runner or use a fully configured AArch64 cross
+  toolchain/sysroot. Never link target packages against host x86_64 libraries.
+- Keep source archives, build logs, configure summaries and installed-file
+  manifests for every package.
+
+## Stage B — DRM and X.Org foundations
+1. xorgproto and xtrans
+2. libdrm built for AArch64
+3. libxau, xcb-proto, libxcb and required X11 client libraries
+4. xkeyboard-config and xkbcomp
+5. libinput, libevdev and xf86-input-libinput
+
+## Stage C — Raspberry Pi Mesa
+- Build Mesa for AArch64 with the BCM2711 VC4/V3D graphics stack.
+- Enable the Mesa Gallium vc4 and v3d drivers supported by the selected release.
+- Keep swrast as a software-rendering fallback.
+- Do not enable LLVM or Vulkan drivers unless their target dependencies and
+  Pi support have been verified.
+- Validate the exact driver names/options against the pinned Mesa Meson build.
+- Verify libEGL, libGBM, OpenGL libraries and the installed vc4/v3d DRI drivers.
+
+## Stage D — X.Org
+- Build xorg-server and its protocol/runtime dependencies for AArch64.
+- Use the modesetting driver where supported; do not assume x86 vendor DDX
+  packages are relevant to the Pi.
+- Build xinit, xauth, XKB data and xf86-input-libinput.
+
+## Stage E — physical Pi validation
+- Confirm HDMI output, keyboard/mouse input and DRM device nodes.
+- Run a minimal startx session before installing Qt/LXQt.
+- Verify the renderer reports VC4/V3D hardware acceleration where available.
+- Confirm software rendering fallback if acceleration is unavailable.
+- Measure memory use on the 2 GiB board.
+
+## Release gates
+- No host x86_64 library or executable may enter the ARM64 target.
+- File presence is not proof of working graphics acceleration.
+- Keep a serial-console boot path until the graphical session is reliable.

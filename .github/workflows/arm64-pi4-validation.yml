@@ -10,6 +10,10 @@ on:
       - 'config/apt/**'
       - 'config/graphics-stack.txt'
       - 'config/graphics-build-order.txt'
+      - 'config/lxqt-stack.txt'
+      - 'config/lxqt-build-order.txt'
+      - 'README.md'
+      - 'docs/LXQT-LFS-INTEGRATION.md'
       - 'scripts/lfs/*arm64*pi4*.sh'
       - 'scripts/lfs/build-arm64-toolchain-chapter5.sh'
       - 'scripts/lfs/test-arm64-toolchain-chapter5.sh'
@@ -26,6 +30,7 @@ on:
       - 'scripts/lfs/test-graphics-target.sh'
       - 'scripts/lfs/check-graphics-target.sh'
       - 'scripts/lfs/validate-graphics-stack.sh'
+      - 'scripts/lfs/*lxqt-stack.sh'
       - '.github/workflows/arm64-pi4-chapter5.yml'
       - '.github/workflows/arm64-pi4-chapter6.yml'
       - '.github/workflows/arm64-pi4-validation.yml'
@@ -70,3 +75,4 @@ jobs:
           bash scripts/lfs/test-package-manager-config.sh
           bash scripts/lfs/test-graphics-stack.sh
           bash scripts/lfs/test-graphics-target.sh
+          bash scripts/lfs/test-lxqt-stack.sh

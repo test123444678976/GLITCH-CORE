@@ -147,7 +147,7 @@ jobs:
           test ! -L "$LFS/usr/lib64"
           readelf -h "$LFS/usr/lib/libc.so.6" | grep -Eq 'Machine:.*AArch64'
           readelf -h "$LFS/usr/lib/libstdc++.so.6" | grep -Eq 'Machine:.*AArch64'
-          "$LFS_TGT-gcc" -dumpmachine | grep -Fx "$LFS_TGT"
+          "$TOOLS/bin/$LFS_TGT-gcc" -dumpmachine | grep -Fx "$LFS_TGT"
 
       - name: Package complete ARM64 Chapter 5 cross-toolchain checkpoint
         run: |

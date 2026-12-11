@@ -6,7 +6,9 @@ SOURCES="${1:-$ROOT/work-lfs/package-manager-sources}"
 STAGE_INPUT="${2:-$ROOT/work-lfs/package-manager-stage/dpkg}"
 BUILD_ROOT="${3:-$ROOT/work-lfs/package-manager-build}"
 fail(){ echo "ERROR: $*" >&2; exit 1; }
-[[ "$(uname -s)" == Linux && "$(uname -m)" == x86_64 ]] || fail "Requires Linux x86_64."
+[[ "$(uname -s)" == Linux && ( "$(uname -m)" == x86_64 || "$(uname -m)" == aarch64 ) ]] || fail "Requires a Linux x86_64 or native AArch64 build host."
+BUILD_ARCH="$(uname -m)"
+case "$BUILD_ARCH" in x86_64) PACKAGE_ARCH=amd64 ;; aarch64) PACKAGE_ARCH=arm64 ;; esac
 [[ "$(id -u)" -ne 0 ]] || fail "Run as an unprivileged build user."
 for cmd in tar sha256sum make gcc; do command -v "$cmd" >/dev/null || fail "Missing tool: $cmd"; done
 bash "$ROOT/scripts/lfs/validate-package-manager-sources.sh" "$LOCK"
@@ -40,6 +42,6 @@ make -j"${JOBS:-2}"
 make DESTDIR="$STAGE" install
 for bin in dpkg dpkg-deb dpkg-query; do [[ -x "$STAGE/usr/bin/$bin" ]] || fail "Missing staged executable: $bin"; done
 mkdir -p "$STAGE/usr/share/glitch-core"
-printf 'package=dpkg\nversion=%s\nsource_sha256=%s\ninstall_mode=DESTDIR\n' "$version" "$checksum" > "$STAGE/usr/share/glitch-core/dpkg-build-info"
+printf 'package=dpkg\nversion=%s\narchitecture=%s\nsource_sha256=%s\ninstall_mode=DESTDIR\n' "$version" "$PACKAGE_ARCH" "$checksum" > "$STAGE/usr/share/glitch-core/dpkg-build-info"
 (cd "$STAGE" && find . -type f -print | LC_ALL=C sort > installed-files.txt)
-echo "dpkg $version compiled and staged in $STAGE; not installed into an LFS rootfs."
+echo "dpkg $version ($PACKAGE_ARCH) compiled and staged in $STAGE; not installed into an LFS rootfs."

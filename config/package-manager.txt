@@ -1,5 +1,5 @@
 # GLITCH//CORE package-management target
-# Target: native LFS 13.1-systemd x86_64 userspace.
+# Target: native LFS 13.1-systemd AArch64 userspace on Raspberry Pi 4B.
 # This is a source/build plan, NOT an installed package database.
 #
 # Goal: provide APT-compatible .deb package management without using Debian
@@ -44,7 +44,7 @@ InRelease
 Release.gpg
 
 [repository-policy]
-architecture=amd64
+architecture=arm64
 component=core
 suite=stable
 origin=GLITCH//CORE
@@ -57,7 +57,7 @@ apt=3.0.4
 source-lock=config/package-manager-sources.lock
 
 [implementation-requirements]
-- Build dpkg and APT from upstream source in the LFS target; the CI staging builds are host-side recipe checks, not target installation.
+- Build dpkg and APT from upstream source for AArch64 against the LFS target; host-side staging is not target installation.
 - Resolve and pin every source release and checksum before compilation.
 - Integrate package ownership and dependency state with dpkg's database.
 - Generate Packages indexes from the repository's .deb files.

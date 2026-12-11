@@ -48,7 +48,7 @@ done
 for required in Packages Release InRelease Release.gpg; do
   [[ -n "${seen[$required]+x}" ]] || fail "Missing repository metadata target: $required"
 done
-for required in 'architecture=amd64' 'component=core' 'suite=stable' 'origin=GLITCH//CORE'; do
+for required in 'architecture=arm64' 'component=core' 'suite=stable' 'origin=GLITCH//CORE'; do
   [[ -n "${seen[$required]+x}" ]] || fail "Missing repository policy: $required"
 done
 

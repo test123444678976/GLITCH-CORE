@@ -1,0 +1,64 @@
+# GLITCH//CORE LXQt desktop stack
+# Target: Raspberry Pi 4B, AArch64, LFS 13.1-systemd, 2 GiB RAM.
+# Inventory only: not a pinned package list and not proof of installation.
+
+[graphics-foundations]
+libdrm
+mesa
+libinput
+libevdev
+mtdev
+xkeyboard-config
+
+[display-server]
+xorg-server
+xorg-xinit
+xorg-xauth
+xf86-input-libinput
+
+[qt-foundations]
+qtbase
+qttools
+qtsvg
+qtwayland
+libqtxdg
+
+[lxqt-core]
+lxqt-build-tools
+liblxqt
+lxqt-themes
+lxqt-session
+lxqt-globalkeys
+lxqt-notificationd
+lxqt-policykit
+lxqt-powermanagement
+lxqt-runner
+lxqt-config
+lxqt-panel
+pcmanfm-qt
+qterminal
+qtermwidget
+lxqt-openssh-askpass
+lxqt-sudo
+
+[system-integration]
+dbus
+polkit
+networkmanager
+udisks2
+gvfs
+
+[fonts-and-themes]
+fontconfig
+freetype
+hicolor-icon-theme
+adwaita-icon-theme
+
+# Keep optional components out of the first image until memory and dependency
+# costs are measured. Prefer systemd-logind; do not add elogind on this systemd build.
+[deferred]
+sddm
+pipewire
+bluetooth-manager
+full-office-suite
+heavy-browser

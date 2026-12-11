@@ -12,7 +12,12 @@ grep -Fq 'and .status == "completed"' "$WORKFLOW" || fail "Workflow does not req
 grep -Fq 'and .conclusion == "success"' "$WORKFLOW" || fail "Workflow does not require a successful source run."
 grep -Fq 'and .head_branch == "feature/mate-desktop"' "$WORKFLOW" || fail "Workflow does not enforce the x86_64 feature branch."
 grep -Fq 'and .name == "GLITCH//CORE LFS Chapter 8.12 Readline"' "$WORKFLOW" || fail "Workflow does not enforce Readline provenance."
+grep -Fq 'and .status == "completed"' "$WORKFLOW" || fail "Workflow does not require a completed source run."
+grep -Fq 'and .conclusion == "success"' "$WORKFLOW" || fail "Workflow does not require a successful source run."
+grep -Fq 'and .head_branch == "feature/mate-desktop"' "$WORKFLOW" || fail "Workflow does not enforce the x86_64 feature branch."
+grep -Fq 'and .name == "GLITCH//CORE LFS Chapter 8.12 Readline"' "$WORKFLOW" || fail "Workflow does not enforce Readline provenance."
 grep -Fq 'tar -tjf "$LFS/sources/$ARCHIVE" > "$listing"' "$BUILDER" || fail "Builder must safely capture the bzip2 archive listing."
+grep -Fq 'paths: [ "docs/CHAPTER8-PCRE2-TRIGGER.md" ]' "$WORKFLOW" || fail "Workflow does not support the documented push trigger."
 grep -Fq 'paths: [ "docs/CHAPTER8-PCRE2-TRIGGER.md" ]' "$WORKFLOW" || fail "Workflow does not support the documented push trigger."
 bash -n "$BUILDER" || fail "Invalid builder syntax."
 T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT

@@ -5,6 +5,11 @@ on:
     branches: [ feature/arm64-raspberry-pi-4b ]
     paths:
       - 'config/arm64-raspberry-pi-4b.txt'
+      - 'config/package-manager.txt'
+      - 'config/package-manager-sources.lock'
+      - 'config/apt/**'
+      - 'config/graphics-stack.txt'
+      - 'config/graphics-build-order.txt'
       - 'scripts/lfs/*arm64*pi4*.sh'
       - 'scripts/lfs/build-arm64-toolchain-chapter5.sh'
       - 'scripts/lfs/test-arm64-toolchain-chapter5.sh'
@@ -12,6 +17,13 @@ on:
       - 'scripts/lfs/test-normalize-arm64-libstdcxx-libdir.sh'
       - 'scripts/lfs/build-arm64-toolchain-chapter6.sh'
       - 'scripts/lfs/test-arm64-toolchain-chapter6.sh'
+      - 'scripts/lfs/build-apt.sh'
+      - 'scripts/lfs/build-dpkg.sh'
+      - 'scripts/lfs/test-package-manager*.sh'
+      - 'scripts/lfs/validate-package-manager*.sh'
+      - 'scripts/lfs/install-package-manager-config.sh'
+      - 'scripts/lfs/test-graphics-stack.sh'
+      - 'scripts/lfs/validate-graphics-stack.sh'
       - '.github/workflows/arm64-pi4-chapter5.yml'
       - '.github/workflows/arm64-pi4-chapter6.yml'
       - '.github/workflows/arm64-pi4-validation.yml'
@@ -51,3 +63,7 @@ jobs:
           bash scripts/lfs/test-arm64-pi4-target.sh
           bash scripts/lfs/test-arm64-toolchain-chapter5.sh
           bash scripts/lfs/test-arm64-toolchain-chapter6.sh
+          bash scripts/lfs/test-package-manager.sh
+          bash scripts/lfs/test-package-manager-build.sh
+          bash scripts/lfs/test-package-manager-config.sh
+          bash scripts/lfs/test-graphics-stack.sh

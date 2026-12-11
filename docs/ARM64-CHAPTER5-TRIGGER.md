@@ -25,3 +25,11 @@ No files on `main` or the x86_64 `feature/mate-desktop` branch are changed by th
 Regression-test update: the ARM64 Chapter 5 test now allows the builder to explicitly reject the x86_64 loader path while still forbidding creation of an x86_64 loader symlink. The official source downloads and checksum-verification step passed in the first workflow attempt; the build is being retried with the narrowed assertion.
 
 Libstdc++ layout correction: the Chapter 5 log showed that GCC's libstdc++ sub-build still expanded its runtime path to `/usr/lib/../lib64`, even though the configure invocation supplied `--libdir=/usr/lib` and `--with-toolexeclibdir=/usr/lib`. The builder now runs a dedicated, tested normalization step immediately after the Libstdc++ installation (not after Glibc): it accepts only `libstdc++*` and `libsupc++*` outputs, moves them into `/usr/lib` without replacing existing files, repairs any GDB helper path, removes empty `/usr/lib64`, and fails closed on unexpected content. The previous failure was caused by invoking this normalizer before Libstdc++ had been installed; the regression test now checks the ordering. This keeps the merged-/usr ARM64 sysroot consistent with the AArch64 loader under `/usr/lib`.
+
+
+Cross-GCC verification correction (11 December 2026): the final Chapter 5
+verification now invokes the compiler from the isolated `$TOOLS/bin`
+directory. The previous run completed Glibc and Libstdc++ installation and
+normalization, then failed only because the final check searched PATH instead
+of the checkpoint's compiler directory. A new run is required to verify the
+corrected workflow and publish the checkpoint.

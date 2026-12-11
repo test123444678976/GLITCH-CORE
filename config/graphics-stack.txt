@@ -1,0 +1,42 @@
+# GLITCH//CORE Raspberry Pi 4B graphics stack inventory
+# Target: AArch64 LFS 13.1-systemd, BCM2711, 2 GiB RAM.
+# Planning inventory only; versions/checksums are managed separately.
+
+[mesa-foundations]
+zlib
+expat
+libdrm
+libpciaccess
+libxshmfence
+wayland
+wayland-protocols
+libepoxy
+
+[xorg-protocols-and-libraries]
+xorgproto
+xtrans
+libxcb
+libx11
+libxext
+libxfont2
+xkeyboard-config
+xkbcomp
+
+[graphics-drivers]
+mesa
+vc4-gallium-driver
+v3d-gallium-driver
+swrast-fallback
+
+[xorg-server]
+xorg-server
+xorg-xinit
+xorg-xauth
+
+[input]
+libinput
+xf86-input-libinput
+
+# The driver names above describe Mesa driver components, not standalone
+# upstream source packages. Verify actual Meson driver names for the pinned
+# Mesa release; require vc4/v3d and keep swrast as fallback.

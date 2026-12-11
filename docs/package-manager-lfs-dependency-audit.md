@@ -2,11 +2,11 @@
 
 Status: engineering audit / planning document. This file does not claim that dpkg or APT has been built inside the target LFS rootfs.
 
-Target: x86_64, LFS 13.1-systemd, branch `feature/mate-desktop`.
+Target: AArch64 / ARM64, LFS 13.1-systemd, branch `feature/arm64-raspberry-pi-4b`.
 
 ## Why the current CI artifacts are not enough
 
-The current `scripts/lfs/build-dpkg.sh` and `scripts/lfs/build-apt.sh` compile with the Ubuntu CI host toolchain and install into isolated `DESTDIR` staging directories. Their provenance correctly records `install_mode=DESTDIR`. The staging audit explicitly does not prove compatibility with the LFS rootfs.
+The current `scripts/lfs/build-dpkg.sh` and `scripts/lfs/build-apt.sh` accept native Linux x86_64 or AArch64 build hosts and stage into isolated `DESTDIR` directories. On a native AArch64 runner they produce ARM64 binaries and record `architecture=arm64`; on x86_64 they produce amd64 binaries. The staging audit does not prove compatibility with the LFS rootfs.
 
 These scripts are useful host-side source/build checks, but they must not be used as the target installation path. A target builder must compile against libraries and headers inside the LFS system and install from inside a controlled chroot.
 
@@ -69,7 +69,7 @@ APT's upstream source also has integration tests. The build plan should distingu
 4. Implement a dpkg target builder that checks prerequisites, mounts only the required virtual filesystems, builds in the LFS chroot, runs tests, installs into the LFS root, validates executables/libraries, and writes a completion marker only after success.
 5. Implement APT after its complete dependency set is present. Verify that HTTPS and OpenPGP verification are enabled for the intended repository transport/security model.
 6. Test package lifecycle using a disposable local GLITCH//CORE repository and a harmless test package. Do not enable a public repository until signed Release metadata and trust-key handling are implemented and tested.
-7. Make architecture an explicit input to configuration and package metadata. The future ARM64/LXQt Raspberry Pi edition must have its own native ARM64 package-manager build; do not reuse x86_64 binaries.
+7. Make architecture an explicit input to configuration and package metadata. The Raspberry Pi 4B/LXQt edition must build and install APT/dpkg natively for ARM64; never reuse x86_64 binaries.
 
 ## Acceptance criteria
 

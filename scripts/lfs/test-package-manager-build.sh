@@ -20,7 +20,7 @@ tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
 cp "$ROOT/config/package-manager-sources.lock" "$tmp/lock"
 sed -i '/^apt|/d' "$tmp/lock"
 if bash "$ROOT/scripts/lfs/validate-package-manager-sources.sh" "$tmp/lock" >/dev/null 2>&1; then fail "Accepted incomplete dpkg/APT source lock."; fi
-# Exercise the relocatable staging manifest with x86_64 ELF fixtures.
+# Exercise the relocatable staging manifest with native-host ELF fixtures.
 command -v file >/dev/null 2>&1 || fail "file is required for staging audit tests."
 case "$(uname -m)" in x86_64) package_arch=amd64 ;; aarch64) package_arch=arm64 ;; *) fail "Unsupported test host architecture: $(uname -m)" ;; esac
 stage="$tmp/stage"

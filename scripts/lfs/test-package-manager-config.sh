@@ -16,6 +16,7 @@ done
 
 bash "$SCRIPT" "$TMP/target"
 [[ -s "$TMP/target/etc/apt/apt.conf" ]] || fail "APT configuration was not installed."
+grep -Fq 'APT::Architecture "arm64";' "$TMP/target/etc/apt/apt.conf" || fail "APT architecture is not set to arm64."
 [[ -s "$TMP/target/etc/apt/sources.list" ]] || fail "APT sources list was not installed."
 [[ -f "$TMP/target/var/lib/dpkg/status" ]] || fail "dpkg status database was not initialized."
 [[ -d "$TMP/target/var/lib/apt/lists/partial" ]] || fail "APT partial-list directory is missing."

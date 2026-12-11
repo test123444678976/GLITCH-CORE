@@ -1,10 +1,14 @@
 name: GLITCH//CORE LFS Chapter 8.13 PCRE2
 on:
+  push:
+    branches: [ feature/mate-desktop ]
+    paths: [ "docs/CHAPTER8-PCRE2-TRIGGER.md" ]
   workflow_dispatch:
     inputs:
       source_run_id:
-        description: "Successful Chapter 8.12 Readline run containing the checkpoint artifact"
+        description: "Successful Chapter 8.12 Readline run containing its checkpoint artifact"
         required: true
+        default: "48569585074"
         type: string
 permissions:
   actions: read
@@ -26,10 +30,27 @@ jobs:
           ref: feature/mate-desktop
       - name: Validate source run ID
         env:
-          SOURCE_RUN_ID: ${{ inputs.source_run_id }}
+          SOURCE_RUN_ID: ${{ inputs.source_run_id || '48569585074' }}
         run: |
           set -Eeuo pipefail
-          [[ "$SOURCE_RUN_ID" =~ ^[0-9]+$ ]] || { echo "source_run_id must be a numeric successful Readline run ID." >&2; exit 2; }
+          [[ "$SOURCE_RUN_ID" =~ ^[0-9]+$ ]] || { echo "source_run_id must be numeric." >&2; exit 2; }
+      - name: Verify source Readline run provenance
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RUN_ID: ${{ inputs.source_run_id || '48569585074' }}
+        run: |
+          set -Eeuo pipefail
+          run_json="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN_ID")"
+          jq -e --arg run_id "$SOURCE_RUN_ID" '
+            .id == ($run_id | tonumber)
+            and .status == "completed"
+            and .conclusion == "success"
+            and .head_branch == "feature/mate-desktop"
+            and .name == "GLITCH//CORE LFS Chapter 8.12 Readline"
+          ' <<< "$run_json" >/dev/null || {
+            echo "Source must be a successful Chapter 8.12 Readline run from feature/mate-desktop." >&2
+            exit 1
+          }
       - name: Download Chapter 8.12 checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -37,7 +58,7 @@ jobs:
           path: work-lfs
           github-token: ${{ github.token }}
           repository: ${{ github.repository }}
-          run-id: ${{ inputs.source_run_id }}
+          run-id: ${{ inputs.source_run_id || '48569585074' }}
       - name: Restore and verify Chapter 8.12
         run: |
           set -Eeuo pipefail
@@ -55,7 +76,7 @@ jobs:
           set -Eeuo pipefail
           bash scripts/lfs/test-chapter8-pcre2.sh
           sudo bash scripts/lfs/build-chapter8-pcre2.sh --check-only "$LFS"
-      - name: Build and test PCRE2 10.47 inside LFS
+      - name: Build and install PCRE2 10.47 inside LFS
         run: sudo bash scripts/lfs/build-chapter8-pcre2.sh "$LFS"
       - name: Verify PCRE2 installation
         run: |
@@ -64,7 +85,9 @@ jobs:
           test -x "$LFS/usr/bin/pcre2grep"
           test -x "$LFS/usr/bin/pcre2test"
           test -x "$LFS/usr/bin/pcre2-config"
-          for lib in libpcre2-8.so libpcre2-16.so libpcre2-32.so; do test -e "$LFS/usr/lib/$lib"; done
+          for lib in libpcre2-8.so libpcre2-16.so libpcre2-32.so; do
+            test -e "$LFS/usr/lib/$lib"
+          done
           sudo chroot "$LFS" /usr/bin/pcre2-config --version | grep -Fxq "10.47"
           grep -Fq "Status: PCRE2 10.47 built, make check passed" "$LFS/CHAPTER-8-BUILD-INFO.txt"
       - name: Package Chapter 8.13 checkpoint

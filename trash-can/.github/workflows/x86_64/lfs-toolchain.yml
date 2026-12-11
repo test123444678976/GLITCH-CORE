@@ -1,0 +1,414 @@
+name: GLITCH//CORE LFS 13.1 Toolchain
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ feature/mate-desktop ]
+    paths:
+      - "scripts/build-lfs.sh"
+      - "scripts/lfs/build-toolchain-*.sh"
+      - "scripts/lfs/test-toolchain-chapter7.sh"
+      - "scripts/lfs/package-chroot-checkpoint.sh"
+      - "scripts/lfs/check-host.sh"
+      - "scripts/lfs/verify-lfs-archive.sh"
+      - "scripts/lfs/test-toolchain-chapter5.sh"
+      - "scripts/lfs/ensure-ncurses-source.sh"
+      - "scripts/lfs/ensure-zlib-source.sh"
+      - "scripts/lfs/test-zlib-source-fallback.sh"
+      - "scripts/lfs/ensure-coreutils-source.sh"
+      - "scripts/lfs/test-coreutils-source-fallback.sh"
+      - "scripts/lfs/test-ncurses-source-fallback.sh"
+      - "scripts/lfs/rewrite-lfs-gnu-mirrors.sh"
+      - "scripts/lfs/test-lfs-source-mirror-rewrite.sh"
+      - "scripts/lfs/test-toolchain-chapter6.sh"
+      - "scripts/lfs/validate-toolchain-chapter7-sources.sh"
+      - "scripts/lfs/test-toolchain-chapter7-sources.sh"
+      - "scripts/lfs/prepare-chroot-rootfs.sh"
+      - "scripts/lfs/test-chroot-rootfs.sh"
+      - "scripts/lfs/package-chroot-checkpoint.sh"
+      - "config/lfs-toolchain.lock"
+
+permissions:
+  contents: read
+
+# Prevent duplicate expensive LFS toolchain builds for the same branch.
+concurrency:
+  group: lfs-toolchain-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  prepare-lfs-sources:
+    name: Download and verify official LFS 13.1 sources
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - name: Checkout feature branch
+        uses: actions/checkout@v4
+
+      - name: Install LFS source preparation dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential bison gawk perl python3 \
+            patch diffutils findutils file xz-utils wget ca-certificates
+
+      - name: Test checksum-verified ncurses mirror fallback
+        run: bash scripts/lfs/test-ncurses-source-fallback.sh
+      - name: Test checksum-verified zlib mirror fallback
+        run: bash scripts/lfs/test-zlib-source-fallback.sh
+      - name: Test checksum-verified coreutils mirror fallback
+        run: bash scripts/lfs/test-coreutils-source-fallback.sh
+      - name: Test GNU source mirror normalization
+        run: bash scripts/lfs/test-lfs-source-mirror-rewrite.sh
+      - name: Test Chapter 7 temporary-tool source contract
+        run: bash scripts/lfs/test-toolchain-chapter7-sources.sh
+      - name: Test Chapter 7 temporary-tools builder preflight
+        run: bash scripts/lfs/test-toolchain-chapter7.sh
+
+      - name: Download and verify official LFS source set
+        run: |
+          chmod +x scripts/build-lfs.sh
+          ./scripts/build-lfs.sh
+
+      - name: Verify pinned Chapter 7 temporary-tool sources
+        run: bash scripts/lfs/validate-toolchain-chapter7-sources.sh "$GITHUB_WORKSPACE/work-lfs/lfs/sources"
+
+      - name: Upload verified source checkpoint
+        uses: actions/upload-artifact@v4
+        with:
+          name: glitch-core-lfs-13.1-verified-sources
+          path: |
+            work-lfs/lfs/sources/
+            work-lfs/LFS-VERSION
+          if-no-files-found: error
+          retention-days: 7
+
+  build-lfs-chapter5:
+    name: Build complete LFS Chapter 5 cross-toolchain
+    needs: prepare-lfs-sources
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    env:
+      LFS: ${{ github.workspace }}/work-lfs/lfs
+      LFS_TGT: x86_64-lfs-linux-gnu
+      JOBS: "2"
+    steps:
+      - name: Checkout feature branch
+        uses: actions/checkout@v4
+
+      - name: Download verified source checkpoint
+        uses: actions/download-artifact@v4
+        with:
+          name: glitch-core-lfs-13.1-verified-sources
+          path: work-lfs
+
+      - name: Install LFS build host dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential bison gawk m4 texinfo perl python3 \
+            patch diffutils findutils grep sed file gzip xz-utils \
+            wget ca-certificates
+
+      - name: Inspect build runner resources
+        run: |
+          echo "Runner: $RUNNER_OS / $ImageOS"
+          echo "CPU cores: $(nproc)"
+          free -h
+          df -h "$GITHUB_WORKSPACE"
+
+      - name: Run read-only LFS host preflight
+        run: bash scripts/lfs/check-host.sh
+
+      - name: Prepare isolated target workspace
+        run: |
+          mkdir -p "$LFS/sources" "$LFS/tools"
+          test -s "$LFS/sources/md5sums"
+          test -w "$LFS/tools"
+          echo "LFS=$LFS"
+          echo "LFS_TGT=$LFS_TGT"
+
+      - name: Run Chapter 5 regression tests
+        run: |
+          chmod +x scripts/lfs/test-toolchain-chapter5.sh
+          bash scripts/lfs/test-toolchain-chapter5.sh
+
+      - name: Build complete LFS Chapter 5
+        run: |
+          chmod +x scripts/lfs/build-toolchain-pass1.sh scripts/lfs/build-toolchain-chapter5.sh
+          bash scripts/lfs/build-toolchain-chapter5.sh
+
+      - name: Verify cross-toolchain and target C/C++ runtime
+        run: |
+          "$LFS/tools/bin/$LFS_TGT-ld" --version
+          "$LFS/tools/bin/$LFS_TGT-gcc" -dumpmachine
+          test -f "$LFS/tools/.glitchcore-binutils-pass1-complete"
+          test -f "$LFS/tools/.glitchcore-gcc-pass1-complete"
+          test -f "$LFS/tools/.glitchcore-linux-headers-complete"
+          test -f "$LFS/tools/.glitchcore-glibc-complete"
+          test -f "$LFS/tools/.glitchcore-libstdcxx-complete"
+          test -s "$LFS/usr/include/linux/version.h"
+          test -s "$LFS/usr/lib/libc.so.6"
+          test -s "$LFS/usr/lib/libstdc++.so.6"
+
+      - name: Write Chapter 5 build provenance
+        run: |
+          {
+            echo "GLITCH//CORE LFS 13.1-systemd — Chapter 5 cross-toolchain"
+            echo "Branch: $GITHUB_REF_NAME"
+            echo "Commit: $GITHUB_SHA"
+            echo "Target: $LFS_TGT"
+            echo "Stages: Binutils Pass 1, GCC Pass 1, Linux API headers, Glibc, Libstdc++"
+            echo "Status: built and verified in this GitHub Actions job"
+          } > "$LFS/CHAPTER-5-BUILD-INFO.txt"
+
+      - name: Package Chapter 5 checkpoint with Unix permissions
+        run: |
+          set -Eeuo pipefail
+          tar -czf work-lfs/glitch-core-lfs-toolchain-chapter5-x86_64.tar.gz -C work-lfs LFS-VERSION lfs/sources lfs/tools lfs/usr lfs/bin lfs/lib lfs/sbin lfs/lib64 lfs/CHAPTER-5-BUILD-INFO.txt
+          tar -tzf work-lfs/glitch-core-lfs-toolchain-chapter5-x86_64.tar.gz >/dev/null
+          test -s work-lfs/glitch-core-lfs-toolchain-chapter5-x86_64.tar.gz
+
+      - name: Upload Chapter 5 cross-toolchain checkpoint
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: glitch-core-lfs-toolchain-chapter5-x86_64
+          path: work-lfs/glitch-core-lfs-toolchain-chapter5-x86_64.tar.gz
+          if-no-files-found: error
+          retention-days: 7
+
+  build-lfs-chapter6:
+    name: Build LFS Chapter 6 temporary tools and GCC Pass 2
+    needs: build-lfs-chapter5
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    env:
+      LFS: ${{ github.workspace }}/work-lfs/lfs
+      LFS_TGT: x86_64-lfs-linux-gnu
+      JOBS: "2"
+    steps:
+      - name: Checkout feature branch
+        uses: actions/checkout@v4
+
+      - name: Download Chapter 5 cross-toolchain checkpoint
+        uses: actions/download-artifact@v4
+        with:
+          name: glitch-core-lfs-toolchain-chapter5-x86_64
+          path: work-lfs
+      - name: Restore Chapter 5 checkpoint and Unix permissions
+        run: |
+          set -Eeuo pipefail
+          archive=work-lfs/glitch-core-lfs-toolchain-chapter5-x86_64.tar.gz
+          test -s "$archive"
+          tar -tzf "$archive" >/dev/null
+          tar -xzf "$archive" -C work-lfs
+          test -x "$LFS/tools/bin/$LFS_TGT-gcc"
+          test -f "$LFS/tools/.glitchcore-binutils-pass1-complete"
+          test -f "$LFS/tools/.glitchcore-gcc-pass1-complete"
+
+      - name: Install Chapter 6 build host dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential bison gawk m4 texinfo perl python3 \
+            patch diffutils findutils grep sed file gzip xz-utils \
+            wget ca-certificates
+
+      - name: Inspect Chapter 6 runner resources
+        run: |
+          echo "Runner: $RUNNER_OS / $ImageOS"
+          echo "CPU cores: $(nproc)"
+          free -h
+          df -h "$GITHUB_WORKSPACE"
+          df -Pk "$GITHUB_WORKSPACE"
+
+      - name: Run Chapter 6 regression tests
+        run: |
+          chmod +x scripts/lfs/test-toolchain-chapter6.sh
+          bash scripts/lfs/test-toolchain-chapter6.sh
+
+      - name: Build LFS Chapter 6 temporary tools
+        run: |
+          chmod +x scripts/lfs/build-toolchain-chapter6.sh
+          bash scripts/lfs/build-toolchain-chapter6.sh
+
+      - name: Verify Chapter 6 cross tools and completion markers
+        run: |
+          test -f "$LFS/tools/.glitchcore-chapter6-complete"
+          test -f "$LFS/tools/.glitchcore-binutils-pass2-complete"
+          test -f "$LFS/tools/.glitchcore-gcc-pass2-complete"
+          test -x "$LFS/usr/bin/bash"
+          test -x "$LFS/usr/bin/gcc"
+          test -x "$LFS/usr/sbin/chroot"
+          "$LFS/usr/bin/gcc" -dumpmachine | grep -Fx "$LFS_TGT"
+          "$LFS/usr/bin/bash" --version | head -n 1
+
+      - name: Write Chapter 6 build provenance
+        run: |
+          {
+            echo "GLITCH//CORE LFS 13.1-systemd — Chapter 6 temporary tools"
+            echo "Branch: $GITHUB_REF_NAME"
+            echo "Commit: $GITHUB_SHA"
+            echo "Target: $LFS_TGT"
+            echo "Stages: temporary tools, Binutils Pass 2, GCC Pass 2"
+            echo "Status: built and verified in this GitHub Actions job"
+          } > "$LFS/CHAPTER-6-BUILD-INFO.txt"
+
+      - name: Package Chapter 6 checkpoint with Unix permissions
+        run: |
+          set -Eeuo pipefail
+          tar -czf work-lfs/glitch-core-lfs-toolchain-chapter6-x86_64.tar.gz -C work-lfs LFS-VERSION lfs/sources lfs/tools lfs/usr lfs/bin lfs/lib lfs/sbin lfs/lib64 lfs/CHAPTER-6-BUILD-INFO.txt
+          tar -tzf work-lfs/glitch-core-lfs-toolchain-chapter6-x86_64.tar.gz >/dev/null
+          test -s work-lfs/glitch-core-lfs-toolchain-chapter6-x86_64.tar.gz
+
+      - name: Upload Chapter 6 temporary-tools checkpoint
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: glitch-core-lfs-toolchain-chapter6-x86_64
+          path: work-lfs/glitch-core-lfs-toolchain-chapter6-x86_64.tar.gz
+          if-no-files-found: error
+          retention-days: 7
+
+
+  prepare-lfs-chroot:
+    name: Prepare LFS Chapter 7 chroot bootstrap
+    needs: build-lfs-chapter6
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      LFS: ${{ github.workspace }}/work-lfs/lfs
+      LFS_TGT: x86_64-lfs-linux-gnu
+      JOBS: "2"
+    steps:
+      - name: Checkout feature branch
+        uses: actions/checkout@v4
+
+      - name: Download Chapter 6 temporary-tools checkpoint
+        uses: actions/download-artifact@v4
+        with:
+          name: glitch-core-lfs-toolchain-chapter6-x86_64
+          path: work-lfs
+
+      - name: Restore Chapter 6 checkpoint and Unix permissions
+        run: |
+          set -Eeuo pipefail
+          archive=work-lfs/glitch-core-lfs-toolchain-chapter6-x86_64.tar.gz
+          test -s "$archive"
+          tar -tzf "$archive" >/dev/null
+          tar -xzf "$archive" -C work-lfs
+          test -f "$LFS/tools/.glitchcore-chapter6-complete"
+
+      - name: Test Chapter 7 chroot preparation guards
+        run: sudo bash scripts/lfs/test-chroot-rootfs.sh
+
+      - name: Prepare rootfs and perform native chroot smoke test
+        run: sudo bash scripts/lfs/prepare-chroot-rootfs.sh "$LFS"
+
+      - name: Verify Chapter 7 chroot bootstrap
+        run: |
+          set -Eeuo pipefail
+          test -f "$LFS/tools/.glitchcore-chroot-ready"
+          grep -Fxq "LFS_BOOK=13.1-systemd" "$LFS/CHAPTER-7-CHROOT-PREP-INFO.txt"
+          grep -Fxq "TARGET=$LFS_TGT" "$LFS/CHAPTER-7-CHROOT-PREP-INFO.txt"
+          grep -Fxq "CHROOT_SMOKE=passed" "$LFS/CHAPTER-7-CHROOT-PREP-INFO.txt"
+          grep -Fxq "CHAPTER7_TEMPORARY_PACKAGES=not-built" "$LFS/CHAPTER-7-CHROOT-PREP-INFO.txt"
+          test ! -e "$LFS/usr/lib64"
+          test -L "$LFS/etc/mtab"
+          test -L "$LFS/var/run"
+          test -L "$LFS/var/lock"
+
+      - name: Package Chapter 7 checkpoint with root-owned file metadata
+        run: |
+          set -Eeuo pipefail
+          archive="$GITHUB_WORKSPACE/work-lfs/glitch-core-lfs-chapter7-chroot-bootstrap-x86_64.tar.gz"
+          sudo bash scripts/lfs/package-chroot-checkpoint.sh \
+            "$GITHUB_WORKSPACE/work-lfs" "$archive" "$(id -u)" "$(id -g)"
+          tar -tzf "$archive" >/dev/null
+          test -s "$archive"
+
+      - name: Upload Chapter 7 chroot bootstrap checkpoint
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: glitch-core-lfs-chapter7-chroot-bootstrap-x86_64
+          path: work-lfs/glitch-core-lfs-chapter7-chroot-bootstrap-x86_64.tar.gz
+          if-no-files-found: error
+          retention-days: 7
+
+  build-lfs-chapter7:
+    name: Build LFS Chapter 7 temporary tools in chroot
+    needs: prepare-lfs-chroot
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    env:
+      LFS: ${{ github.workspace }}/work-lfs/lfs
+      LFS_TGT: x86_64-lfs-linux-gnu
+      JOBS: "2"
+    steps:
+      - name: Checkout feature branch
+        uses: actions/checkout@v4
+
+      - name: Download Chapter 7 chroot bootstrap checkpoint
+        uses: actions/download-artifact@v4
+        with:
+          name: glitch-core-lfs-chapter7-chroot-bootstrap-x86_64
+          path: work-lfs
+
+      - name: Restore Chapter 7 bootstrap checkpoint
+        run: |
+          set -Eeuo pipefail
+          archive=work-lfs/glitch-core-lfs-chapter7-chroot-bootstrap-x86_64.tar.gz
+          test -s "$archive"
+          tar -tzf "$archive" >/dev/null
+          tar -xzf "$archive" -C work-lfs
+          test -f "$LFS/tools/.glitchcore-chapter6-complete"
+          test -f "$LFS/tools/.glitchcore-chroot-ready"
+          test -s "$LFS/sources/Python-3.14.7.tar.xz"
+
+      - name: Run Chapter 7 builder regression tests
+        run: bash scripts/lfs/test-toolchain-chapter7.sh
+
+      - name: Verify Chapter 7 build preflight
+        run: bash scripts/lfs/build-toolchain-chapter7.sh --check-only "$LFS"
+
+      - name: Build all eight Chapter 7 temporary packages
+        run: sudo --preserve-env=JOBS,GITHUB_SHA,GITHUB_REF_NAME,GITHUB_RUN_ID bash scripts/lfs/build-toolchain-chapter7.sh "$LFS"
+
+      - name: Verify Chapter 7 temporary tools and provenance
+        run: |
+          set -Eeuo pipefail
+          test -f "$LFS/tools/.glitchcore-chapter7-temporary-tools-complete"
+          for package in gettext bison perl zlib mpdecimal python texinfo util-linux; do
+            test -f "$LFS/tools/.glitchcore-ch7-$package-complete"
+          done
+          test -s "$LFS/CHAPTER-7-BUILD-INFO.txt"
+          grep -Fq "Status: all eight temporary packages built and verified" "$LFS/CHAPTER-7-BUILD-INFO.txt"
+          test -s "$LFS/usr/lib/libpython3.14.so.1.0"
+          sudo chroot "$LFS" /usr/bin/env -i PATH=/usr/bin:/usr/sbin /bin/bash -c '
+            set -Eeuo pipefail
+            /usr/bin/python3 --version
+            /usr/bin/bison --version | /usr/bin/head -n 1
+            /usr/bin/makeinfo --version | /usr/bin/head -n 1
+            /usr/bin/mount --version | /usr/bin/head -n 1
+          '
+
+      - name: Package completed Chapter 7 checkpoint
+        run: |
+          set -Eeuo pipefail
+          archive="$GITHUB_WORKSPACE/work-lfs/glitch-core-lfs-toolchain-chapter7-x86_64.tar.gz"
+          sudo bash scripts/lfs/package-chroot-checkpoint.sh \
+            "$GITHUB_WORKSPACE/work-lfs" "$archive" "$(id -u)" "$(id -g)"
+          tar -tzf "$archive" >/dev/null
+          tar -tzf "$archive" | grep -Fxq "lfs/CHAPTER-7-BUILD-INFO.txt"
+          test -s "$archive"
+
+      - name: Upload Chapter 7 temporary-tools checkpoint
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: glitch-core-lfs-toolchain-chapter7-x86_64
+          path: work-lfs/glitch-core-lfs-toolchain-chapter7-x86_64.tar.gz
+          if-no-files-found: error
+          retention-days: 14

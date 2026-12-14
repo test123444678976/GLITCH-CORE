@@ -73,9 +73,10 @@ fi
 # before attempting to download an artifact.
 CH6_WORKFLOW="$ROOT/.github/workflows/arm64-pi4-chapter6.yml"
 test -s "$CH6_WORKFLOW" || fail "ARM64 Chapter 6 workflow is missing."
-grep -Fq 'CHAPTER5_RUN_ID: ${{ inputs.chapter5_run_id }}' "$CH6_WORKFLOW" || fail "Chapter 6 workflow does not validate the supplied Chapter 5 run ID."
+grep -Fq "CHAPTER5_RUN_ID: \${{ inputs.chapter5_run_id || '48813750725' }}" "$CH6_WORKFLOW" || fail "Chapter 6 workflow does not provide a verified push-trigger fallback for the Chapter 5 run ID."
 grep -Fq '[[ "$CHAPTER5_RUN_ID" =~ ^[0-9]+$ ]]' "$CH6_WORKFLOW" || fail "Chapter 6 workflow accepts non-numeric source run IDs."
 grep -Fq 'required: true' "$CH6_WORKFLOW" || fail "Chapter 6 source run ID must be required."
+grep -Fq "run-id: \${{ inputs.chapter5_run_id || '48813750725' }}" "$CH6_WORKFLOW" || fail "Chapter 6 artifact download does not use the verified Chapter 5 fallback run ID."
 grep -Fq 'run_json="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$CHAPTER5_RUN_ID")"' "$CH6_WORKFLOW" || fail "Chapter 6 does not inspect the source run metadata."
 grep -Fq 'and .status == "completed"' "$CH6_WORKFLOW" || fail "Chapter 6 does not require a completed source run."
 grep -Fq 'and .conclusion == "success"' "$CH6_WORKFLOW" || fail "Chapter 6 does not require a successful source run."

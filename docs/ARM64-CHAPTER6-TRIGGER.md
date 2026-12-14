@@ -17,3 +17,6 @@ Regression follow-up: Chapter 6 now uses consistently ARM64-prefixed Pass 2 comp
 
 
 Current handoff: the workflow uses Chapter 5 run `48813750725` by default for both push-triggered and manually dispatched runs. It verifies the source run's completion, success, branch and exact workflow name before restoring the artifact. The push to this trigger document starts Chapter 6 automatically.
+
+
+Retry trigger after Chapter 6 regression-test contract update (2026-12-14): rerun the Chapter 6 workflow against the same successful prerequisite checkpoint `48813750725`.

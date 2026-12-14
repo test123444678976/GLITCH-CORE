@@ -9,6 +9,7 @@ on:
       chapter5_run_id:
         description: "Successful ARM64 Chapter 5 run containing glitch-core-arm64-chapter5-cross-toolchain"
         required: true
+        default: "48813750725"
         type: string
 
 permissions:
@@ -37,7 +38,7 @@ jobs:
 
       - name: Validate Chapter 5 source run ID
         env:
-          CHAPTER5_RUN_ID: ${{ inputs.chapter5_run_id }}
+          CHAPTER5_RUN_ID: ${{ inputs.chapter5_run_id || '48813750725' }}
         run: |
           set -Eeuo pipefail
           [[ "$CHAPTER5_RUN_ID" =~ ^[0-9]+$ ]] || { echo "chapter5_run_id must be the numeric ID of a successful ARM64 Chapter 5 run." >&2; exit 2; }
@@ -45,7 +46,7 @@ jobs:
       - name: Verify Chapter 5 run provenance
         env:
           GH_TOKEN: ${{ github.token }}
-          CHAPTER5_RUN_ID: ${{ inputs.chapter5_run_id }}
+          CHAPTER5_RUN_ID: ${{ inputs.chapter5_run_id || '48813750725' }}
         run: |
           set -Eeuo pipefail
           run_json="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$CHAPTER5_RUN_ID")"
@@ -67,7 +68,7 @@ jobs:
           path: work-lfs-arm64/chapter5
           github-token: ${{ github.token }}
           repository: ${{ github.repository }}
-          run-id: ${{ inputs.chapter5_run_id }}
+          run-id: ${{ inputs.chapter5_run_id || '48813750725' }}
 
       - name: Restore and verify complete ARM64 Chapter 5 sysroot
         run: |

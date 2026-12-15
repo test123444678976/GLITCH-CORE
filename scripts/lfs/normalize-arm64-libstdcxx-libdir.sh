@@ -15,18 +15,23 @@ if [[ -e "$LIB64" || -L "$LIB64" ]]; then
   shopt -s nullglob dotglob
   entries=("$LIB64"/*)
   shopt -u nullglob dotglob
-  (("${#entries[@]}" > 0)) || fail "Unexpected empty /usr/lib64 directory."
-  for entry in "${entries[@]}"; do
-    name="$(basename "$entry")"
-    case "$name" in
-      libstdc++*|libsupc++*) ;;
-      *) fail "Refusing to move unexpected ARM64 /usr/lib64 entry: $name" ;;
-    esac
-    target="$LIB/$name"
-    [[ ! -e "$target" && ! -L "$target" ]] || fail "Refusing to overwrite existing /usr/lib/$name."
-    mv -- "$entry" "$target"
-  done
-  rmdir "$LIB64" || fail "Could not remove normalized /usr/lib64 directory."
+  if (("${#entries[@]}" == 0)); then
+    # Toolchain installs can leave an empty directory behind. Removing an
+    # empty libdir is safe; non-empty content still uses the strict allowlist.
+    rmdir "$LIB64" || fail "Could not remove empty /usr/lib64 directory."
+  else
+    for entry in "${entries[@]}"; do
+      name="$(basename "$entry")"
+      case "$name" in
+        libstdc++*|libsupc++*) ;;
+        *) fail "Refusing to move unexpected ARM64 /usr/lib64 entry: $name" ;;
+      esac
+      target="$LIB/$name"
+      [[ ! -e "$target" && ! -L "$target" ]] || fail "Refusing to overwrite existing /usr/lib/$name."
+      mv -- "$entry" "$target"
+    done
+    rmdir "$LIB64" || fail "Could not remove normalized /usr/lib64 directory."
+  fi
 fi
 
 shopt -s nullglob

@@ -24,6 +24,12 @@ grep -Fq 'path=/usr/lib' "$LFS/usr/lib/libstdc++.so.6.0.36-gdb.py" || fail "GDB 
 [[ ! -e "$LFS/usr/lib64" && ! -L "$LFS/usr/lib64" ]] || fail "Forbidden lib64 directory remains."
 [[ ! -e "$LFS/usr/lib/libstdc++.la" ]] || fail "Libtool archive was not removed."
 
+EMPTY="$tmp/empty-lfs"
+mkdir -p "$EMPTY/usr/lib" "$EMPTY/usr/lib64"
+printf 'shared library fixture\\n' > "$EMPTY/usr/lib/libstdc++.so.6"
+bash "$HELPER" "$EMPTY" >/dev/null || fail "An empty /usr/lib64 directory was not safely removed."
+[[ ! -e "$EMPTY/usr/lib64" && ! -L "$EMPTY/usr/lib64" ]] || fail "Empty /usr/lib64 directory remains."
+
 BAD="$tmp/bad-lfs"
 mkdir -p "$BAD/usr/lib" "$BAD/usr/lib64"
 printf 'unexpected\n' > "$BAD/usr/lib64/README"

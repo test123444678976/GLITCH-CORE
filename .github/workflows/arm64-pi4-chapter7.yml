@@ -8,8 +8,8 @@ on:
     inputs:
       chapter6_run_id:
         description: "Successful ARM64 Chapter 6 run containing glitch-core-lfs-toolchain-chapter6-arm64"
-        required: true
-        default: "REPLACE_WITH_ARM64_CHAPTER6_RUN_ID"
+        required: false
+        default: "49370688269"
         type: string
 
 permissions:
@@ -44,6 +44,27 @@ jobs:
           command -v chroot
           command -v readelf
 
+      - name: Verify Chapter 6 run provenance and checkpoint artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHAPTER6_RUN_ID: ${{ inputs.chapter6_run_id || '49370688269' }}
+        run: |
+          set -Eeuo pipefail
+          run_json="$(curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/runs/$CHAPTER6_RUN_ID")"
+          jq -e --arg branch "feature/arm64-raspberry-pi-4b" --arg name "Build GLITCH//CORE Raspberry Pi 4B ARM64 LFS Chapter 6" '
+            .status == "completed" and
+            .conclusion == "success" and
+            .head_branch == $branch and
+            .name == $name
+          ' <<< "$run_json" >/dev/null
+          artifacts="$(curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/runs/$CHAPTER6_RUN_ID/artifacts")"
+          jq -e '
+            any(.artifacts[];
+              .name == "glitch-core-lfs-toolchain-chapter6-arm64" and
+              .expired == false
+            )
+          ' <<< "$artifacts" >/dev/null
+
       - name: Download verified Chapter 6 ARM64 checkpoint
         uses: actions/download-artifact@v4
         with:
@@ -51,7 +72,7 @@ jobs:
           path: work-lfs-arm64/chapter6
           github-token: ${{ github.token }}
           repository: ${{ github.repository }}
-          run-id: ${{ inputs.chapter6_run_id || 'REPLACE_WITH_ARM64_CHAPTER6_RUN_ID' }}
+          run-id: ${{ inputs.chapter6_run_id || '49370688269' }}
 
       - name: Restore and verify Chapter 6 ARM64 rootfs
         run: |

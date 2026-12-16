@@ -28,6 +28,15 @@ if [[ -e "$LIB64" || -L "$LIB64" ]]; then
       esac
       target="$LIB/$name"
       if [[ -e "$target" || -L "$target" ]]; then
+        # Keep the canonical /usr/lib copy. Preserve a second static archive
+        # under a non-linker filename rather than discarding or overwriting it.
+        if [[ "$name" == *.a && -f "$entry" && ! -L "$entry" && -f "$target" && ! -L "$target" ]]; then
+          duplicate="$target.arm64-lib64-duplicate"
+          [[ ! -e "$duplicate" && ! -L "$duplicate" ]] || fail "Preserved duplicate path already exists: $duplicate"
+          mv -- "$entry" "$duplicate"
+          echo "Preserved secondary static archive as $(basename "$duplicate")."
+          continue
+        fi
         # Accept a duplicate only when its contents or symlink target match.
         if [[ -f "$entry" && ! -L "$entry" && -f "$target" && ! -L "$target" ]] && cmp -s -- "$entry" "$target"; then
           rm -- "$entry"

@@ -24,3 +24,8 @@ The normalizer now accepts only the explicit runtime families `libstdc++*`, `lib
 A successful Chapter 7 run must still pass chroot preparation, native package builds, runtime checks, checkpoint packaging and artifact upload. The ARM64 APT/dpkg host-stage artifact is separate and does not count as installation in the target rootfs.
 
 The x86_64 branch and `main` are not modified by the ARM64 Chapter 7 work.
+
+
+## Retry after duplicate runtime collision fix — 2026-12-16
+
+The latest Chapter 7 attempt passed all regression tests but stopped during normalization because GCC had already placed `libstdc++.a` in `/usr/lib` while a second copy existed in `/usr/lib64`. The normalizer now removes a duplicate only when both regular files are byte-identical (or both symlinks have the same link target); non-identical collisions still fail without overwriting the existing target. Regression tests cover both cases. This documentation update triggers a fresh native ARM64 Chapter 7 run.

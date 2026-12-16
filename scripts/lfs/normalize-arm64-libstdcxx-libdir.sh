@@ -20,11 +20,10 @@ if [[ -e "$LIB64" || -L "$LIB64" ]]; then
   else
     for entry in "${entries[@]}"; do
       name="$(basename "$entry")"
-      # GCC Pass 2 may install libgcc_s into lib64 on AArch64 even though
-      # the merged-/usr LFS target uses /usr/lib. Move only known runtime
-      # library families; reject all unrelated content and collisions.
+      # GCC Pass 2 on AArch64 may place these known runtime families in
+      # /usr/lib64. Relocate only the explicitly allowed GCC runtimes.
       case "$name" in
-        libstdc++*|libsupc++*|libgcc_s*) ;;
+        libstdc++*|libsupc++*|libgcc_s*|libitm*) ;;
         *) fail "Refusing to move unexpected ARM64 /usr/lib64 entry: $name" ;;
       esac
       target="$LIB/$name"
@@ -45,4 +44,4 @@ rm -f -- "$LIB/libstdc++.la" "$LIB/libstdc++exp.la" "$LIB/libstdc++fs.la" "$LIB/
 [[ -s "$LIB/libstdc++.so.6" ]] || fail "Target Libstdc++ shared library is missing after directory normalization."
 [[ -s "$LIB/libgcc_s.so.1" ]] || fail "Target GCC shared runtime libgcc_s.so.1 is missing after directory normalization."
 [[ ! -e "$LIB64" && ! -L "$LIB64" ]] || fail "Forbidden /usr/lib64 remains after normalization."
-echo "ARM64 C++ and GCC runtime libraries normalized into /usr/lib."
+echo "ARM64 C++, GCC and libitm runtime libraries normalized into /usr/lib."

@@ -152,7 +152,7 @@ jobs:
 
   build-lfs-toolchain-pass1:
     name: Build GLITCH//CORE LFS Chapter 5 cross-toolchain
-    if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/feature/mate-desktop'
+    if: github.event_name == 'workflow_dispatch'
     needs: prepare-lfs-sources
     runs-on: ubuntu-24.04
     timeout-minutes: 360

@@ -10,3 +10,8 @@ Verified prerequisite:
 The BC workflow validates the source run, branch, workflow name and unexpired checkpoint before restoring it. It verifies all earlier Chapter 8 markers, runs the BC preflight and regression tests, builds BC 7.0.3 inside the LFS chroot, runs `make test`, verifies the installed executable, and publishes the next checkpoint.
 
 BC is the next package in the Chapter 8 manifest after M4. This workflow does not claim a finished rootfs, installed APT, graphical desktop, or bootable ISO.
+
+
+## Build trigger refresh — 2026-12-16
+
+The Chapter 8.14 M4 checkpoint was verified in successful run [#49851378506](https://github.com/test123444678976/GLITCH-CORE/actions/runs/49851378506), with artifact `glitch-core-lfs-chapter8-m4-x86_64`. This update triggers the Chapter 8.15 BC workflow using that exact source run. BC must pass its own tests and publish a checkpoint before Chapter 8.16 Flex can begin.

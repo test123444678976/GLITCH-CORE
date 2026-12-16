@@ -16,14 +16,15 @@ if [[ -e "$LIB64" || -L "$LIB64" ]]; then
   entries=("$LIB64"/*)
   shopt -u nullglob dotglob
   if (("${#entries[@]}" == 0)); then
-    # Toolchain installs can leave an empty directory behind. Removing an
-    # empty libdir is safe; non-empty content still uses the strict allowlist.
     rmdir "$LIB64" || fail "Could not remove empty /usr/lib64 directory."
   else
     for entry in "${entries[@]}"; do
       name="$(basename "$entry")"
+      # GCC Pass 2 may install libgcc_s into lib64 on AArch64 even though
+      # the merged-/usr LFS target uses /usr/lib. Move only known runtime
+      # library families; reject all unrelated content and collisions.
       case "$name" in
-        libstdc++*|libsupc++*) ;;
+        libstdc++*|libsupc++*|libgcc_s*) ;;
         *) fail "Refusing to move unexpected ARM64 /usr/lib64 entry: $name" ;;
       esac
       target="$LIB/$name"
@@ -42,5 +43,6 @@ done
 shopt -u nullglob
 rm -f -- "$LIB/libstdc++.la" "$LIB/libstdc++exp.la" "$LIB/libstdc++fs.la" "$LIB/libsupc++.la"
 [[ -s "$LIB/libstdc++.so.6" ]] || fail "Target Libstdc++ shared library is missing after directory normalization."
+[[ -s "$LIB/libgcc_s.so.1" ]] || fail "Target GCC shared runtime libgcc_s.so.1 is missing after directory normalization."
 [[ ! -e "$LIB64" && ! -L "$LIB64" ]] || fail "Forbidden /usr/lib64 remains after normalization."
-echo "ARM64 Libstdc++ runtime normalized into /usr/lib."
+echo "ARM64 C++ and GCC runtime libraries normalized into /usr/lib."

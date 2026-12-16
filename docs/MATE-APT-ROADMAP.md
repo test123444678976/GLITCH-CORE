@@ -101,3 +101,32 @@ all of these conditions:
 
 Until then, report chapter checkpoints, host-side builds and configuration
 validation as separate achievements. None is a complete graphical release.
+
+
+## Verified CI status — 16 December 2026
+
+This section supersedes the older November snapshot above.
+
+### x86_64 — `feature/mate-desktop`
+
+- LFS Chapter 5–7 toolchain: successful combined run [48569372335](https://github.com/test123444678976/GLITCH-CORE/actions/runs/48569372335), with Chapter 7 temporary-tools checkpoint.
+- LFS Chapter 8.5 Glibc 2.44: successful run [47834150702](https://github.com/test123444678976/GLITCH-CORE/actions/runs/47834150702); artifact `glitch-core-lfs-chapter8-glibc-x86_64`.
+- LFS Chapter 8.13 PCRE2 10.47: successful run [48807845971](https://github.com/test123444678976/GLITCH-CORE/actions/runs/48807845971); artifact `glitch-core-lfs-chapter8-pcre2-x86_64`.
+- Chapter 8.14 M4 1.4.21: workflow [49851378506](https://github.com/test123444678976/GLITCH-CORE/actions/runs/49851378506) is in progress, restoring the verified PCRE2 checkpoint before building.
+- Native x86_64 dpkg 1.23.11 and APT 3.0.4: source builds, staging audit, runtime smoke tests and artifact collection passed in [49850956180](https://github.com/test123444678976/GLITCH-CORE/actions/runs/49850956180). Artifact: `glitch-core-native-dpkg-apt-x86_64`.
+- MATE, package-manager and graphics validation passed in [49851378362](https://github.com/test123444678976/GLITCH-CORE/actions/runs/49851378362).
+- xorgproto, xtrans and libdrm are host-side staging outputs. Mesa has a target-rootfs builder and tests, but has not yet been installed in the LFS rootfs. MATE remains a configuration/integration plan, not an installed desktop.
+
+### ARM64 — `feature/arm64-raspberry-pi-4b`
+
+- Chapter 5 AArch64 cross-toolchain: successful run [48813750725](https://github.com/test123444678976/GLITCH-CORE/actions/runs/48813750725).
+- Chapter 6 temporary AArch64 tools: successful run [49370688269](https://github.com/test123444678976/GLITCH-CORE/actions/runs/49370688269); artifact `glitch-core-lfs-toolchain-chapter6-arm64`.
+- Chapter 7 native AArch64 build: run [49850704334](https://github.com/test123444678976/GLITCH-CORE/actions/runs/49850704334) is in progress after restoring and verifying Chapter 6. The prior failure was fixed by safely normalizing the known `libgcc_s*` runtime files into `/usr/lib`.
+- Native AArch64 dpkg/APT source build: run [49851055549](https://github.com/test123444678976/GLITCH-CORE/actions/runs/49851055549) is in progress. This produces native ARM64 staging artifacts; it is not yet installation into the ARM64 LFS rootfs.
+- APT configuration now detects `amd64` or `arm64` from the target rootfs loader instead of hard-coding one architecture.
+
+### Release boundary
+
+Neither architecture is yet a finished bootable LFS desktop release. APT/dpkg must still be built/installed and tested inside each final target rootfs. MATE must be built and boot-tested on x86_64; LXQt must be built and boot-tested on the Raspberry Pi 4B ARM64 target. Do not equate host-side staging or green validation workflows with those release gates.
+
+All development commits in this work remain on the two feature branches. The `main` branch has not been modified.

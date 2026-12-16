@@ -88,3 +88,13 @@ artifact is verified.
 General CI run #429 (46625264981, commit 48a17b3e130bfcd449cacc9d6154fda0a5cd97ae) completed successfully on feature/mate-desktop. The run validated pinned X.Org protocol headers, xtrans headers, MATE/desktop configuration, native dpkg/APT source builds, libdrm staging, and the combined bootstrap component bundle. It published these non-LFS staging artifacts: glitch-core-native-dpkg-apt-x86_64, glitch-core-bootstrap-components-x86_64, glitch-core-xorgproto-x86_64, glitch-core-xtrans-x86_64, and glitch-core-libdrm-x86_64.
 
 This is a successful integration/CI validation, not a Chapter 8 Bzip2 run and not a complete LFS build. The Chapter 8.7 Bzip2 gate remains unchanged until its manually dispatched workflow produces a successful run and checkpoint.
+
+
+## Chapter 8.13 verified and Chapter 8.14 queued — 2026-12-16
+
+- Chapter 8.13 PCRE2 10.47 completed successfully in run [48807845971](https://github.com/test123444678976/GLITCH-CORE/actions/runs/48807845971), with artifact `glitch-core-lfs-chapter8-pcre2-x86_64`.
+- Chapter 8.14 M4 1.4.21 now has a target-chroot builder, regression/preflight test and sequential checkpoint workflow.
+- The M4 workflow consumes the verified PCRE2 checkpoint, checks its provenance and expiry, runs the full M4 `make check` suite, and publishes a new checkpoint only after installation verification.
+- Next after M4: BC 7.0.3, then Flex 2.6.4, continuing in the exact manifest order.
+
+The M4 builder and workflow are not evidence of a completed M4 build until the Actions run succeeds and its artifact is verified.

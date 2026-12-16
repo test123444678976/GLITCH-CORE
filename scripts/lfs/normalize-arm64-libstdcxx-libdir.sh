@@ -27,7 +27,18 @@ if [[ -e "$LIB64" || -L "$LIB64" ]]; then
         *) fail "Refusing to move unexpected ARM64 /usr/lib64 entry: $name" ;;
       esac
       target="$LIB/$name"
-      [[ ! -e "$target" && ! -L "$target" ]] || fail "Refusing to overwrite existing /usr/lib/$name."
+      if [[ -e "$target" || -L "$target" ]]; then
+        # Accept a duplicate only when its contents or symlink target match.
+        if [[ -f "$entry" && ! -L "$entry" && -f "$target" && ! -L "$target" ]] && cmp -s -- "$entry" "$target"; then
+          rm -- "$entry"
+          continue
+        fi
+        if [[ -L "$entry" && -L "$target" ]] && [[ "$(readlink "$entry")" == "$(readlink "$target")" ]]; then
+          rm -- "$entry"
+          continue
+        fi
+        fail "Refusing to overwrite non-identical existing /usr/lib/$name."
+      fi
       mv -- "$entry" "$target"
     done
     rmdir "$LIB64" || fail "Could not remove normalized /usr/lib64 directory."

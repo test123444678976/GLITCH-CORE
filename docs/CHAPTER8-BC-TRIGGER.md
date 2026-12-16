@@ -1,0 +1,12 @@
+# GLITCH//CORE LFS Chapter 8 — BC 7.0.3
+
+This file triggers the sequential BC build on `feature/mate-desktop`.
+
+Verified prerequisite:
+- M4 run: [#49851378506](https://github.com/test123444678976/GLITCH-CORE/actions/runs/49851378506)
+- Artifact: `glitch-core-lfs-chapter8-m4-x86_64`
+- Result: successful build, `make check`, installation verification and checkpoint upload.
+
+The BC workflow validates the source run, branch, workflow name and unexpired checkpoint before restoring it. It verifies all earlier Chapter 8 markers, runs the BC preflight and regression tests, builds BC 7.0.3 inside the LFS chroot, runs `make test`, verifies the installed executable, and publishes the next checkpoint.
+
+BC is the next package in the Chapter 8 manifest after M4. This workflow does not claim a finished rootfs, installed APT, graphical desktop, or bootable ISO.

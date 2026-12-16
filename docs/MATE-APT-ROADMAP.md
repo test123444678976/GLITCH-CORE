@@ -121,8 +121,8 @@ This section supersedes the older November snapshot above.
 
 - Chapter 5 AArch64 cross-toolchain: successful run [48813750725](https://github.com/test123444678976/GLITCH-CORE/actions/runs/48813750725).
 - Chapter 6 temporary AArch64 tools: successful run [49370688269](https://github.com/test123444678976/GLITCH-CORE/actions/runs/49370688269); artifact `glitch-core-lfs-toolchain-chapter6-arm64`.
-- Chapter 7 native AArch64 build: run [49850704334](https://github.com/test123444678976/GLITCH-CORE/actions/runs/49850704334) is in progress after restoring and verifying Chapter 6. The prior failure was fixed by safely normalizing the known `libgcc_s*` runtime files into `/usr/lib`.
-- Native AArch64 dpkg/APT source build: run [49851055549](https://github.com/test123444678976/GLITCH-CORE/actions/runs/49851055549) is in progress. This produces native ARM64 staging artifacts; it is not yet installation into the ARM64 LFS rootfs.
+- Chapter 7 native AArch64 build: first retry [49850704334](https://github.com/test123444678976/GLITCH-CORE/actions/runs/49850704334) exposed another known GCC runtime file, `libitm.a`, in `/usr/lib64`. The strict normalizer now explicitly permits only `libstdc++*`, `libsupc++*`, `libgcc_s*` and `libitm*`; retry [49851897582](https://github.com/test123444678976/GLITCH-CORE/actions/runs/49851897582) is in progress.
+- Native AArch64 dpkg/APT source build: run [49851055549](https://github.com/test123444678976/GLITCH-CORE/actions/runs/49851055549) completed successfully. Artifact: `glitch-core-native-dpkg-apt-arm64`. This is a native ARM64 staging result; it is not yet installation into the ARM64 LFS rootfs.
 - APT configuration now detects `amd64` or `arm64` from the target rootfs loader instead of hard-coding one architecture.
 
 ### Release boundary

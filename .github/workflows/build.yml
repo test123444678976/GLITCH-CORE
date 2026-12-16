@@ -4,6 +4,9 @@ on:
   workflow_dispatch:
   push:
     branches: [ main, feature/mate-desktop ]
+    paths-ignore:
+      - "docs/**"
+      - "**/*.md"
   pull_request:
     branches: [ main, feature/mate-desktop ]
 
@@ -115,7 +118,7 @@ jobs:
 
   prepare-lfs-sources:
     name: Prepare GLITCH//CORE LFS 13.1
-    if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/feature/mate-desktop'
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     timeout-minutes: 360
 

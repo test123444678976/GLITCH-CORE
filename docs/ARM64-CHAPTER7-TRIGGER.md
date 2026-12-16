@@ -13,13 +13,12 @@ This file is the documented push trigger for `.github/workflows/arm64-pi4-chapte
 
 The Chapter 7 workflow validates the source run's branch, workflow name, completion status, conclusion, and artifact availability before downloading the checkpoint. Manual dispatch may override the run ID; push-triggered runs use the verified run above.
 
-The Chapter 7 build runs on a native ARM64 GitHub Actions runner and builds the eight LFS Chapter 7 temporary-tool packages inside the target chroot. It does not imply that APT/dpkg or LXQt are installed.
+The Chapter 7 build runs on a native ARM64 runner and builds the eight LFS 13.1-systemd Chapter 7 temporary-tool packages inside the target chroot. It does not imply that APT/dpkg or LXQt are installed.
 
-## Runtime library normalization
+## Runtime library normalization fix — 2026-12-16
 
-Before preparing the Chapter 7 chroot, the workflow runs
-`normalize-arm64-libstdcxx-libdir.sh`. This relocates only the expected
-`libstdc++*` and `libsupc++*` runtime files into `/usr/lib`, removes
-an empty `/usr/lib64` directory, and fails closed if unexpected files or
-collisions are found. The regression test covers both the empty-directory
-case and rejection of unknown content.
+The 2026-12-15 Chapter 7 run stopped before chroot preparation because GCC Pass 2 had installed `libgcc_s.so` in `/usr/lib64`. This is a known GCC runtime library family, not arbitrary content. The strict normalizer now accepts only `libstdc++*`, `libsupc++*`, and `libgcc_s*`, moves them into `/usr/lib`, preserves symlinks, verifies both `libstdc++.so.6` and `libgcc_s.so.1`, and continues to reject all unknown files and collisions.
+
+Regression tests now cover the GCC runtime library and its symlink chain, as well as the existing C++ library and fail-closed cases.
+
+The x86_64 branch and `main` are not modified by the ARM64 Chapter 7 work.

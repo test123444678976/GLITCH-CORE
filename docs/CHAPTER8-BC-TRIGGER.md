@@ -15,3 +15,6 @@ BC is the next package in the Chapter 8 manifest after M4. This workflow does no
 ## Build trigger refresh — 2026-12-16
 
 The Chapter 8.14 M4 checkpoint was verified in successful run [#49851378506](https://github.com/test123444678976/GLITCH-CORE/actions/runs/49851378506), with artifact `glitch-core-lfs-chapter8-m4-x86_64`. This update triggers the Chapter 8.15 BC workflow using that exact source run. BC must pass its own tests and publish a checkpoint before Chapter 8.16 Flex can begin.
+
+
+The first BC attempt (#49868397353) stopped before checkpoint download because its workflow omitted `GH_TOKEN` from the source-provenance step. The workflow now supplies the Actions token explicitly. This refresh retriggers the same verified M4-to-BC chain; no package build result is inferred from the earlier failed run.

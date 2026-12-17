@@ -79,7 +79,9 @@ jobs:
           archive="$GITHUB_WORKSPACE/work-lfs/glitch-core-lfs-chapter8-flex-x86_64.tar.gz"
           sudo bash scripts/lfs/package-chapter8-checkpoint.sh "$GITHUB_WORKSPACE/work-lfs" "$archive" "$(id -u)" "$(id -g)" ".glitchcore-ch8-flex-complete"
           test -s "$archive"
-          tar -tzf "$archive" | grep -Fxq "lfs/tools/.glitchcore-ch8-flex-complete"
+          # Avoid SIGPIPE when grep exits early under pipefail.
+          tar -tzf "$archive" > "$RUNNER_TEMP/flex-checkpoint-list.txt"
+          grep -Fxq "lfs/tools/.glitchcore-ch8-flex-complete" "$RUNNER_TEMP/flex-checkpoint-list.txt"
       - name: Upload Chapter 8 Flex checkpoint
         uses: actions/upload-artifact@v4
         with:

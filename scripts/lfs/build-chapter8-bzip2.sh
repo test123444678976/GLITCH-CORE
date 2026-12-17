@@ -21,7 +21,11 @@ grep -Fxq bzip2-1.0.8/Makefile "$listing" || fail "Unexpected Bzip2 archive layo
 grep -Fxq bzip2-1.0.8/Makefile-libbz2_so "$listing" || fail "Shared-library Makefile missing."
 rm -f "$listing"; trap - EXIT
 if (( CHECK_ONLY )); then echo "Chapter 8.7 Bzip2 preflight: OK"; exit 0; fi
-[[ "$(uname -s)" == Linux && "$(uname -m)" == x86_64 && "$(id -u)" == 0 ]] || fail "Requires root on Linux x86_64."
+source "$ROOT/scripts/lfs/native-lfs-architecture.sh"
+TARGET_ARCH="$(glitchcore_lfs_detect_arch "$LFS")"
+TARGET_TRIPLET="$(glitchcore_lfs_triplet "$TARGET_ARCH")"
+glitchcore_lfs_require_native_runner "$TARGET_ARCH" || fail "Build runner does not match the native LFS target."
+[[ "$(id -u)" -eq 0 ]] || fail "Requires root."
 for c in mount umount mountpoint chroot realpath sha256sum; do command -v "$c" >/dev/null || fail "Missing host command: $c"; done
 [[ ! -e "$LFS/tools/$MARKER" ]] || { echo "Bzip2 already installed."; exit 0; }
 for p in dev proc sys run; do mountpoint -q "$LFS/$p" && fail "Already mounted: $LFS/$p"; done
@@ -72,7 +76,7 @@ cleanup || fail "Could not unmount all LFS virtual filesystems."
 trap - EXIT INT TERM
 {
  echo "GLITCH//CORE LFS 13.1-systemd Chapter 8.7 — Bzip2 1.0.8"
- echo "Target: x86_64-lfs-linux-gnu"
+ echo "Target: $TARGET_TRIPLET"
  echo "Bzip2 MD5: $(awk '$2=="bzip2-1.0.8.tar.gz"{print $1}' "$LFS/sources/md5sums")"
  echo "Documentation patch MD5: $(awk '$2=="bzip2-1.0.8-install_docs-1.patch"{print $1}' "$LFS/sources/md5sums")"
  echo "Status: Bzip2 1.0.8 built, smoke-tested and installed inside LFS chroot"

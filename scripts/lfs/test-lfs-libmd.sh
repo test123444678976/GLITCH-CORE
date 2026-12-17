@@ -16,7 +16,7 @@ trap 'rm -rf "$T"' EXIT
 for arch in amd64 arm64; do
   L="$T/$arch"
   mkdir -p "$L"/{sources,tools,usr/bin,usr/lib,dev,proc,sys,run}
-  touch "$L/tools/.glitchcore-chapter7-temporary-tools-complete" "$L/tools/.glitchcore-ch8-glibc-complete"
+  touch "$L/tools/.glitchcore-chapter7-temporary-tools-complete"
   for bin in bash gcc make env; do
     printf '#!/bin/sh\nexit 0\n' > "$L/usr/bin/$bin"
     chmod 0755 "$L/usr/bin/$bin"
@@ -43,8 +43,8 @@ if bash "$BUILDER" --check-only "$BAD" >/dev/null 2>&1; then fail "Modified libm
 
 MISSING="$T/missing-marker"
 cp -a "$T/amd64" "$MISSING"
-rm "$MISSING/tools/.glitchcore-ch8-glibc-complete"
-if bash "$BUILDER" --check-only "$MISSING" >/dev/null 2>&1; then fail "Missing GLIBC checkpoint was accepted."; fi
+rm "$MISSING/tools/.glitchcore-chapter7-temporary-tools-complete"
+if bash "$BUILDER" --check-only "$MISSING" >/dev/null 2>&1; then fail "Missing Chapter 7 checkpoint was accepted."; fi
 
 UNSAFE="$T/unsafe-root"
 cp -a "$T/amd64" "$UNSAFE"

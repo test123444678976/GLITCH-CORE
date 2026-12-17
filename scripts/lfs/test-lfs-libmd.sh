@@ -10,9 +10,12 @@ entry="$(awk -F'|' '$1=="libmd"{print; n++} END{if(n!=1)exit 1}' "$LOCK")" || fa
 IFS='|' read -r name version archive url checksum <<< "$entry"
 [[ "$version" == 1.3.0 && "$archive" == libmd-1.3.0.tar.xz ]] || fail "Unexpected libmd source pin."
 [[ "$checksum" == fc0f1eb6b6766470326f2c014693809190e67dba84274a6fbae9d4912d066706 ]] || fail "Unexpected libmd source digest."
+command -v curl >/dev/null || fail "curl is required to fetch the small pinned libmd source fixture."
 
 T="$(mktemp -d)"
 trap 'rm -rf "$T"' EXIT
+curl --fail --location --retry 3 --silent --show-error "$url" --output "$T/$archive"
+printf '%s  %s\\n' "$checksum" "$T/$archive" | sha256sum --check --status || fail "Downloaded libmd source does not match the pinned SHA-256."
 for arch in amd64 arm64; do
   L="$T/$arch"
   mkdir -p "$L"/{sources,tools,usr/bin,usr/lib,dev,proc,sys,run}

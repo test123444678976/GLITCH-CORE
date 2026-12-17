@@ -23,7 +23,11 @@ grep -Fq 'man-pages-6.18/' "$listing" || { rm -f "$listing"; fail "Unexpected Ma
 rm -f "$listing"
 trap - EXIT
 if (( CHECK_ONLY )); then echo "Chapter 8.3 Man-pages preflight: OK"; exit 0; fi
-[[ "$(uname -s)" == Linux && "$(uname -m)" == x86_64 && "$(id -u)" -eq 0 ]] || fail "Build requires root on Linux x86_64."
+source "$ROOT/scripts/lfs/native-lfs-architecture.sh"
+TARGET_ARCH="$(glitchcore_lfs_detect_arch "$LFS")"
+TARGET_TRIPLET="$(glitchcore_lfs_triplet "$TARGET_ARCH")"
+glitchcore_lfs_require_native_runner "$TARGET_ARCH" || fail "Build runner does not match the native LFS target."
+[[ "$(id -u)" -eq 0 ]] || fail "Build requires root."
 for c in mount umount mountpoint chroot realpath tar sha256sum find; do command -v "$c" >/dev/null || fail "Missing command: $c"; done
 [[ ! -e "$LFS/tools/$MARKER" ]] || { echo "Man-pages already installed."; exit 0; }
 for p in dev proc sys run; do [[ -d "$LFS/$p" && ! -L "$LFS/$p" ]] || fail "Missing mountpoint $p"; mountpoint -q "$LFS/$p" && fail "Already mounted: $p"; done
@@ -63,7 +67,7 @@ cleanup || fail "Could not unmount chroot filesystems."
 trap - EXIT INT TERM
 {
  echo "GLITCH//CORE LFS 13.1-systemd Chapter 8.3 — Man-pages 6.18"
- echo "Target: x86_64-lfs-linux-gnu"
+ echo "Target: $TARGET_TRIPLET"
  echo "Source SHA256: $(sha256sum "$LFS/sources/$ARCHIVE" | awk '{print $1}')"
  echo "Installed manual files: $COUNT"
  echo "Status: Man-pages 6.18 installed and verified inside LFS chroot"

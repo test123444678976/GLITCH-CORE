@@ -12,3 +12,6 @@ Source: config/lfs-extra-sources.lock (upstream source, SHA-256 verified).
 Dispatch .github/workflows/lfs-extra-libmd-x86_64.yml with that source run ID. The workflow uploads glitch-core-lfs-extra-libmd-x86_64 only after the target chroot build, make check, consumer link/run test and checkpoint verification succeed.
 
 This artifact is a native LFS checkpoint, not a finished distribution or ISO.
+
+
+This trigger file is also the push trigger for the x86_64 workflow. Updating it starts the verified M4-to-libmd rootfs build using run #49851378506.

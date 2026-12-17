@@ -23,3 +23,8 @@ The first BC attempt (#49868397353) stopped before checkpoint download because i
 ## GCC 16 compatibility retry — 2026-12-17
 
 The latest BC attempt restored the verified M4 checkpoint and compiled several objects, then GCC 16 rejected generated tokens `falseUL` and `trueUL` in BC 7.0.3's `src/data.c`. The builder now narrowly normalizes those generated boolean constants to equivalent `0UL` and `1UL` before compilation, and the BC regression test asserts the compatibility patch is present. This documentation refresh triggers a new BC attempt from the same verified M4 checkpoint. No BC success is claimed until tests and artifact upload complete.
+
+
+### Follow-up correction — 2026-12-17
+
+The first compatibility edit targeted the post-expansion token spelling, but the offending text is present in the source as boolean arguments to `BC_PARSE_EXPR_ENTRY`. The builder now changes only those arguments from `false/true` to `0/1` before the C standard integer-constant macro expands them. The BC regression test checks for the exact targeted source transformation. This refresh starts a new attempt; the previous run is not counted as a pass.

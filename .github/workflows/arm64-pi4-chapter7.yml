@@ -146,9 +146,13 @@ jobs:
           test -f "$LFS/tools/.glitchcore-chapter7-temporary-tools-complete"
           test -s "$LFS/CHAPTER-7-BUILD-INFO.txt"
           grep -Fq 'Target: aarch64-lfs-linux-gnu' "$LFS/CHAPTER-7-BUILD-INFO.txt"
-          for binary in bash gcc python3 bison perl makeinfo mount; do
+          # makeinfo is a shell wrapper, not an ELF executable. Validate its
+          # executability separately; inspect ELF headers only for real binaries.
+          for binary in bash gcc python3 bison perl mount; do
+            test -x "$LFS/usr/bin/$binary"
             readelf -h "$LFS/usr/bin/$binary" | grep -Eq 'Machine:.*AArch64'
           done
+          test -x "$LFS/usr/bin/makeinfo"
           test -s "$LFS/usr/lib/libz.so"
           test -s "$LFS/usr/lib/libmpdec.so"
           sudo chroot "$LFS" /usr/bin/env -i PATH=/usr/bin:/usr/sbin /bin/bash -c '

@@ -7,6 +7,8 @@ BUILDER="$ROOT/scripts/lfs/build-chapter8-flex.sh"
 [[ -s "$WORKFLOW" ]] || fail "Flex workflow is missing."
 grep -Fq 'glitch-core-lfs-chapter8-bc-x86_64' "$WORKFLOW" || fail "Flex workflow does not consume the BC checkpoint."
 grep -Fq 'source_run_id' "$WORKFLOW" || fail "Flex workflow has no verified source-run input."
+grep -Fq 'flex-checkpoint-list.txt' "$WORKFLOW" || fail "Flex workflow does not safely verify its checkpoint archive listing."
+if grep -Fq 'tar -tzf "$archive" | grep' "$WORKFLOW"; then fail "Flex workflow still uses a pipefail-prone tar/grep pipeline."; fi
 bash -n "$BUILDER" || fail "Invalid Flex builder syntax."
 T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
 L="$T/lfs"; mkdir -p "$L"/{sources,tools,usr/bin,usr/lib,dev,proc,sys,run}

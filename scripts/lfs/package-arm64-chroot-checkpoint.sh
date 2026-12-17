@@ -48,6 +48,13 @@ if [[ -f "$ROOTFS/tools/.glitchcore-chapter7-temporary-tools-complete" ]]; then
   [[ -s "$ROOTFS/CHAPTER-7-BUILD-INFO.txt" ]] || fail "Chapter 7 completion marker exists without provenance."
   FILES+=(lfs/CHAPTER-7-BUILD-INFO.txt)
 fi
+if [[ -f "$ROOTFS/tools/.glitchcore-ch8-glibc-complete" ]]; then
+  [[ -s "$ROOTFS/CHAPTER-8-BUILD-INFO.txt" ]] || fail "Chapter 8 Glibc marker exists without Chapter 8 provenance."
+  FILES+=(lfs/CHAPTER-8-BUILD-INFO.txt)
+fi
+if [[ -f "$ROOTFS/tools/.glitchcore-extra-libmd-complete" ]]; then
+  [[ -s "$ROOTFS/usr/share/glitch-core/build-info/libmd-1.3.0.txt" ]] || fail "libmd marker exists without package provenance."
+fi
 
 umask 022
 tar --numeric-owner -czf "$ARCHIVE" -C "$WORK_ROOT" "${FILES[@]}"
@@ -56,7 +63,7 @@ test -s "$ARCHIVE"
 chown -- "$OWNER_UID:$OWNER_GID" "$ARCHIVE"
 chmod 0644 "$ARCHIVE"
 
-echo "ARM64 Chapter 7 checkpoint packaged with numeric ownership and Unix permissions."
+echo "ARM64 LFS checkpoint packaged with numeric ownership and Unix permissions."
 echo "Archive: $ARCHIVE"
 echo "Archive owner: $OWNER_UID:$OWNER_GID"
 echo "This is a CI rootfs checkpoint, not a bootable Raspberry Pi image."

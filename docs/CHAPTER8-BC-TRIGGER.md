@@ -28,3 +28,8 @@ The latest BC attempt restored the verified M4 checkpoint and compiled several o
 ### Follow-up correction — 2026-12-17
 
 The first compatibility edit targeted the post-expansion token spelling, but the offending text is present in the source as boolean arguments to `BC_PARSE_EXPR_ENTRY`. The builder now changes only those arguments from `false/true` to `0/1` before the C standard integer-constant macro expands them. The BC regression test checks for the exact targeted source transformation. This refresh starts a new attempt; the previous run is not counted as a pass.
+
+
+## Checkpoint archive verification correction — 2026-12-17
+
+BC 7.0.3 built successfully, passed `make test`, and was installed and verified inside the LFS chroot. Packaging also completed. The workflow then hit a `tar: stdout: write error` because `tar -tzf | grep -q` can trigger SIGPIPE under `pipefail`. It now writes the archive listing to a temporary file before checking the marker, avoiding that false failure. This refresh retries packaging from the verified M4 checkpoint.

@@ -39,3 +39,6 @@ The next native Chapter 7 attempt passed its regression tests and reached rootfs
 ## Versioned shared-library collision fix — 2026-12-17
 
 The following Chapter 7 retry passed source validation and all regression tests, then found two non-identical GCC runtime files named `libstdc++.so.6.0.36` in `/usr/lib` and `/usr/lib64`. The normalizer now keeps the canonical `/usr/lib` runtime and preserves the secondary versioned shared-library file under `.arm64-lib64-duplicate`, just as it preserves secondary static archives and GCC module metadata. It never overwrites either file; symlink handling remains explicit, and unexpected files or non-identical collisions outside these known GCC runtime-file classes still fail closed. Regression fixtures verify that both shared-library copies remain intact. This update triggers another native ARM64 Chapter 7 attempt.
+
+
+The regression fixture for the shared-library collision was updated in commit `f650554660e272300672942aaf2ba59421bc31e0` to assert that the canonical file and preserved secondary copy both survive. This final documentation touch queues a Chapter 7 retry against the synchronized regression suite.

@@ -4,6 +4,9 @@ ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 BUILDER="$ROOT/scripts/lfs/build-chapter8-xz.sh"
 fail(){ echo "ERROR: $*" >&2; exit 1; }
 bash -n "$BUILDER" || fail "Invalid builder syntax."
+WORKFLOW="$ROOT/.github/workflows/arm64-pi4-chapter8-base.yml"
+[[ -s "$WORKFLOW" ]] || fail "ARM64 Chapter 8 base workflow is missing or empty."
+grep -Fq 'scripts/lfs/build-chapter8-xz.sh "$LFS"' "$WORKFLOW" || fail "ARM64 Chapter 8 workflow does not build Xz inside LFS."
 T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
 L="$T/lfs"; mkdir -p "$L"/{sources,tools,etc,usr/bin,usr/lib,dev,proc,sys,run}
 for m in .glitchcore-chapter7-temporary-tools-complete .glitchcore-ch8-man-pages-complete .glitchcore-ch8-iana-etc-complete .glitchcore-ch8-glibc-complete .glitchcore-ch8-zlib-complete .glitchcore-ch8-bzip2-complete; do touch "$L/tools/$m"; done

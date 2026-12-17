@@ -47,10 +47,10 @@ CC=gcc ./configure --prefix=/usr -G -O3 -r
 # token-pastes an unsigned suffix. GCC 16 diagnoses the resulting falseUL /
 # trueUL tokens. Normalize only the boolean arguments of the generated
 # BC_PARSE_EXPR_ENTRY table to their equivalent integer constants.
-if grep -Eq 'BC_PARSE_EXPR_ENTRY\\([^)]*(false|true)' src/data.c; then
-  sed -i -E '/BC_PARSE_EXPR_ENTRY/s/\\bfalse\\b/0/g; /BC_PARSE_EXPR_ENTRY/s/\\btrue\\b/1/g' src/data.c
+if grep -Eq 'BC_PARSE_EXPR_ENTRY\([^)]*(false|true)' src/data.c; then
+  sed -i -E '/BC_PARSE_EXPR_ENTRY/s/\bfalse\b/0/g; /BC_PARSE_EXPR_ENTRY/s/\btrue\b/1/g' src/data.c
 fi
-if grep -Eq 'BC_PARSE_EXPR_ENTRY\\([^)]*(false|true)' src/data.c; then
+if grep -Eq 'BC_PARSE_EXPR_ENTRY\([^)]*(false|true)' src/data.c; then
   echo "BC expression-table boolean constants were not normalized." >&2
   exit 1
 fi

@@ -122,3 +122,8 @@ The upstream libmd release archive lists libmd 1.3.0 as the latest release avail
 ## libmd 1.3.0 native LFS builder added — 17 December 2026
 
 The repository now pins the upstream libmd 1.3.0 source archive in `config/lfs-extra-sources.lock` with SHA-256 `fc0f1eb6b6766470326f2c014693809190e67dba84274a6fbae9d4912d066706`. A native, architecture-detecting LFS chroot builder is available at `scripts/lfs/build-lfs-libmd.sh`. It requires the Chapter 7 temporary-tools checkpoint, verifies the source digest, builds and tests libmd in the target rootfs, installs it there, and compiles/runs a small MD5 consumer against the installed library before writing its completion marker. Preflight fixtures cover both amd64 and arm64. This is implementation scaffolding until the CI tests pass and a native target-rootfs build publishes an artifact; it does not yet mean libmd or dpkg/APT is installed in either GLITCH//CORE rootfs.
+
+
+## Native target dpkg build scaffold — 17 December 2026
+
+A new `scripts/lfs/build-lfs-dpkg.sh` now builds dpkg 1.23.11 inside the target LFS chroot. Its preflight requires the native libmd installation plus the LFS zlib, bzip2 and xz checkpoints, verifies the dpkg source archive against `config/package-manager-sources.lock`, and requires a native runner matching the target loader (amd64 or arm64). After installation it initializes the dpkg administrative database and queries the detected native architecture. The corresponding `scripts/lfs/test-lfs-dpkg.sh` checks both target layouts and fail-closed cases. The script scaffold is not yet a claim that dpkg is installed in either rootfs; that needs a successful native build workflow and artifact.

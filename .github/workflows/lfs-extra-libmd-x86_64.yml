@@ -1,5 +1,8 @@
 name: GLITCH//CORE LFS extra dependency — libmd x86_64
 on:
+  push:
+    branches: [ feature/mate-desktop ]
+    paths: [ "docs/LIBMD-LFS-TRIGGER.md" ]
   workflow_dispatch:
     inputs:
       source_run_id:

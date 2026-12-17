@@ -32,7 +32,7 @@ for arch in amd64 arm64; do
     printf '#!/bin/sh\nexit 0\n' > "$L/usr/bin/$bin"
     chmod 0755 "$L/usr/bin/$bin"
   done
-  : > "$L/usr/include/md5.h"
+  printf '/* libmd API fixture header */\\n' > "$L/usr/include/md5.h"
   for library in libmd.so.0 libz.so libbz2.so liblzma.so; do : > "$L/usr/lib/$library"; done
   if [[ "$arch" == arm64 ]]; then
     : > "$L/usr/lib/ld-linux-aarch64.so.1"

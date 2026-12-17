@@ -29,3 +29,8 @@ The x86_64 branch and `main` are not modified by the ARM64 Chapter 7 work.
 ## Retry after duplicate runtime collision fix — 2026-12-16
 
 The latest Chapter 7 attempt passed all regression tests but stopped during normalization because GCC had already placed `libstdc++.a` in `/usr/lib` while a second copy existed in `/usr/lib64`. The normalizer keeps the canonical `/usr/lib` archive and preserves a second, non-identical static `.a` archive under a non-linker filename (`.arm64-lib64-duplicate`) instead of overwriting or discarding it. Identical regular files and equivalent symlinks are deduplicated; non-identical shared-library collisions still fail closed. Regression tests cover each case. This documentation update triggers a fresh native ARM64 Chapter 7 run.
+
+
+## GCC module metadata collision fix — 2026-12-17
+
+The next native Chapter 7 attempt passed its regression tests and reached rootfs normalization, then found a non-identical duplicate `libstdc++.modules.json` in `/usr/lib` and `/usr/lib64`. The normalizer now preserves a second GCC module metadata file under the explicit `.arm64-lib64-duplicate` suffix, while retaining the canonical file and continuing to reject non-identical shared-library collisions. Regression fixtures now verify both metadata copies remain intact. This update triggers a fresh Chapter 7 run.

@@ -34,3 +34,8 @@ The latest Chapter 7 attempt passed all regression tests but stopped during norm
 ## GCC module metadata collision fix — 2026-12-17
 
 The next native Chapter 7 attempt passed its regression tests and reached rootfs normalization, then found a non-identical duplicate `libstdc++.modules.json` in `/usr/lib` and `/usr/lib64`. The normalizer now preserves a second GCC module metadata file under the explicit `.arm64-lib64-duplicate` suffix, while retaining the canonical file and continuing to reject non-identical shared-library collisions. Regression fixtures now verify both metadata copies remain intact. This update triggers a fresh Chapter 7 run.
+
+
+## Versioned shared-library collision fix — 2026-12-17
+
+The following Chapter 7 retry passed source validation and all regression tests, then found two non-identical GCC runtime files named `libstdc++.so.6.0.36` in `/usr/lib` and `/usr/lib64`. The normalizer now keeps the canonical `/usr/lib` runtime and preserves the secondary versioned shared-library file under `.arm64-lib64-duplicate`, just as it preserves secondary static archives and GCC module metadata. It never overwrites either file; symlink handling remains explicit, and unexpected files or non-identical collisions outside these known GCC runtime-file classes still fail closed. Regression fixtures verify that both shared-library copies remain intact. This update triggers another native ARM64 Chapter 7 attempt.

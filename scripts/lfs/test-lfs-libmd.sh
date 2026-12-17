@@ -20,7 +20,7 @@ printf '%s  %s\n' "$checksum" "$T/$archive" | sha256sum --check --status || fail
 for arch in amd64 arm64; do
   L="$T/$arch"
   mkdir -p "$L"/{sources,tools,usr/bin,usr/lib,dev,proc,sys,run}
-  touch "$L/tools/.glitchcore-chapter7-temporary-tools-complete"
+  touch "$L/tools/.glitchcore-chapter7-temporary-tools-complete" "$L/tools/.glitchcore-ch8-glibc-complete"
   for bin in bash gcc make env; do
     printf '#!/bin/sh\nexit 0\n' > "$L/usr/bin/$bin"
     chmod 0755 "$L/usr/bin/$bin"
@@ -53,4 +53,9 @@ ln -s /tmp "$UNSAFE/usr/lib"
 if bash "$BUILDER" --check-only "$UNSAFE" >/dev/null 2>&1; then fail "Symlinked /usr/lib was accepted."; fi
 
 if bash "$BUILDER" --check-only / >/dev/null 2>&1; then fail "Host root filesystem was accepted."; fi
+MISSING_GLIBC="$T/missing-glibc-marker"
+cp -a "$T/amd64" "$MISSING_GLIBC"
+rm "$MISSING_GLIBC/tools/.glitchcore-ch8-glibc-complete"
+if bash "$BUILDER" --check-only "$MISSING_GLIBC" >/dev/null 2>&1; then fail "Missing final Glibc checkpoint was accepted."; fi
+
 echo "LFS libmd 1.3.0 preflight tests (amd64 + arm64): OK"

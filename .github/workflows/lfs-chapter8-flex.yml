@@ -1,0 +1,89 @@
+name: GLITCH//CORE LFS Chapter 8.16 Flex
+on:
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: "Successful Chapter 8 BC run containing its checkpoint artifact"
+        required: true
+        type: string
+      jobs:
+        description: "Parallel jobs inside LFS chroot"
+        required: true
+        default: "2"
+        type: string
+permissions:
+  actions: read
+  contents: read
+concurrency:
+  group: glitchcore-lfs-chapter8-flex
+  cancel-in-progress: false
+jobs:
+  build-flex:
+    name: Restore BC checkpoint and build Flex 2.6.4
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      LFS: ${{ github.workspace }}/work-lfs/lfs
+      JOBS: ${{ inputs.jobs || '2' }}
+    steps:
+      - name: Checkout feature branch
+        uses: actions/checkout@v4
+        with:
+          ref: feature/mate-desktop
+      - name: Verify source BC run and checkpoint
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RUN_ID: ${{ inputs.source_run_id }}
+        run: |
+          set -Eeuo pipefail
+          [[ "$SOURCE_RUN_ID" =~ ^[0-9]+$ ]]
+          run_json="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN_ID")"
+          jq -e --arg run_id "$SOURCE_RUN_ID" '.id == ($run_id|tonumber) and .status == "completed" and .conclusion == "success" and .head_branch == "feature/mate-desktop" and .name == "GLITCH//CORE LFS Chapter 8 BC"' <<< "$run_json" >/dev/null
+          artifacts="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN_ID/artifacts")"
+          jq -e 'any(.artifacts[]; .name == "glitch-core-lfs-chapter8-bc-x86_64" and .expired == false)' <<< "$artifacts" >/dev/null
+      - name: Download BC checkpoint
+        uses: actions/download-artifact@v4
+        with:
+          name: glitch-core-lfs-chapter8-bc-x86_64
+          path: work-lfs
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: ${{ inputs.source_run_id }}
+      - name: Restore and verify BC checkpoint
+        run: |
+          set -Eeuo pipefail
+          archive=work-lfs/glitch-core-lfs-chapter8-bc-x86_64.tar.gz
+          test -s "$archive"
+          tar -tzf "$archive" >/dev/null
+          tar -xzf "$archive" -C work-lfs
+          for marker in .glitchcore-chapter7-temporary-tools-complete .glitchcore-ch8-man-pages-complete .glitchcore-ch8-iana-etc-complete .glitchcore-ch8-glibc-complete .glitchcore-ch8-zlib-complete .glitchcore-ch8-bzip2-complete .glitchcore-ch8-xz-complete .glitchcore-ch8-lz4-complete .glitchcore-ch8-zstd-complete .glitchcore-ch8-file-complete .glitchcore-ch8-readline-complete .glitchcore-ch8-pcre2-complete .glitchcore-ch8-m4-complete .glitchcore-ch8-bc-complete; do test -f "$LFS/tools/$marker"; done
+          grep -Fq "Status: BC 7.0.3 built, make test passed, installed and verified inside LFS chroot" "$LFS/CHAPTER-8-BUILD-INFO.txt"
+      - name: Test and preflight Flex
+        run: |
+          set -Eeuo pipefail
+          bash scripts/lfs/test-chapter8-flex.sh
+          sudo bash scripts/lfs/build-chapter8-flex.sh --check-only "$LFS"
+      - name: Build and install Flex inside LFS
+        run: sudo --preserve-env=JOBS bash scripts/lfs/build-chapter8-flex.sh "$LFS"
+      - name: Verify Flex installation
+        run: |
+          set -Eeuo pipefail
+          test -f "$LFS/tools/.glitchcore-ch8-flex-complete"
+          test -x "$LFS/usr/bin/flex"
+          test -L "$LFS/usr/bin/lex"
+          sudo chroot "$LFS" /usr/bin/flex --version | grep -Fq "2.6.4"
+          grep -Fq "Status: Flex 2.6.4 built, make check passed, installed and verified inside LFS chroot" "$LFS/CHAPTER-8-BUILD-INFO.txt"
+      - name: Package Chapter 8 Flex checkpoint
+        run: |
+          set -Eeuo pipefail
+          archive="$GITHUB_WORKSPACE/work-lfs/glitch-core-lfs-chapter8-flex-x86_64.tar.gz"
+          sudo bash scripts/lfs/package-chapter8-checkpoint.sh "$GITHUB_WORKSPACE/work-lfs" "$archive" "$(id -u)" "$(id -g)" ".glitchcore-ch8-flex-complete"
+          test -s "$archive"
+          tar -tzf "$archive" | grep -Fxq "lfs/tools/.glitchcore-ch8-flex-complete"
+      - name: Upload Chapter 8 Flex checkpoint
+        uses: actions/upload-artifact@v4
+        with:
+          name: glitch-core-lfs-chapter8-flex-x86_64
+          path: work-lfs/glitch-core-lfs-chapter8-flex-x86_64.tar.gz
+          if-no-files-found: error
+          retention-days: 14

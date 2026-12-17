@@ -1,0 +1,13 @@
+# GLITCH//CORE x86_64 — native LFS dpkg installation
+
+This workflow consumes a successful native libmd rootfs checkpoint and builds dpkg 1.23.11 inside the target LFS chroot. It does not use Ubuntu's dpkg binaries and does not install host packages into the target.
+
+The builder requires libmd plus the LFS zlib, bzip2 and xz checkpoints. It configures and compiles dpkg in the target, installs it under /usr, initializes the administrative database at /var/lib/dpkg, and verifies the native architecture.
+
+## Source checkpoint
+
+The workflow selects the latest successful run of `lfs-extra-libmd-x86_64.yml` when triggered by a documentation push. A manual run may provide a specific `libmd_run_id`.
+
+The artifact `glitch-core-lfs-chapter8-dpkg-x86_64` is published only after the installed dpkg executables, native architecture, initialized database and packaged checkpoint are verified.
+
+This is not yet a complete APT installation: apt-get, apt-cache, repository metadata and signed repository integration remain separate work.

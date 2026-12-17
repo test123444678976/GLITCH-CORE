@@ -20,3 +20,8 @@ This trigger file is also the push trigger for the x86_64 workflow. Updating it 
 ## Retry after default input and X.Org mirror fixes — 17 December 2026
 
 The x86_64 libmd workflow now uses the verified M4 checkpoint run #49851378506 for both manual dispatch and documentation-push triggers. The graphics source downloader gained bounded retries and an independently pinned xtrans fallback mirror; both sources are checked against the same SHA-256 before the archive is accepted. This update starts a fresh native libmd LFS build attempt.
+
+
+## Checkpoint version metadata correction — 17 December 2026
+
+The first full M4 restore reached target-rootfs verification and exposed a mismatch in this workflow's metadata key: the actual checkpoint writes `LFS_VERSION=13.1-systemd` (not `LFS_BOOK`). The restore check now matches the repository's real `LFS-VERSION` format. This update retriggers the native libmd build from the same verified M4 checkpoint.

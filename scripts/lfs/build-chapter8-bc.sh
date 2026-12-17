@@ -43,6 +43,16 @@ rm -rf bc-7.0.3
 tar -xf bc-7.0.3.tar.xz
 cd bc-7.0.3
 CC=gcc ./configure --prefix=/usr -G -O3 -r
+# BC 7.0.3 forms unsigned-long constant tokens by pasting UL onto
+# C boolean literals. GCC 16 diagnoses falseUL/trueUL as unknown tokens;
+# normalize only those generated constants to their equivalent 0UL/1UL.
+if grep -Eq '\\b(false|true)UL\\b' src/data.c; then
+  sed -i -E 's/\\bfalseUL\\b/0UL/g; s/\\btrueUL\\b/1UL/g' src/data.c
+fi
+if grep -Eq '\\b(false|true)UL\\b' src/data.c; then
+  echo "BC generated boolean constants were not normalized." >&2
+  exit 1
+fi
 make -j"$JOBS"
 if ! make test > /sources/bc-7.0.3-make-test.log 2>&1; then
   tail -n 160 /sources/bc-7.0.3-make-test.log >&2 || true

@@ -133,6 +133,7 @@ CHROOT
 
 cleanup_mounts || fail "Could not unmount all LFS virtual filesystems."
 trap - EXIT INT TERM
+install -d -m 0755 "$TARGET/usr/share/glitch-core/build-info"
 {
   echo "GLITCH//CORE LFS extra package — libmd 1.3.0"
   echo "Target: $TARGET_TRIPLET"
@@ -140,6 +141,6 @@ trap - EXIT INT TERM
   echo "Source SHA-256: $checksum"
   echo "Test log: /sources/libmd-1.3.0-make-check.log"
   echo "Status: built, make check passed, installed and linked by an LFS-native consumer"
-} >> "$TARGET/EXTRA-PACKAGES-BUILD-INFO.txt"
+} > "$TARGET/usr/share/glitch-core/build-info/libmd-1.3.0.txt"
 touch "$TARGET/tools/$MARKER"
 echo "LFS libmd 1.3.0: PASSED (target=$TARGET_ARCH)"

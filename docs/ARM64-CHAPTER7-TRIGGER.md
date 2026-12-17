@@ -42,3 +42,8 @@ The following Chapter 7 retry passed source validation and all regression tests,
 
 
 The regression fixture for the shared-library collision was updated in commit `f650554660e272300672942aaf2ba59421bc31e0` to assert that the canonical file and preserved secondary copy both survive. This final documentation touch queues a Chapter 7 retry against the synchronized regression suite.
+
+
+## Final Chapter 7 verification correction — 2026-12-17
+
+The latest native build completed all eight Chapter 7 package builds and reached final verification. The check incorrectly passed `makeinfo` (a shell wrapper) to `readelf`. The workflow now checks that `makeinfo` is executable while inspecting ELF headers only for actual AArch64 binaries. This is a validation-only correction; it does not weaken architecture checks for the compiled tools.

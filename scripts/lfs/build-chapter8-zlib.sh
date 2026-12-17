@@ -20,7 +20,11 @@ grep -Fxq zlib-1.3.2/Makefile "$listing" || fail "Unexpected Zlib archive layout
 grep -Fxq zlib-1.3.2/configure "$listing" || fail "Zlib configure script missing."
 rm -f "$listing"; trap - EXIT
 if (( CHECK_ONLY )); then echo "Chapter 8.6 Zlib preflight: OK"; exit 0; fi
-[[ "$(uname -s)" == Linux && "$(uname -m)" == x86_64 && "$(id -u)" == 0 ]] || fail "Requires root on Linux x86_64."
+source "$ROOT/scripts/lfs/native-lfs-architecture.sh"
+TARGET_ARCH="$(glitchcore_lfs_detect_arch "$LFS")"
+TARGET_TRIPLET="$(glitchcore_lfs_triplet "$TARGET_ARCH")"
+glitchcore_lfs_require_native_runner "$TARGET_ARCH" || fail "Build runner does not match the native LFS target."
+[[ "$(id -u)" -eq 0 ]] || fail "Requires root."
 for c in mount umount mountpoint chroot realpath sha256sum; do command -v "$c" >/dev/null || fail "Missing host command: $c"; done
 [[ ! -e "$LFS/tools/$MARKER" ]] || { echo "Zlib already installed."; exit 0; }
 for p in dev proc sys run; do mountpoint -q "$LFS/$p" && fail "Already mounted: $LFS/$p"; done
@@ -57,7 +61,7 @@ cleanup || fail "Could not unmount all LFS virtual filesystems."
 trap - EXIT INT TERM
 {
  echo "GLITCH//CORE LFS 13.1-systemd Chapter 8.6 — Zlib 1.3.2"
- echo "Target: x86_64-lfs-linux-gnu"
+ echo "Target: $TARGET_TRIPLET"
  echo "JOBS: $JOBS"
  echo "Zlib MD5 (official LFS manifest): $(awk '$2=="zlib-1.3.2.tar.gz"{print $1}' "$LFS/sources/md5sums")"
  echo "Test log: /sources/zlib-1.3.2-make-check.log"

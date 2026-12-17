@@ -117,3 +117,8 @@ The dpkg/APT job's steps confirm that it compiled and staged both packages, audi
 ### libmd source candidate identified
 
 The upstream libmd release archive lists libmd 1.3.0 as the latest release available on 26 November 2026. Its signed-release announcement publishes the source archive SHA-256 `fc0f1eb6b6766470326f2c014693809190e67dba84274a6fbae9d4912d066706` and provides both FreeDesktop and Hadrons download locations. This is a suitable candidate pin for GLITCH//CORE, subject to verifying the archive contents, build system, install layout and test commands before adding a target builder. The source pin and builder have not yet been added to the repository.
+
+
+## libmd 1.3.0 native LFS builder added — 17 December 2026
+
+The repository now pins the upstream libmd 1.3.0 source archive in `config/lfs-extra-sources.lock` with SHA-256 `fc0f1eb6b6766470326f2c014693809190e67dba84274a6fbae9d4912d066706`. A native, architecture-detecting LFS chroot builder is available at `scripts/lfs/build-lfs-libmd.sh`. It requires the Chapter 7 temporary-tools checkpoint, verifies the source digest, builds and tests libmd in the target rootfs, installs it there, and compiles/runs a small MD5 consumer against the installed library before writing its completion marker. Preflight fixtures cover both amd64 and arm64. This is implementation scaffolding until the CI tests pass and a native target-rootfs build publishes an artifact; it does not yet mean libmd or dpkg/APT is installed in either GLITCH//CORE rootfs.

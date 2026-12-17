@@ -2,12 +2,12 @@
 set -Eeuo pipefail
 
 CHECK_ONLY=0
-if [[ "\${1:-}" == "--check-only" ]]; then CHECK_ONLY=1; shift; fi
+if [[ "${1:-}" == "--check-only" ]]; then CHECK_ONLY=1; shift; fi
 [[ $# == 1 ]] || { echo "Usage: $0 [--check-only] /absolute/path/to/LFS-rootfs" >&2; exit 2; }
 TARGET_INPUT="$1"
-ROOT="$(cd "$(dirname "\${BASH_SOURCE[0]}")/../.." && pwd)"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 LOCK="$ROOT/config/lfs-extra-sources.lock"
-JOBS="\${JOBS:-2}"
+JOBS="${JOBS:-2}"
 MARKER=.glitchcore-extra-libmd-complete
 fail(){ echo "ERROR: $*" >&2; exit 1; }
 

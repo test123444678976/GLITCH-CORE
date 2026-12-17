@@ -1,10 +1,13 @@
 name: GLITCH//CORE Raspberry Pi 4B ARM64 LFS extra dependency — libmd
 on:
+  push:
+    branches: [ feature/arm64-raspberry-pi-4b ]
+    paths: [ "docs/ARM64-LIBMD-LFS-TRIGGER.md" ]
   workflow_dispatch:
     inputs:
       source_run_id:
-        description: "Successful native ARM64 Chapter 7 run containing its rootfs checkpoint"
-        required: true
+        description: "Successful native ARM64 Chapter 7 run containing its rootfs checkpoint (blank = latest successful run)"
+        required: false
         type: string
       jobs:
         description: "Parallel jobs inside LFS chroot"
@@ -31,14 +34,33 @@ jobs:
         with:
           ref: feature/arm64-raspberry-pi-4b
 
-      - name: Verify successful native ARM64 Chapter 7 run and artifact
+      - name: Select and verify successful native ARM64 Chapter 7 run and artifact
+        id: select-source-run
         env:
           GH_TOKEN: ${{ github.token }}
-          SOURCE_RUN_ID: ${{ inputs.source_run_id }}
+          SOURCE_RUN_ID_INPUT: ${{ inputs.source_run_id }}
         run: |
           set -Eeuo pipefail
+          SOURCE_RUN_ID="$SOURCE_RUN_ID_INPUT"
+          if [[ -z "$SOURCE_RUN_ID" ]]; then
+            runs="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/arm64-pi4-chapter7.yml/runs?branch=feature/arm64-raspberry-pi-4b&status=success&per_page=50")"
+            SOURCE_RUN_ID="$(jq -er '
+              [.workflow_runs[]
+                | select(
+                    .status == "completed" and
+                    .conclusion == "success" and
+                    .head_branch == "feature/arm64-raspberry-pi-4b" and
+                    .name == "Build GLITCH//CORE Raspberry Pi 4B ARM64 LFS Chapter 7 on native ARM64"
+                  )
+              ]
+              | max_by(.created_at)
+              | .id
+            ' <<< "$runs")"
+          fi
           [[ "$SOURCE_RUN_ID" =~ ^[0-9]+$ ]]
           run_json="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN_ID")"
+          echo "Selected successful ARM64 Chapter 7 run: $SOURCE_RUN_ID"
+          echo "run_id=$SOURCE_RUN_ID" >> "$GITHUB_OUTPUT"
           jq -e --arg run_id "$SOURCE_RUN_ID" '.id == ($run_id|tonumber) and .status == "completed" and .conclusion == "success" and .head_branch == "feature/arm64-raspberry-pi-4b" and .name == "Build GLITCH//CORE Raspberry Pi 4B ARM64 LFS Chapter 7 on native ARM64"' <<< "$run_json" >/dev/null
           artifacts="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN_ID/artifacts")"
           jq -e 'any(.artifacts[]; .name == "glitch-core-lfs-toolchain-chapter7-arm64" and .expired == false)' <<< "$artifacts" >/dev/null
@@ -50,7 +72,7 @@ jobs:
           path: work-lfs-arm64
           github-token: ${{ github.token }}
           repository: ${{ github.repository }}
-          run-id: ${{ inputs.source_run_id }}
+          run-id: ${{ steps.select-source-run.outputs.run_id }}
 
       - name: Restore and verify the native ARM64 LFS rootfs
         run: |

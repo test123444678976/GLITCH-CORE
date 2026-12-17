@@ -8,6 +8,7 @@ BUILDER="$ROOT/scripts/lfs/build-chapter8-bc.sh"
 grep -Fq 'glitch-core-lfs-chapter8-m4-x86_64' "$WORKFLOW" || fail "BC workflow does not consume M4 checkpoint."
 grep -Fq '49851378506' "$WORKFLOW" || fail "BC workflow source run ID is not verified M4 run."
 bash -n "$BUILDER" || fail "Invalid BC builder syntax."
+grep -Fq 'falseUL\\b' "$BUILDER" || fail "BC GCC 16 compatibility normalization is missing."
 T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
 L="$T/lfs"; mkdir -p "$L"/{sources,tools,usr/bin,usr/lib,dev,proc,sys,run}
 for marker in .glitchcore-chapter7-temporary-tools-complete .glitchcore-ch8-man-pages-complete .glitchcore-ch8-iana-etc-complete .glitchcore-ch8-glibc-complete .glitchcore-ch8-zlib-complete .glitchcore-ch8-bzip2-complete .glitchcore-ch8-xz-complete .glitchcore-ch8-lz4-complete .glitchcore-ch8-zstd-complete .glitchcore-ch8-file-complete .glitchcore-ch8-readline-complete .glitchcore-ch8-pcre2-complete .glitchcore-ch8-m4-complete; do touch "$L/tools/$marker"; done

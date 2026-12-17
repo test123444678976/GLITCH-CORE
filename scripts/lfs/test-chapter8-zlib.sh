@@ -2,14 +2,10 @@
 set -Eeuo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 fail(){ echo "ERROR: $*" >&2; exit 1; }
-WORKFLOW="$ROOT/.github/workflows/lfs-chapter8-zlib.yml"
-[[ -s "$WORKFLOW" ]] || fail "Zlib workflow is missing or empty."
-if ! grep -Fq 'run-id: ${{ inputs.source_run_id }}' "$WORKFLOW" &&
-   ! { grep -Fq 'SOURCE_RUN_ID: ${{ inputs.source_run_id ||' "$WORKFLOW" &&
-       grep -Fq 'run-id: ${{ env.SOURCE_RUN_ID }}' "$WORKFLOW"; }; then
-  fail "Zlib workflow does not pass the supplied source run ID to artifact download."
-fi
-if grep -Fq "45616626689" "$WORKFLOW"; then fail "Stale failed Glibc run ID remains in Zlib workflow."; fi
+WORKFLOW="$ROOT/.github/workflows/arm64-pi4-chapter8-base.yml"
+[[ -s "$WORKFLOW" ]] || fail "ARM64 Chapter 8 base workflow is missing or empty."
+grep -Fq 'runs-on: ubuntu-24.04-arm' "$WORKFLOW" || fail "ARM64 Chapter 8 workflow is not native AArch64."
+grep -Fq 'scripts/lfs/build-chapter8-zlib.sh "$LFS"' "$WORKFLOW" || fail "ARM64 Chapter 8 workflow does not build Zlib inside LFS."
 BUILDER="$ROOT/scripts/lfs/build-chapter8-zlib.sh"
 bash -n "$BUILDER" || fail "Invalid builder syntax."
 T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT

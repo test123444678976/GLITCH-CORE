@@ -13,6 +13,7 @@ dpkg
 apt
 
 [dpkg-runtime-dependencies]
+libmd=1.3.0 (native LFS source build; config/lfs-extra-sources.lock)
 zlib
 xz-utils
 bzip2

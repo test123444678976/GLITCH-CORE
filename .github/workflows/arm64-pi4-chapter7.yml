@@ -120,6 +120,7 @@ jobs:
           sudo bash scripts/lfs/test-normalize-arm64-libstdcxx-libdir.sh
           sudo bash scripts/lfs/test-arm64-toolchain-chapter7.sh
           sudo bash scripts/lfs/test-package-arm64-chroot-checkpoint.sh
+          bash scripts/lfs/test-lfs-libmd.sh
 
       - name: Normalize known ARM64 runtime libraries before chroot preparation
         run: sudo bash scripts/lfs/normalize-arm64-libstdcxx-libdir.sh "$LFS"

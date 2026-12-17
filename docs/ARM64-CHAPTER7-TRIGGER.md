@@ -47,3 +47,8 @@ The regression fixture for the shared-library collision was updated in commit `f
 ## Final Chapter 7 verification correction — 2026-12-17
 
 The latest native build completed all eight Chapter 7 package builds and reached final verification. The check incorrectly passed `makeinfo` (a shell wrapper) to `readelf`. The workflow now checks that `makeinfo` is executable while inspecting ELF headers only for actual AArch64 binaries. This is a validation-only correction; it does not weaken architecture checks for the compiled tools.
+
+
+## Native libmd dependency preparation — 2026-12-17
+
+The ARM64 branch now carries the same pinned upstream libmd 1.3.0 source and architecture-detecting LFS chroot builder as x86_64. The Chapter 7 workflow runs the libmd preflight fixture suite, including both amd64 and arm64 target-layout checks. The builder requires the completed Chapter 7 toolchain and native AArch64 runner for a real build; this workflow's regression test does not itself install libmd into the target rootfs. A separate native package build and artifact are still required before dpkg can use libmd on Raspberry Pi.

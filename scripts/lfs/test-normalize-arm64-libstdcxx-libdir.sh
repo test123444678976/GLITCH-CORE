@@ -67,6 +67,7 @@ mkdir -p "$COLLISION_SO/usr/lib" "$COLLISION_SO/usr/lib64"
 printf 'canonical shared library\n' > "$COLLISION_SO/usr/lib/libstdc++.so.6"
 printf 'GCC runtime fixture\n' > "$COLLISION_SO/usr/lib/libgcc_s.so.1"
 printf 'different shared library\n' > "$COLLISION_SO/usr/lib64/libstdc++.so.6"
-if bash "$HELPER" "$COLLISION_SO" >/dev/null 2>&1; then fail "A non-identical shared-library collision was silently accepted."; fi
+bash "$HELPER" "$COLLISION_SO" >/dev/null || fail "A secondary versioned GCC shared library was not preserved safely."
 [[ "$(cat "$COLLISION_SO/usr/lib/libstdc++.so.6")" == "canonical shared library" ]] || fail "Shared-library collision modified the canonical target library."
+[[ "$(cat "$COLLISION_SO/usr/lib/libstdc++.so.6.arm64-lib64-duplicate")" == "different shared library" ]] || fail "Secondary versioned GCC shared library was not preserved."
 echo "ARM64 C++, GCC and libitm runtime directory normalization regression tests: OK"

@@ -15,3 +15,8 @@ This artifact is a native LFS checkpoint, not a finished distribution or ISO.
 
 
 This trigger file is also the push trigger for the x86_64 workflow. Updating it starts the verified M4-to-libmd rootfs build using run #49851378506.
+
+
+## Retry after default input and X.Org mirror fixes — 17 December 2026
+
+The x86_64 libmd workflow now uses the verified M4 checkpoint run #49851378506 for both manual dispatch and documentation-push triggers. The graphics source downloader gained bounded retries and an independently pinned xtrans fallback mirror; both sources are checked against the same SHA-256 before the archive is accepted. This update starts a fresh native libmd LFS build attempt.

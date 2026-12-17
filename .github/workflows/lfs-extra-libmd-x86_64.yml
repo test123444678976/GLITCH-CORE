@@ -65,7 +65,7 @@ jobs:
           grep -Fxq 'lfs/tools/.glitchcore-chapter7-temporary-tools-complete' "$RUNNER_TEMP/m4-checkpoint-list.txt"
           grep -Fxq 'lfs/tools/.glitchcore-ch8-m4-complete' "$RUNNER_TEMP/m4-checkpoint-list.txt"
           tar -xzf "$archive" -C work-lfs
-          grep -Fxq 'LFS_BOOK=13.1-systemd' work-lfs/LFS-VERSION
+          grep -Fxq 'LFS_VERSION=13.1-systemd' work-lfs/LFS-VERSION
           test -x "$LFS/usr/bin/bash"
           test -x "$LFS/usr/bin/gcc"
           test -x "$LFS/usr/bin/make"

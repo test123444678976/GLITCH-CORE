@@ -58,6 +58,7 @@ jobs:
           bash scripts/lfs/test-chapter8-readline.sh
           bash scripts/lfs/test-chapter8-pcre2.sh
           bash scripts/lfs/test-chapter8-flex.sh
+          bash scripts/lfs/test-lfs-libmd.sh
 
       - name: Validate GLITCH application SDK
         run: |

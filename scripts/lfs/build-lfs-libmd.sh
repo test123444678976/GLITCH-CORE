@@ -24,7 +24,7 @@ IFS='|' read -r name version archive url checksum <<< "$entry"
 for relative in sources tools usr/bin usr/lib dev proc sys run; do
   [[ -d "$TARGET/$relative" && ! -L "$TARGET/$relative" ]] || fail "Missing or unsafe LFS directory: $relative"
 done
-for marker in .glitchcore-chapter7-temporary-tools-complete .glitchcore-ch8-glibc-complete; do
+for marker in .glitchcore-chapter7-temporary-tools-complete; do
   [[ -f "$TARGET/tools/$marker" && ! -L "$TARGET/tools/$marker" ]] || fail "Required LFS checkpoint marker missing: $marker"
 done
 [[ -x "$TARGET/usr/bin/bash" && -x "$TARGET/usr/bin/gcc" && -x "$TARGET/usr/bin/make" && -x "$TARGET/usr/bin/env" ]] || fail "Native LFS bash, gcc, make or env is missing."

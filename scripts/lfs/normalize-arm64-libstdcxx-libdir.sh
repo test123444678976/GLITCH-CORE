@@ -30,7 +30,7 @@ if [[ -e "$LIB64" || -L "$LIB64" ]]; then
       if [[ -e "$target" || -L "$target" ]]; then
         # Keep the canonical /usr/lib copy. Preserve a second static archive
         # under a non-linker filename rather than discarding or overwriting it.
-        if [[ "$name" == *.a && -f "$entry" && ! -L "$entry" && -f "$target" && ! -L "$target" ]]; then
+        if [[ ( "$name" == *.a || "$name" == *.modules.json ) && -f "$entry" && ! -L "$entry" && -f "$target" && ! -L "$target" ]]; then
           duplicate="$target.arm64-lib64-duplicate"
           [[ ! -e "$duplicate" && ! -L "$duplicate" ]] || fail "Preserved duplicate path already exists: $duplicate"
           mv -- "$entry" "$duplicate"

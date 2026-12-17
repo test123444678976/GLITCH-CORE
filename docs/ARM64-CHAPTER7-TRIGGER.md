@@ -52,3 +52,8 @@ The latest native build completed all eight Chapter 7 package builds and reached
 ## Native libmd dependency preparation — 2026-12-17
 
 The ARM64 branch now carries the same pinned upstream libmd 1.3.0 source and architecture-detecting LFS chroot builder as x86_64. The Chapter 7 workflow runs the libmd preflight fixture suite, including both amd64 and arm64 target-layout checks. The builder requires the completed Chapter 7 toolchain and native AArch64 runner for a real build; this workflow's regression test does not itself install libmd into the target rootfs. A separate native package build and artifact are still required before dpkg can use libmd on Raspberry Pi.
+
+
+## Native LFS dpkg preflight added — 17 December 2026
+
+The ARM64 branch now contains the generic architecture-detecting `build-lfs-dpkg.sh` and its preflight suite. The Chapter 7 workflow runs the test suite against amd64 and arm64 fixture rootfs layouts and validates the pinned dpkg 1.23.11 source archive. This is only a preflight: the real target dpkg build requires libmd plus the Chapter 8 zlib, bzip2 and xz target libraries, which are not yet all present in the Chapter 7 checkpoint. No dpkg installation in the Raspberry Pi rootfs is claimed yet.

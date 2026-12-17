@@ -11,9 +11,9 @@ count=0
 while IFS= read -r raw || [[ -n "$raw" ]]; do
   line="${raw%%#*}"
   [[ -z "${line//[[:space:]]/}" ]] && continue
-  IFS='|' read -r name version archive url checksum extra <<< "$line"
+  IFS='|' read -r name version archive url checksum fallback_url extra <<< "$line"
   [[ -n "$name" && -n "$version" && -n "$archive" && -n "$url" && -n "$checksum" && -z "${extra:-}" ]] ||
-    fail "Expected exactly five pipe-separated fields: $raw"
+    fail "Expected five fields plus an optional HTTPS fallback URL: $raw"
   [[ "$name" =~ ^[a-z0-9][a-z0-9+_.-]*$ ]] || fail "Invalid package name: $name"
   [[ "$version" =~ ^[0-9][A-Za-z0-9.+_-]*$ ]] || fail "Invalid version for $name: $version"
   [[ "$archive" == "$(basename "$archive")" && "$archive" =~ ^[A-Za-z0-9][A-Za-z0-9._+-]*\.tar\.(xz|gz|bz2)$ ]] ||
@@ -24,6 +24,14 @@ while IFS= read -r raw || [[ -n "$raw" ]]; do
     *) fail "Source host is not in the approved upstream allowlist: $url" ;;
   esac
   [[ "${url##*/}" == "$archive" ]] || fail "URL basename does not match archive for $name."
+  if [[ -n "${fallback_url:-}" ]]; then
+    [[ "$fallback_url" == https://* ]] || fail "Fallback URL must use HTTPS: $fallback_url"
+    case "$fallback_url" in
+      https://mirrors.nju.edu.cn/*|https://mirror.math.princeton.edu/*|https://xorg.freedesktop.org/*) ;;
+      *) fail "Fallback host is not in the approved mirror allowlist: $fallback_url" ;;
+    esac
+    [[ "${fallback_url##*/}" == "$archive" ]] || fail "Fallback URL basename does not match archive for $name."
+  fi
   [[ "$checksum" =~ ^[a-f0-9]{64}$ ]] || fail "Invalid SHA-256 for $name."
   [[ -z "${names[$name]+x}" ]] || fail "Duplicate package name: $name"
   [[ -z "${archives[$archive]+x}" ]] || fail "Duplicate archive filename: $archive"

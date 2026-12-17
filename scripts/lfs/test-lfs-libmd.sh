@@ -15,7 +15,8 @@ command -v curl >/dev/null || fail "curl is required to fetch the small pinned l
 T="$(mktemp -d)"
 trap 'rm -rf "$T"' EXIT
 curl --fail --location --retry 3 --silent --show-error "$url" --output "$T/$archive"
-printf '%s  %s\\n' "$checksum" "$T/$archive" | sha256sum --check --status || fail "Downloaded libmd source does not match the pinned SHA-256."
+printf '%s  %s\n' "$checksum" "$T/$archive" | sha256sum --check --status || fail "Downloaded libmd source does not match the pinned SHA-256."
+
 for arch in amd64 arm64; do
   L="$T/$arch"
   mkdir -p "$L"/{sources,tools,usr/bin,usr/lib,dev,proc,sys,run}
@@ -29,11 +30,7 @@ for arch in amd64 arm64; do
   else
     : > "$L/usr/lib/ld-linux-x86-64.so.2"
   fi
-  mkdir -p "$T/src/libmd-1.3.0"
-  printf '#!/bin/sh\nexit 0\n' > "$T/src/libmd-1.3.0/configure"
-  printf 'all:\n\t@true\n' > "$T/src/libmd-1.3.0/Makefile.in"
-  tar -cJf "$L/sources/$archive" -C "$T/src" libmd-1.3.0
-  (cd "$L/sources" && sha256sum "$archive" > "$L/sources/sha256sums")
+  cp "$T/$archive" "$L/sources/$archive"
   bash "$BUILDER" --check-only "$L" >/dev/null || fail "Valid $arch libmd preflight rejected."
   JOBS=3 bash "$BUILDER" --check-only "$L" >/dev/null || fail "JOBS override rejected for $arch."
   [[ ! -e "$L/tools/.glitchcore-extra-libmd-complete" ]] || fail "Check-only wrote the libmd completion marker."

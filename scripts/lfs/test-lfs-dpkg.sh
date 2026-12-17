@@ -14,8 +14,13 @@ command -v curl >/dev/null || fail "curl is required to fetch the pinned dpkg so
 
 T="$(mktemp -d)"
 trap 'rm -rf "$T"' EXIT
-curl --fail --location --retry 3 --silent --show-error "$url" --output "$T/$archive"
-printf '%s  %s\n' "$checksum" "$T/$archive" | sha256sum --check --status || fail "Downloaded dpkg source does not match its pinned SHA-256."
+if [[ -n "${DPKG_SOURCE_ARCHIVE:-}" ]]; then
+  [[ -f "$DPKG_SOURCE_ARCHIVE" && ! -L "$DPKG_SOURCE_ARCHIVE" ]] || fail "DPKG_SOURCE_ARCHIVE is not a regular file."
+  cp -- "$DPKG_SOURCE_ARCHIVE" "$T/$archive"
+else
+  curl --fail --location --retry 3 --retry-all-errors --connect-timeout 20 --max-time 240 --silent --show-error "$url" --output "$T/$archive"
+fi
+printf '%s  %s\n' "$checksum" "$T/$archive" | sha256sum --check --status || fail "dpkg source does not match its pinned SHA-256."
 
 for arch in amd64 arm64; do
   L="$T/$arch"

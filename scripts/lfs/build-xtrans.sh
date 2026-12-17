@@ -16,7 +16,7 @@ log() { echo; echo "==> $*"; }
 for cmd in bash tar sha256sum make; do command -v "$cmd" >/dev/null 2>&1 || fail "Missing build tool: $cmd"; done
 bash "$ROOT/scripts/lfs/validate-graphics-sources.sh" "$LOCK"
 entry="$(awk -F'|' '$1=="xtrans"{print; n++} END{if(n!=1)exit 1}' "$LOCK")" || fail "The lock must contain exactly one xtrans entry."
-IFS='|' read -r name version archive url checksum <<< "$entry"
+IFS='|' read -r name version archive url checksum fallback_url <<< "$entry"
 [[ "$version" == "1.6.0" ]] || fail "Unexpected xtrans version: $version"
 source_archive="$SOURCES/$archive"
 [[ -f "$source_archive" && ! -L "$source_archive" ]] || fail "Verified source archive missing: $source_archive"

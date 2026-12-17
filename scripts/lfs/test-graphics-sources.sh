@@ -85,5 +85,41 @@ if PATH="$tmp/fake-bin:$PATH" bash "$FETCHER" "$tmp/filter.lock" "$tmp/filter-de
   fail "Downloader accepted a package filter that matched no source."
 fi
 
+
+# Exercise the fallback path with a deterministic fake curl. The primary URL
+# fails, the separately pinned HTTPS mirror supplies the identical bytes, and
+# the downloader must still verify the original SHA-256 before storing them.
+mkdir -p "$tmp/fallback-bin" "$tmp/fallback-dest"
+printf 'xtrans fixture archive bytes\n' > "$tmp/xtrans.fixture"
+fallback_sha="$(sha256sum "$tmp/xtrans.fixture" | awk '{print $1}')"
+printf 'xtrans|1.6.0|xtrans-1.6.0.tar.xz|https://xorg.freedesktop.org/archive/individual/lib/xtrans-1.6.0.tar.xz|%s|https://mirrors.nju.edu.cn/gentoo/distfiles/07/xtrans-1.6.0.tar.xz\n' "$fallback_sha" > "$tmp/fallback-fetch.lock"
+cat > "$tmp/fallback-bin/curl" <<'CURL'
+#!/usr/bin/env bash
+out=''
+url=''
+while (($#)); do
+  case "$1" in
+    --output) out="$2"; shift 2 ;;
+    https://*) url="$1"; shift ;;
+    *) shift ;;
+  esac
+done
+[[ -n "$out" && -n "$url" ]] || exit 91
+printf '%s\n' "$url" >> "$CURL_URL_LOG"
+case "$url" in
+  https://xorg.freedesktop.org/*) exit 7 ;;
+  https://mirrors.nju.edu.cn/*) cp "$CURL_FIXTURE" "$out" ;;
+  *) exit 92 ;;
+esac
+CURL
+chmod +x "$tmp/fallback-bin/curl"
+export CURL_FIXTURE="$tmp/xtrans.fixture"
+export CURL_URL_LOG="$tmp/fallback-urls.log"
+PATH="$tmp/fallback-bin:$PATH" bash "$FETCHER" "$tmp/fallback-fetch.lock" "$tmp/fallback-dest" xtrans >/dev/null
+cmp "$tmp/xtrans.fixture" "$tmp/fallback-dest/xtrans-1.6.0.tar.xz" || fail "Fallback mirror did not store the checksum-pinned archive."
+[[ "$(wc -l < "$CURL_URL_LOG")" -eq 2 ]] || fail "Downloader did not try both primary and fallback URLs."
+grep -Fq 'https://xorg.freedesktop.org/' "$CURL_URL_LOG" || fail "Primary graphics source was not attempted."
+grep -Fq 'https://mirrors.nju.edu.cn/' "$CURL_URL_LOG" || fail "Pinned fallback mirror was not attempted."
+
 echo "Graphics source lock tests: OK"
 echo "NOTE: tests use a fake downloader for filtering; they do not compile packages."

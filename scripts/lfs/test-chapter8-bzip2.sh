@@ -2,12 +2,11 @@
 set -Eeuo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 BUILDER="$ROOT/scripts/lfs/build-chapter8-bzip2.sh"
-WORKFLOW="$ROOT/.github/workflows/lfs-chapter8-bzip2.yml"
+WORKFLOW="$ROOT/.github/workflows/arm64-pi4-chapter8-base.yml"
 fail(){ echo "ERROR: $*" >&2; exit 1; }
-[[ -s "$WORKFLOW" ]] || fail "Bzip2 workflow is missing or empty."
-grep -Fq 'run-id: ${{ inputs.source_run_id }}' "$WORKFLOW" || fail "Bzip2 workflow does not use the supplied Zlib run ID."
-grep -Fq 'SOURCE_RUN_ID: ${{ inputs.source_run_id }}' "$WORKFLOW" || fail "Bzip2 workflow does not validate its source run ID."
-grep -Fq '[[ "$SOURCE_RUN_ID" =~ ^[0-9]+$ ]]' "$WORKFLOW" || fail "Bzip2 workflow accepts non-numeric source run IDs."
+[[ -s "$WORKFLOW" ]] || fail "ARM64 Chapter 8 base workflow is missing or empty."
+grep -Fq 'runs-on: ubuntu-24.04-arm' "$WORKFLOW" || fail "ARM64 Chapter 8 workflow is not native AArch64."
+grep -Fq 'scripts/lfs/build-chapter8-bzip2.sh "$LFS"' "$WORKFLOW" || fail "ARM64 Chapter 8 workflow does not build Bzip2 inside LFS."
 bash -n "$BUILDER" || fail "Invalid builder syntax."
 grep -Fxq "MARKER=.glitchcore-ch8-bzip2-complete" "$BUILDER" || fail "Bzip2 checkpoint marker name contains unexpected characters."
 T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT

@@ -43,14 +43,15 @@ rm -rf bc-7.0.3
 tar -xf bc-7.0.3.tar.xz
 cd bc-7.0.3
 CC=gcc ./configure --prefix=/usr -G -O3 -r
-# BC 7.0.3 forms unsigned-long constant tokens by pasting UL onto
-# C boolean literals. GCC 16 diagnoses falseUL/trueUL as unknown tokens;
-# normalize only those generated constants to their equivalent 0UL/1UL.
-if grep -Eq '\b(false|true)UL\b' src/data.c; then
-  sed -i -E 's/\bfalseUL\b/0UL/g; s/\btrueUL\b/1UL/g' src/data.c
+# BC 7.0.3 passes C boolean keywords to UINT8_C(), whose implementation
+# token-pastes an unsigned suffix. GCC 16 diagnoses the resulting falseUL /
+# trueUL tokens. Normalize only the boolean arguments of the generated
+# BC_PARSE_EXPR_ENTRY table to their equivalent integer constants.
+if grep -Eq 'BC_PARSE_EXPR_ENTRY\\([^)]*(false|true)' src/data.c; then
+  sed -i -E '/BC_PARSE_EXPR_ENTRY/s/\\bfalse\\b/0/g; /BC_PARSE_EXPR_ENTRY/s/\\btrue\\b/1/g' src/data.c
 fi
-if grep -Eq '\b(false|true)UL\b' src/data.c; then
-  echo "BC generated boolean constants were not normalized." >&2
+if grep -Eq 'BC_PARSE_EXPR_ENTRY\\([^)]*(false|true)' src/data.c; then
+  echo "BC expression-table boolean constants were not normalized." >&2
   exit 1
 fi
 make -j"$JOBS"

@@ -38,7 +38,7 @@ jobs:
       - name: Verify source M4 run and checkpoint artifact
         env:
           GH_TOKEN: ${{ github.token }}
-          SOURCE_RUN_ID: ${{ inputs.source_run_id }}
+          SOURCE_RUN_ID: ${{ inputs.source_run_id || '49851378506' }}
         run: |
           set -Eeuo pipefail
           [[ "$SOURCE_RUN_ID" =~ ^[0-9]+$ ]]
@@ -54,7 +54,7 @@ jobs:
           path: work-lfs
           github-token: ${{ github.token }}
           repository: ${{ github.repository }}
-          run-id: ${{ inputs.source_run_id }}
+          run-id: ${{ inputs.source_run_id || '49851378506' }}
 
       - name: Restore and verify target LFS rootfs
         run: |

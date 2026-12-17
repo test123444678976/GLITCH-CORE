@@ -22,7 +22,11 @@ for f in services protocols; do
   grep -Fx "iana-etc-20260805/$f" "$listing" >/dev/null || fail "IANA-etc archive is missing $f."
 done
 if (( CHECK_ONLY )); then echo "Chapter 8.4 IANA-etc preflight: OK"; exit 0; fi
-[[ "$(uname -s)" == Linux && "$(uname -m)" == x86_64 && "$(id -u)" -eq 0 ]] || fail "Install requires root on Linux x86_64."
+source "$ROOT/scripts/lfs/native-lfs-architecture.sh"
+TARGET_ARCH="$(glitchcore_lfs_detect_arch "$LFS")"
+TARGET_TRIPLET="$(glitchcore_lfs_triplet "$TARGET_ARCH")"
+glitchcore_lfs_require_native_runner "$TARGET_ARCH" || fail "Install runner does not match the native LFS target."
+[[ "$(id -u)" -eq 0 ]] || fail "Install requires root."
 [[ ! -e "$LFS/tools/$MARKER" ]] || { echo "IANA-etc already installed."; exit 0; }
 tmp="$(mktemp -d "$LFS/sources/.iana-etc-install.XXXXXX")"
 cleanup(){ rm -rf "$tmp"; }
@@ -40,7 +44,7 @@ cmp -s "$SRC/services" "$LFS/etc/services" || fail "Installed services differs f
 cmp -s "$SRC/protocols" "$LFS/etc/protocols" || fail "Installed protocols differs from source."
 {
  echo "GLITCH//CORE LFS 13.1-systemd Chapter 8.4 — IANA-etc 20260805"
- echo "Target: x86_64-lfs-linux-gnu"
+ echo "Target: $TARGET_TRIPLET"
  echo "Source SHA256: $(sha256sum "$LFS/sources/$ARCHIVE" | awk '{print $1}')"
  echo "Installed: /etc/services and /etc/protocols"
  echo "Status: IANA-etc 20260805 installed and verified"

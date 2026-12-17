@@ -18,3 +18,8 @@ The Chapter 8.14 M4 checkpoint was verified in successful run [#49851378506](htt
 
 
 The first BC attempt (#49868397353) stopped before checkpoint download because its workflow omitted `GH_TOKEN` from the source-provenance step. The workflow now supplies the Actions token explicitly. This refresh retriggers the same verified M4-to-BC chain; no package build result is inferred from the earlier failed run.
+
+
+## GCC 16 compatibility retry — 2026-12-17
+
+The latest BC attempt restored the verified M4 checkpoint and compiled several objects, then GCC 16 rejected generated tokens `falseUL` and `trueUL` in BC 7.0.3's `src/data.c`. The builder now narrowly normalizes those generated boolean constants to equivalent `0UL` and `1UL` before compilation, and the BC regression test asserts the compatibility patch is present. This documentation refresh triggers a new BC attempt from the same verified M4 checkpoint. No BC success is claimed until tests and artifact upload complete.

@@ -28,3 +28,8 @@ The first native dpkg attempt restored and checksum-verified the 5.79 GB libmd a
 The first target dpkg build reached configure and stopped because the LFS rootfs had no `pkg-config`. Both x86_64 and ARM64 dpkg workflows now first build Ninja 1.13.2 natively from the LFS Python bootstrap, then build Pkgconf 3.0.5 with its Meson bootstrap inside the same target rootfs, run the upstream Ninja test suite, install `pkgconf` and the `pkg-config` symlink, and verify zlib metadata through the new tool.
 
 The dpkg builder now refuses to run without the Pkgconf completion marker and native executable. This documentation update triggers a fresh x86_64 dpkg build from the verified libmd checkpoint.
+
+
+## Native xxHash dependency added — 18 December 2026
+
+The dpkg rootfs workflow now also installs xxHash 0.8.4 natively inside the target LFS chroot, after Ninja/Pkgconf and before dpkg. It verifies the pinned SHA-256, builds the target library and `xxhsum`, links and runs a native C consumer, and requires the completion marker in the final dpkg checkpoint. This prepares another mandatory APT 3.0.4 dependency; it does not mean APT itself is installed yet.

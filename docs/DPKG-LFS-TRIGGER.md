@@ -21,3 +21,10 @@ The native x86_64 libmd workflow completed successfully in run [#50075834844](ht
 ## x86_64 checkpoint metadata key correction — 18 December 2026
 
 The first native dpkg attempt restored and checksum-verified the 5.79 GB libmd artifact, then stopped at the checkpoint metadata assertion. The actual x86_64 LFS source preparation writes `LFS_VERSION=13.1-systemd` (not `LFS_BOOK`); the restore guard now checks the key written by `scripts/build-lfs.sh`. This update retriggers dpkg from the same verified native libmd checkpoint.
+
+
+## Native Pkgconf prerequisite added — 18 December 2026
+
+The first target dpkg build reached configure and stopped because the LFS rootfs had no `pkg-config`. Both x86_64 and ARM64 dpkg workflows now first build Ninja 1.13.2 natively from the LFS Python bootstrap, then build Pkgconf 3.0.5 with its Meson bootstrap inside the same target rootfs, run the upstream Ninja test suite, install `pkgconf` and the `pkg-config` symlink, and verify zlib metadata through the new tool.
+
+The dpkg builder now refuses to run without the Pkgconf completion marker and native executable. This documentation update triggers a fresh x86_64 dpkg build from the verified libmd checkpoint.

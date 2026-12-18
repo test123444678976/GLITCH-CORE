@@ -7,6 +7,7 @@ on:
       - 'config/arm64-raspberry-pi-4b.txt'
       - 'config/package-manager.txt'
       - 'config/package-manager-sources.lock'
+      - 'config/lfs-extra-sources.lock'
       - 'config/apt/**'
       - 'config/graphics-stack.txt'
       - 'config/graphics-build-order.txt'
@@ -23,6 +24,8 @@ on:
       - 'scripts/lfs/test-arm64-toolchain-chapter6.sh'
       - 'scripts/lfs/build-apt.sh'
       - 'scripts/lfs/build-dpkg.sh'
+      - 'scripts/lfs/build-lfs-cmake.sh'
+      - 'scripts/lfs/test-lfs-cmake.sh'
       - 'scripts/lfs/test-package-manager*.sh'
       - 'scripts/lfs/validate-package-manager*.sh'
       - 'scripts/lfs/install-package-manager-config.sh'
@@ -33,6 +36,7 @@ on:
       - 'scripts/lfs/*lxqt-stack.sh'
       - '.github/workflows/arm64-pi4-chapter5.yml'
       - '.github/workflows/arm64-pi4-chapter6.yml'
+      - '.github/workflows/arm64-pi4-dpkg.yml'
       - '.github/workflows/arm64-pi4-validation.yml'
   pull_request:
     branches: [ feature/arm64-raspberry-pi-4b ]

@@ -141,7 +141,7 @@ jobs:
               return value.load() == 42 ? 0 : 1;
           }
           EOF
-          sudo chroot "$LFS" /usr/bin/g++ -std=c++17 -pthread /sources/glitchcore-arm64-thread-smoke.cc -o /tmp/glitchcore-arm64-thread-smoke
+          sudo chroot "$LFS" /usr/bin/g++ -std=c++17 -pthread /sources/glitchcore-arm64-thread-smoke.cc -o /sources/glitchcore-arm64-thread-smoke
           sudo chroot "$LFS" /tmp/glitchcore-arm64-thread-smoke
           sudo rm -f "$LFS/sources/glitchcore-arm64-thread-smoke.cc"
 

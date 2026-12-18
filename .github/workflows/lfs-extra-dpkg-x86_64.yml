@@ -115,7 +115,7 @@ jobs:
           entry="$(awk -F'|' '$1=="xxhash"{print; n++} END{if(n!=1)exit 1}' config/lfs-extra-sources.lock)"
           IFS='|' read -r name version archive url checksum <<< "$entry"
           curl --fail --location --retry 3 --retry-all-errors --connect-timeout 20 --max-time 180 --silent --show-error "$url" --output "$LFS/sources/$archive"
-          printf '%s  %s\\n' "$checksum" "$LFS/sources/$archive" | sha256sum --check --status
+          printf '%s  %s\n' "$checksum" "$LFS/sources/$archive" | sha256sum --check --status
 
       - name: Build native x86_64 LFS xxHash 0.8.4
         env:

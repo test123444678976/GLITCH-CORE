@@ -24,11 +24,12 @@ IFS='|' read -r name version archive url checksum extra <<< "$entry"
 for relative in sources tools usr/bin usr/lib usr/include dev proc sys run; do
   [[ -d "$TARGET/$relative" && ! -L "$TARGET/$relative" ]] || fail "Missing or unsafe LFS directory: $relative"
 done
-for marker in .glitchcore-extra-libmd-complete .glitchcore-ch8-zlib-complete .glitchcore-ch8-bzip2-complete .glitchcore-ch8-xz-complete; do
+for marker in .glitchcore-extra-libmd-complete .glitchcore-ch8-pkgconf-complete .glitchcore-ch8-zlib-complete .glitchcore-ch8-bzip2-complete .glitchcore-ch8-xz-complete; do
   [[ -f "$TARGET/tools/$marker" && ! -L "$TARGET/tools/$marker" ]] || fail "Required LFS dependency marker missing: $marker"
 done
 [[ -x "$TARGET/usr/bin/bash" && -x "$TARGET/usr/bin/gcc" && -x "$TARGET/usr/bin/make" && -x "$TARGET/usr/bin/env" && -x "$TARGET/usr/bin/perl" ]] || fail "Native LFS bash, gcc, make, env or perl is missing."
 [[ -s "$TARGET/usr/include/md5.h" && -e "$TARGET/usr/lib/libmd.so.0" ]] || fail "Native LFS libmd headers or shared library are missing."
+[[ -x "$TARGET/usr/bin/pkgconf" && -x "$TARGET/usr/bin/pkg-config" ]] || fail "Native LFS pkgconf/pkg-config is missing."
 for library in libz.so libbz2.so liblzma.so; do
   [[ -e "$TARGET/usr/lib/$library" ]] || fail "Required target library is missing: /usr/lib/$library"
 done

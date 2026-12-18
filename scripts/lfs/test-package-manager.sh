@@ -39,4 +39,15 @@ if bash "$VALIDATOR" "$TMP/malformed-dependency.txt" >/dev/null 2>&1; then
 fi
 echo "Malformed dependency syntax correctly rejected."
 
+
+echo
+echo "== Negative same-section duplicate test =="
+cp "$MANIFEST" "$TMP/duplicate-dependency.txt"
+sed -i '/^\[apt-required-libraries\]/a openssl' "$TMP/duplicate-dependency.txt"
+if bash "$VALIDATOR" "$TMP/duplicate-dependency.txt" >/dev/null 2>&1; then
+  echo "ERROR: validator accepted a duplicate within one dependency section." >&2
+  exit 1
+fi
+echo "Duplicate within a section correctly rejected."
+
 echo "Package-manager integration tests passed."

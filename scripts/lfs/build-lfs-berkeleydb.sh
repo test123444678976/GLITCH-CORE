@@ -38,8 +38,7 @@ trap 'rm -f "$listing"' EXIT
 tar -tzf "$source_archive" > "$listing" || fail "Cannot read Berkeley DB source archive."
 for member in \
   db-5.3.28/dist/configure \
-  db-5.3.28/src/dbinc/atomic.h \
-  db-5.3.28/build_unix; do
+  db-5.3.28/src/dbinc/atomic.h; do
   grep -Fxq "$member" "$listing" || fail "Expected Berkeley DB source member is missing: $member"
 done
 rm -f "$listing"
@@ -98,6 +97,10 @@ cd /sources
 rm -rf db-5.3.28
 tar -xf db-5.3.28.tar.gz
 cd db-5.3.28
+# The Berkeley DB release archive omits an explicit build_unix directory entry.
+# Create the conventional out-of-tree build directory before running its
+# configure script, as prescribed by the upstream BLFS build procedure.
+mkdir -p build_unix
 
 # GCC provides __atomic_compare_exchange as a built-in. Rename Berkeley DB's
 # old internal helper to avoid a collision with current GCC toolchains.

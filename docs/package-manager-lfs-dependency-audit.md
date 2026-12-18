@@ -42,7 +42,7 @@ Important source-level details:
 The exact pinned APT 3.0.4 source has been checked against Debian's versioned source metadata and its own CMake files (links below). This replaces the earlier broad dependency list.
 
 **Required by APT's CMake configuration:**
-- CMake 3.13 or newer.
+- CMake 3.13 or newer. CMake 4.5.1 is now pinned in `config/lfs-extra-sources.lock` with an architecture-neutral native LFS builder and preflight; target installation is pending the live dpkg workflows.
 - Perl, plus the dpkg-architecture command used to determine the package architecture.
 - The triehash executable; CMake stops with an error when it is absent.
 - Berkeley DB development headers/library; CMake calls find_package(Berkeley REQUIRED).
@@ -146,3 +146,10 @@ Both architecture branches now include:
 - dpkg workflow steps and preflight guards that require these native dependencies before compiling dpkg.
 
 The cross-architecture fixture suites and x86_64 MATE/ARM64 target checks have been exercised, but the live target builds are still in progress. This note does not claim that xxHash, Pkgconf, dpkg or APT has been fully installed in either final rootfs until the respective workflow publishes and verifies its target checkpoint.
+
+
+## Native CMake build scaffolding — 18 December 2026
+
+Both architecture branches now pin CMake 4.5.1 from the official Kitware source archive (SHA-256 `a79bf33cbe05686fdf79c2bbbcfe5e8e62ad16d3d540fa737cbedfeed41fb69e`). The source builder `scripts/lfs/build-lfs-cmake.sh` compiles and installs CMake inside the native LFS chroot, then checks `cmake`, `ctest` and `cpack` and builds/runs a small C project through CMake/CTest. `scripts/lfs/test-lfs-cmake.sh` exercises both amd64 and arm64 source verification, target loader detection, missing-checkpoint, checksum, unsafe-path and host-root rejection.
+
+The x86_64 and ARM64 dpkg workflows now sequence this CMake build after Pkgconf and xxHash, so the resulting dpkg checkpoint is intended to carry the CMake toolchain for the subsequent APT 3.0.4 build. This is scaffolded and queued; it is not yet a claim that CMake has been compiled into either final rootfs.

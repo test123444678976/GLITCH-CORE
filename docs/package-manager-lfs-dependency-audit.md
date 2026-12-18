@@ -37,29 +37,38 @@ Important source-level details:
 - SELinux and dselect are separately detected features. If GLITCH//CORE chooses to disable either, the exact supported configure option must be verified against the pinned 1.23.11 source before it is added to a build script.
 - Keep the functional test suite enabled where its prerequisites are available; do not treat a successful compile alone as validation.
 
-### APT 3.0.4
+### APT 3.0.4 — exact source checks
 
-The upstream source package metadata lists these principal build dependencies:
+The exact pinned APT 3.0.4 source has been checked against Debian's versioned source metadata and its own CMake files (links below). This replaces the earlier broad dependency list.
 
-- CMake and Ninja
-- gettext and pkg-config
-- zlib, bzip2, Xz/LZMA, LZ4 and Zstandard
-- Berkeley DB development files
-- OpenSSL
-- libseccomp (architecture-conditional in upstream metadata)
-- systemd and udev development interfaces on Linux
-- xxHash
-- triehash
-- sqv or gpgv for OpenPGP signature verification
-- documentation/test tooling when those build profiles are enabled
+**Required by APT's CMake configuration:**
+- CMake 3.13 or newer.
+- Perl, plus the dpkg-architecture command used to determine the package architecture.
+- The triehash executable; CMake stops with an error when it is absent.
+- Berkeley DB development headers/library; CMake calls find_package(Berkeley REQUIRED).
+- OpenSSL; CMake calls find_package(OpenSSL REQUIRED).
+- zlib, bzip2, Xz/LZMA and LZ4; all are required by CMake.
+- xxHash; CMake calls find_package(XXHASH REQUIRED).
 
-The current Chapter 8 manifest pins several of the compression libraries, OpenSSL, gettext, Ninja, pkgconf, systemd and D-Bus. However, the manifest does not currently list explicit pins for libmd, Berkeley DB, libseccomp, xxHash, triehash or an OpenPGP verifier. These are dependency gaps to resolve, not permission to copy host libraries into the target.
+**Optional feature libraries detected by CMake:**
+- Zstandard, systemd, udev and libseccomp. The Debian 3.0.4 source control declares systemd/udev development dependencies for Linux and libseccomp for amd64/arm64, so the GLITCH//CORE profile should enable and verify these where possible rather than silently accepting a reduced feature set.
 
-APT's upstream source also has integration tests. The build plan should distinguish:
-1. configure/build and unit tests;
-2. installation and dynamic-link validation inside LFS;
-3. isolated integration tests using a disposable package database and local test repository;
-4. repository signature verification and package install/upgrade/remove tests.
+**HTTPS and repository signatures:**
+- The APT 3.0.4 methods build links its http method against OpenSSL::SSL and creates the https transport link to that method. This source does not require cURL or GnuTLS for the HTTPS method.
+- The Debian source metadata accepts sqv (>= 1.3.0) OR gpgv. The GLITCH//CORE target still needs one native OpenPGP verifier and a verified archive key before signed repository updates can be enabled.
+- WITH_DOC=OFF can defer documentation-only tooling (DocBook/po4a/xsltproc). The initial target build may disable optional translations/tests only with the disabled features recorded explicitly; integration tests remain a separate release gate.
+
+**Outstanding native dependencies before building APT in the target rootfs:**
+1. CMake 3.13+ (not currently in the LFS Chapter 8 package list).
+2. Berkeley DB development library and headers.
+3. xxHash development library and headers.
+4. triehash executable.
+5. Native OpenPGP verifier (sqv or gpgv).
+6. Confirm that systemd/udev development interfaces and libseccomp are present and enabled in the target profile.
+
+OpenSSL, zlib, bzip2, Xz, LZ4, Zstd, systemd, Perl, Ninja, pkgconf and gettext are represented in the existing LFS Chapter 8 plan, but package builders/checkpoint markers still need to prove which are actually installed in each architecture. A manifest entry alone is not a completed target package.
+
+**Do not list cURL, GnuTLS or libgcrypt as mandatory APT 3.0.4 build dependencies**: they are not in the exact source Build-Depends list or the CMake required-library checks used for the built-in HTTPS method.
 
 ## Required implementation sequence
 

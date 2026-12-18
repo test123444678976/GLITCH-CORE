@@ -134,7 +134,7 @@ jobs:
           test "$version" = 4.5.1
           test "$archive" = cmake-4.5.1.tar.gz
           curl --fail --location --retry 3 --retry-all-errors --connect-timeout 20 --max-time 240 --silent --show-error "$url" --output "$LFS/sources/$archive"
-          printf '%s  %s\\n' "$checksum" "$LFS/sources/$archive" | sha256sum --check --status
+          printf '%s  %s\n' "$checksum" "$LFS/sources/$archive" | sha256sum --check --status
 
       - name: Build native x86_64 LFS CMake 4.5.1
         env:
@@ -153,7 +153,7 @@ jobs:
           test "$version" = 5.3.28
           test "$archive" = db-5.3.28.tar.gz
           curl --fail --location --retry 3 --retry-all-errors --connect-timeout 20 --max-time 240 --silent --show-error "$url" --output "$LFS/sources/$archive"
-          printf '%s  %s\\n' "$checksum" "$LFS/sources/$archive" | sha256sum --check --status
+          printf '%s  %s\n' "$checksum" "$LFS/sources/$archive" | sha256sum --check --status
 
       - name: Build native x86_64 LFS Berkeley DB 5.3.28
         env:

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
-ROOT="$(cd "$(dirname "\${BASH_SOURCE[0]}")/../.." && pwd)"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 HELPER="$ROOT/scripts/lfs/native-lfs-architecture.sh"
 fail(){ echo "ERROR: $*" >&2; exit 1; }
 bash -n "$HELPER" || fail "Native LFS architecture helper has invalid Bash syntax."

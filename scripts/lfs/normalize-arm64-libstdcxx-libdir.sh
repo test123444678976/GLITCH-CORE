@@ -28,8 +28,23 @@ if [[ -e "$LIB64" || -L "$LIB64" ]]; then
       esac
       target="$LIB/$name"
       if [[ -e "$target" || -L "$target" ]]; then
-        # Keep the canonical /usr/lib copy. Preserve a second GCC runtime
-        # file under a non-linker filename; never overwrite either copy.
+        # Chapter 5's bootstrap Libstdc++ can be configured with the
+        # single-thread model. GCC Pass 2 in Chapter 6 rebuilds it with
+        # POSIX gthreads. Its /usr/lib64 shared-runtime files are therefore
+        # authoritative and must replace any same-named Chapter 5 files in
+        # /usr/lib before final Glibc tests or target applications link.
+        case "$name" in
+          libstdc++.so|libstdc++.so.*|libsupc++.so|libsupc++.so.*|libgcc_s.so|libgcc_s.so.*|libitm.so|libitm.so.*)
+            previous="$target.arm64-chapter5-runtime"
+            [[ ! -e "$previous" && ! -L "$previous" ]] || fail "Previous Chapter 5 runtime backup already exists: $previous"
+            mv -- "$target" "$previous"
+            mv -- "$entry" "$target"
+            echo "Promoted Chapter 6 POSIX runtime into /usr/lib/$name; preserved prior file as $(basename "$previous")."
+            continue
+            ;;
+        esac
+        # Static archives and module metadata are not selected by the runtime
+        # linker. Preserve the secondary copy under a non-linker filename.
         if [[ ( "$name" == *.a || "$name" == *.modules.json || "$name" == *.so.* ) && -f "$entry" && ! -L "$entry" && -f "$target" && ! -L "$target" ]]; then
           duplicate="$target.arm64-lib64-duplicate"
           [[ ! -e "$duplicate" && ! -L "$duplicate" ]] || fail "Preserved duplicate path already exists: $duplicate"
@@ -37,7 +52,8 @@ if [[ -e "$LIB64" || -L "$LIB64" ]]; then
           echo "Preserved secondary GCC runtime file as $(basename "$duplicate")."
           continue
         fi
-        # Accept a duplicate only when its contents or symlink target match.
+        # Accept non-authoritative duplicates only when their contents or
+        # symlink targets match.
         if [[ -f "$entry" && ! -L "$entry" && -f "$target" && ! -L "$target" ]] && cmp -s -- "$entry" "$target"; then
           rm -- "$entry"
           continue

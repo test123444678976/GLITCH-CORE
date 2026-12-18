@@ -72,6 +72,7 @@ jobs:
           bash scripts/lfs/test-arm64-toolchain-chapter6.sh
           bash scripts/lfs/test-package-manager.sh
           bash scripts/lfs/test-package-manager-build.sh
+          bash scripts/lfs/test-native-lfs-architecture.sh
           bash scripts/lfs/test-lfs-xxhash.sh
           bash scripts/lfs/test-package-manager-config.sh
           bash scripts/lfs/test-graphics-stack.sh

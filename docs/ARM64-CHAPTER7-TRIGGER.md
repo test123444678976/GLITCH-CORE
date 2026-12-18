@@ -75,3 +75,8 @@ The previous Chapter 7 retry correctly promoted the GCC Chapter 6 POSIX runtime 
 The normalizer's shared-library match is now limited to actual versioned ELF library names; GCC's `*-gdb.py` helper is explicitly excluded from that pattern. Where both directories contain a helper, the existing `/usr/lib` helper remains canonical and the secondary helper is preserved with the normal duplicate suffix. Regression fixtures now include the matching soname links as well as both GDB helper copies.
 
 This update queues a fresh native ARM64 Chapter 7 build from the verified Chapter 6 checkpoint, after which the Chapter 8 base workflow can run again.
+
+
+## GDB-helper fixture completion — 18 December 2026
+
+The GDB-helper collision regression fixture now includes the required versioned libstdc++ soname links and the matching GCC `libgcc_s.so.1.1` runtime plus soname symlinks. The earlier failure was the fixture omitting a runtime required by the normalizer's final safety checks; the target runtime policy is unchanged. This documentation update queues a fresh Chapter 7 build using the complete fixture.

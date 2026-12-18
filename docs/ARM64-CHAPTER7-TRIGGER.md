@@ -80,3 +80,8 @@ This update queues a fresh native ARM64 Chapter 7 build from the verified Chapte
 ## GDB-helper fixture completion — 18 December 2026
 
 The GDB-helper collision regression fixture now includes the required versioned libstdc++ soname links and the matching GCC `libgcc_s.so.1.1` runtime plus soname symlinks. The earlier failure was the fixture omitting a runtime required by the normalizer's final safety checks; the target runtime policy is unchanged. This documentation update queues a fresh Chapter 7 build using the complete fixture.
+
+
+## GCC runtime regular-expression correction — 18 December 2026
+
+The Chapter 6 runtime promotion check now escapes the literal plus signs in the `libstdc++` and `libsupc++` names. In Bash extended regular expressions, unescaped `+` characters are operators; the previous pattern therefore failed to recognize the valid numeric runtime filename `libstdc++.so.6.0.36`. The updated pattern accepts only actual numeric shared-library versions and continues to exclude `*-gdb.py` helpers. This update triggers a fresh ARM64 Chapter 7 build and its native POSIX `std::thread` smoke test.

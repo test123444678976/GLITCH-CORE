@@ -34,12 +34,24 @@ if [[ -e "$LIB64" || -L "$LIB64" ]]; then
         # authoritative and must replace any same-named Chapter 5 files in
         # /usr/lib before final Glibc tests or target applications link.
         case "$name" in
-          libstdc++.so|libstdc++.so.*|libsupc++.so|libsupc++.so.*|libgcc_s.so|libgcc_s.so.*|libitm.so|libitm.so.*)
+          libstdc++.so|libstdc++.so.[0-9]*|libsupc++.so|libsupc++.so.[0-9]*|libgcc_s.so|libgcc_s.so.[0-9]*|libitm.so|libitm.so.[0-9]*)
             previous="$target.arm64-chapter5-runtime"
             [[ ! -e "$previous" && ! -L "$previous" ]] || fail "Previous Chapter 5 runtime backup already exists: $previous"
             mv -- "$target" "$previous"
             mv -- "$entry" "$target"
             echo "Promoted Chapter 6 POSIX runtime into /usr/lib/$name; preserved prior file as $(basename "$previous")."
+            continue
+            ;;
+        esac
+        # GCC's generated GDB Python helper has a .so.<version>-gdb.py
+        # suffix but is not an ELF shared library. Keep the existing /usr/lib
+        # helper and preserve a second copy rather than promoting it as runtime.
+        case "$name" in
+          libstdc++.so.*-gdb.py)
+            duplicate="$target.arm64-lib64-duplicate"
+            [[ ! -e "$duplicate" && ! -L "$duplicate" ]] || fail "Preserved GDB helper path already exists: $duplicate"
+            mv -- "$entry" "$duplicate"
+            echo "Preserved secondary GCC GDB helper as $(basename "$duplicate")."
             continue
             ;;
         esac

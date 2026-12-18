@@ -15,8 +15,13 @@ command -v sha256sum >/dev/null || fail "sha256sum is required."
 
 T="$(mktemp -d)"
 trap 'rm -rf "$T"' EXIT
-curl --fail --location --retry 3 --retry-all-errors --connect-timeout 20 --max-time 180 --silent --show-error "$url" --output "$T/$archive"
-printf '%s  %s\n' "$checksum" "$T/$archive" | sha256sum --check --status || fail "Downloaded xxHash source does not match its pinned SHA-256."
+if [[ -n "${XXHASH_SOURCE_ARCHIVE:-}" ]]; then
+  [[ -f "$XXHASH_SOURCE_ARCHIVE" && ! -L "$XXHASH_SOURCE_ARCHIVE" ]] || fail "XXHASH_SOURCE_ARCHIVE is not a regular file."
+  cp -- "$XXHASH_SOURCE_ARCHIVE" "$T/$archive"
+else
+  curl --fail --location --retry 3 --retry-all-errors --connect-timeout 20 --max-time 180 --silent --show-error "$url" --output "$T/$archive"
+fi
+printf '%s  %s\n' "$checksum" "$T/$archive" | sha256sum --check --status || fail "xxHash source does not match its pinned SHA-256."
 
 for arch in amd64 arm64; do
   L="$T/$arch"

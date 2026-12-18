@@ -35,7 +35,7 @@ for arch in amd64 arm64; do
   printf '/* libmd API fixture header */\\n' > "$L/usr/include/md5.h"
   for library in libmd.so.0 libz.so libbz2.so liblzma.so; do : > "$L/usr/lib/$library"; done
   ln -s pkgconf "$L/usr/bin/pkg-config"
-  : > "$L/usr/include/xxhash.h"
+  printf '%s\n' '/* xxHash API fixture */' > "$L/usr/include/xxhash.h"
   : > "$L/usr/lib/libxxhash.so"
   if [[ "$arch" == arm64 ]]; then
     : > "$L/usr/lib/ld-linux-aarch64.so.1"

@@ -5,8 +5,9 @@ BUILDER="$ROOT/scripts/lfs/build-chapter8-iana-etc.sh"
 fail(){ echo "ERROR: $*" >&2; exit 1; }
 bash -n "$BUILDER" || fail "Invalid builder syntax."
 T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
-L="$T/lfs"; mkdir -p "$L"/{sources,tools,etc}
+L="$T/lfs"; mkdir -p "$L"/{sources,tools,etc,usr/lib}
 touch "$L/tools/.glitchcore-chapter7-temporary-tools-complete" "$L/tools/.glitchcore-ch8-man-pages-complete"
+: > "$L/usr/lib/ld-linux-aarch64.so.1"
 mkdir -p "$T/src/iana-etc-20260805"
 printf 'http 80/tcp\n' > "$T/src/iana-etc-20260805/services"
 printf 'hopopt 0 HOPOPT\n' > "$T/src/iana-etc-20260805/protocols"

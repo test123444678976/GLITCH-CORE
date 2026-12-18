@@ -66,3 +66,12 @@ The Chapter 8.5 Glibc build compiled but its test link exposed unresolved `std::
 The ARM64 normalizer now promotes the Chapter 6 POSIX shared-library files into canonical `/usr/lib` and preserves the earlier Chapter 5 files with the suffix `.arm64-chapter5-runtime`. Static archives and module metadata continue to be preserved separately. The regression fixtures now prove the POSIX runtime wins while the prior runtime remains recoverable.
 
 The Chapter 7 workflow additionally checks the target GCC thread model and compiles **and executes** a native `std::thread` smoke program on the AArch64 runner after normalization. This update triggers a fresh Chapter 7 build so that Chapter 8 will consume a corrected rootfs checkpoint.
+
+
+## Chapter 7 native thread-test and GCC helper fixture corrections — 18 December 2026
+
+The previous Chapter 7 retry correctly promoted the GCC Chapter 6 POSIX runtime and passed the earlier normalizer fixtures. The native thread smoke program then failed because it attempted to write its output binary into `/tmp`, which is not yet created in this rootfs. The workflow now writes and executes the binary under the already-existing `/sources` directory.
+
+The normalizer's shared-library match is now limited to actual versioned ELF library names; GCC's `*-gdb.py` helper is explicitly excluded from that pattern. Where both directories contain a helper, the existing `/usr/lib` helper remains canonical and the secondary helper is preserved with the normal duplicate suffix. Regression fixtures now include the matching soname links as well as both GDB helper copies.
+
+This update queues a fresh native ARM64 Chapter 7 build from the verified Chapter 6 checkpoint, after which the Chapter 8 base workflow can run again.

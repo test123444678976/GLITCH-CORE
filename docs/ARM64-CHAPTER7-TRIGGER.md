@@ -85,3 +85,8 @@ The GDB-helper collision regression fixture now includes the required versioned 
 ## GCC runtime regular-expression correction — 18 December 2026
 
 The Chapter 6 runtime promotion check now escapes the literal plus signs in the `libstdc++` and `libsupc++` names. In Bash extended regular expressions, unescaped `+` characters are operators; the previous pattern therefore failed to recognize the valid numeric runtime filename `libstdc++.so.6.0.36`. The updated pattern accepts only actual numeric shared-library versions and continues to exclude `*-gdb.py` helpers. This update triggers a fresh ARM64 Chapter 7 build and its native POSIX `std::thread` smoke test.
+
+
+## Native thread smoke execution path correction — 18 December 2026
+
+The latest Chapter 7 attempt passed all ARM64 source, normalizer and regression tests, then compiled the native `std::thread` smoke executable into the existing `/sources` directory. One workflow command still attempted to execute it from `/tmp`, so the test stopped with a file-not-found error before the chroot preparation stage. The command now executes `/sources/glitchcore-arm64-thread-smoke` and removes both the source and binary after a successful run. This correction does not change the LFS rootfs or runtime normalization; it fixes the workflow's test path and queues a fresh Chapter 7 attempt.

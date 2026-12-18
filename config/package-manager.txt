@@ -19,32 +19,32 @@ xz-utils
 bzip2
 
 [apt-build-tools]
-cmake>=3.13 (native LFS build tool; not currently in the LFS Chapter 8 list)
-ninja (LFS Chapter 8)
-perl (LFS Chapter 8; CMake requires Perl)
-pkgconf (LFS Chapter 8)
-triehash (required executable; source pin/builder still needed)
-dpkg-architecture (provided by the native dpkg toolchain)
+cmake # REQUIRED >=3.13; missing from current LFS Chapter 8 build chain
+ninja
+perl
+pkgconf
+triehash # Required executable; source pin/builder still needed
+dpkg-architecture
 
 [apt-required-libraries]
-berkeley-db (required by APT CMake for apt-ftparchive; source pin/builder still needed)
-openssl (required; also supplies HTTPS through OpenSSL::SSL)
-zlib (LFS Chapter 8)
-bzip2 (LFS Chapter 8)
-xz-liblzma (LFS Chapter 8)
-lz4 (LFS Chapter 8)
-xxhash (required; source pin/builder still needed)
+berkeley-db # Required by apt-ftparchive; source pin/builder still needed
+openssl # Required; OpenSSL::SSL provides the built-in HTTPS method
+zlib
+bzip2
+xz-liblzma
+lz4
+xxhash # Required; source pin/builder still needed
 
 [apt-feature-libraries]
-libseccomp (optional in upstream CMake; plan to enable on amd64 and arm64)
-libsystemd (optional in upstream CMake; enable for the systemd LFS base)
-libudev (optional in upstream CMake; enable for the systemd LFS base)
-zstd (optional in upstream CMake; planned compression support)
+libseccomp # Optional upstream CMake feature; target profile aims to enable it
+libsystemd # Optional upstream CMake feature; target profile aims to enable it
+libudev # Optional upstream CMake feature; target profile aims to enable it
+zstd # Optional upstream CMake feature; planned compression support
 
 [apt-signature-verification]
-openpgp-verifier=sqv>=1.3.0 OR gpgv (select and pin a native target implementation)
+openpgp-verifier=sqv>=1.3.0 OR gpgv # Select and pin a native target implementation
 ca-certificates
-https-transport=APT http method linked to OpenSSL::SSL; no separate curl/GnuTLS transport dependency
+https-transport=openssl # APT http method linked to OpenSSL::SSL
 
 
 [repository-metadata]

@@ -126,6 +126,25 @@ jobs:
       - name: Normalize known ARM64 runtime libraries before chroot preparation
         run: sudo bash scripts/lfs/normalize-arm64-libstdcxx-libdir.sh "$LFS"
 
+      - name: Verify the Chapter 6 POSIX C++ thread runtime natively
+        run: |
+          set -Eeuo pipefail
+          sudo chroot "$LFS" /usr/bin/gcc -v 2>&1 | grep -Fxq 'Thread model: posix'
+          sudo tee "$LFS/sources/glitchcore-arm64-thread-smoke.cc" >/dev/null <<'EOF'
+          #include <atomic>
+          #include <thread>
+          int main()
+          {
+              std::atomic<int> value{0};
+              std::thread worker([&] { value.store(42); });
+              worker.join();
+              return value.load() == 42 ? 0 : 1;
+          }
+          EOF
+          sudo chroot "$LFS" /usr/bin/g++ -std=c++17 -pthread /sources/glitchcore-arm64-thread-smoke.cc -o /tmp/glitchcore-arm64-thread-smoke
+          sudo chroot "$LFS" /tmp/glitchcore-arm64-thread-smoke
+          sudo rm -f "$LFS/sources/glitchcore-arm64-thread-smoke.cc"
+
       - name: Prepare and smoke-test the ARM64 target chroot
         run: |
           sudo bash scripts/lfs/prepare-arm64-chroot-rootfs.sh "$LFS"

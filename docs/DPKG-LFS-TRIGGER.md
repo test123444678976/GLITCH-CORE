@@ -50,3 +50,12 @@ This update triggers a fresh x86_64 dpkg run from the verified native libmd chec
 ## xxHash version smoke-test stream correction — 18 December 2026
 
 The latest native xxHash target build compiled and installed the library, headers and `xxhsum`; its only remaining failure was the final version check because `xxhsum --version` writes its version line to stderr. The builder now captures both stdout and stderr. The x86_64 dpkg workflow is retriggered from the verified libmd rootfs checkpoint and must still complete the xxHash and dpkg target checks before publishing the dpkg artifact.
+
+
+## Native CMake and GCC 16 compatibility update — 18 December 2026
+
+The target dpkg workflow now builds CMake 4.5.1 natively inside the LFS rootfs after Ninja/Pkgconf and xxHash, and verifies `cmake`, `ctest` and `cpack` before packaging the dpkg checkpoint. CMake's pinned source and native builder are also covered by the architecture-neutral preflight tests.
+
+The latest native dpkg attempt reached the dpkg 1.23.11 compilation after successfully building Ninja/Pkgconf and xxHash, but GCC 16 rejected `free()` in `lib/dpkg/log.c` because that source file omitted `<stdlib.h>`. Both architecture branches now carry a narrow, idempotent source-compatibility helper that adds the missing standard header only when the expected include anchor and `free(log_file)` call are present. Regression tests cover the exact patch, idempotence, unexpected source layouts, symlink rejection and host-root rejection. The dpkg builder checks and records the helper and its SHA-256 before applying it within the LFS chroot.
+
+This trigger starts a fresh x86_64 target dpkg build with CMake 4.5.1 and the GCC 16 source fix. The dpkg artifact will still be published only after the actual build, tests, native architecture checks and database initialization pass. APT itself is not yet installed.

@@ -25,14 +25,15 @@ printf '%s  %s\n' "$checksum" "$T/$archive" | sha256sum --check --status || fail
 for arch in amd64 arm64; do
   L="$T/$arch"
   mkdir -p "$L"/{sources,tools,usr/bin,usr/lib,usr/include,dev,proc,sys,run}
-  for marker in .glitchcore-extra-libmd-complete .glitchcore-ch8-zlib-complete .glitchcore-ch8-bzip2-complete .glitchcore-ch8-xz-complete; do
+  for marker in .glitchcore-extra-libmd-complete .glitchcore-ch8-pkgconf-complete .glitchcore-ch8-zlib-complete .glitchcore-ch8-bzip2-complete .glitchcore-ch8-xz-complete; do
     touch "$L/tools/$marker"
   done
-  for bin in bash gcc make env perl; do
+  for bin in bash gcc make env perl pkgconf; do
     printf '#!/bin/sh\nexit 0\n' > "$L/usr/bin/$bin"
     chmod 0755 "$L/usr/bin/$bin"
   done
   printf '/* libmd API fixture header */\\n' > "$L/usr/include/md5.h"
+  ln -s pkgconf "$L/usr/bin/pkg-config"
   for library in libmd.so.0 libz.so libbz2.so liblzma.so; do : > "$L/usr/lib/$library"; done
   if [[ "$arch" == arm64 ]]; then
     : > "$L/usr/lib/ld-linux-aarch64.so.1"

@@ -6,6 +6,7 @@ LOCK="$ROOT/config/package-manager-sources.lock"
 fail(){ echo "ERROR: $*" >&2; exit 1; }
 
 bash -n "$BUILDER" || fail "Native LFS dpkg builder has invalid Bash syntax."
+bash "$ROOT/scripts/lfs/test-dpkg-1.23.11-gcc16-fix.sh"
 entry="$(awk -F'|' '$1=="dpkg"{print; n++} END{if(n!=1)exit 1}' "$LOCK")" || fail "dpkg source pin is missing or duplicated."
 IFS='|' read -r name version archive url checksum extra <<< "$entry"
 [[ "$version" == 1.23.11 && "$archive" == dpkg_1.23.11.tar.xz && -z "${extra:-}" ]] || fail "Unexpected dpkg source pin."

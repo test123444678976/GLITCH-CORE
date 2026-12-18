@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-SOURCE_DIR="\${1:-}"
+SOURCE_DIR="${1:-}"
 fail(){ echo "ERROR: $*" >&2; exit 1; }
 
 [[ "$SOURCE_DIR" == /* && -d "$SOURCE_DIR" && ! -L "$SOURCE_DIR" ]] || fail "dpkg source directory must be an absolute, non-symlinked directory."

@@ -125,7 +125,7 @@ test -x /usr/bin/db_dump
 test -x /usr/bin/db_load
 test -x /usr/bin/db_verify
 
-cat > /tmp/glitchcore-berkeleydb-smoke.c <<'EOF'
+cat > /sources/.glitchcore-berkeleydb-smoke.c <<'EOF'
 #include <db.h>
 #include <stdio.h>
 #include <string.h>
@@ -143,7 +143,7 @@ int main(void)
     if (major != 5 || minor != 3 || patch != 28) return 10;
     rc = db_create(&db, NULL, 0);
     if (rc != 0) return 11;
-    rc = db->open(db, NULL, "/tmp/glitchcore-berkeleydb-smoke.db", NULL,
+    rc = db->open(db, NULL, "/sources/.glitchcore-berkeleydb-smoke.db", NULL,
                   DB_BTREE, DB_CREATE | DB_TRUNCATE, 0600);
     if (rc != 0) return 12;
 
@@ -165,10 +165,10 @@ int main(void)
     return 0;
 }
 EOF
-/usr/bin/gcc /tmp/glitchcore-berkeleydb-smoke.c -ldb -o /tmp/glitchcore-berkeleydb-smoke
-/tmp/glitchcore-berkeleydb-smoke
-/usr/bin/db_verify /tmp/glitchcore-berkeleydb-smoke.db
-rm -f /tmp/glitchcore-berkeleydb-smoke.c /tmp/glitchcore-berkeleydb-smoke /tmp/glitchcore-berkeleydb-smoke.db
+/usr/bin/gcc /sources/.glitchcore-berkeleydb-smoke.c -ldb -o /sources/.glitchcore-berkeleydb-smoke
+/sources/.glitchcore-berkeleydb-smoke
+/usr/bin/db_verify /sources/.glitchcore-berkeleydb-smoke.db
+rm -f /sources/.glitchcore-berkeleydb-smoke.c /sources/.glitchcore-berkeleydb-smoke /sources/.glitchcore-berkeleydb-smoke.db
 echo "GLITCH//CORE LFS Berkeley DB 5.3.28: PASSED"
 CHROOT
 

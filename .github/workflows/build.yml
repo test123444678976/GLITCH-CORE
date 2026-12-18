@@ -60,6 +60,7 @@ jobs:
           bash scripts/lfs/test-chapter8-flex.sh
           bash scripts/lfs/test-lfs-libmd.sh
           bash scripts/lfs/test-lfs-dpkg.sh
+          bash scripts/lfs/test-lfs-xxhash.sh
 
       - name: Validate GLITCH application SDK
         run: |

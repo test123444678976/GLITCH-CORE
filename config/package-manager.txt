@@ -20,7 +20,7 @@ bzip2
 
 [apt-build-tools]
 cmake # REQUIRED >=3.13; missing from current LFS Chapter 8 build chain
-ninja
+ninja # Native LFS bootstrap builder scripts/lfs/build-lfs-pkgconf # Native LFS builder and Meson bootstrap: scripts/lfs/build-lfs-pkgconf.sh; target installation pending.sh; target installation pending
 perl
 pkgconf
 triehash # Required executable; source pin/builder still needed
@@ -33,7 +33,7 @@ zlib
 bzip2
 xz-liblzma
 lz4
-xxhash # Required; source pin/builder still needed
+xxhash # Version 0.8.4 pinned in config/lfs-extra-sources.lock; native LFS builder scripts/lfs/build-lfs-xxhash.sh; target installation pending
 
 [apt-feature-libraries]
 libseccomp # Optional upstream CMake feature; target profile aims to enable it

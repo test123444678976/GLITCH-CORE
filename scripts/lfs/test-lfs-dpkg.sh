@@ -25,15 +25,17 @@ printf '%s  %s\n' "$checksum" "$T/$archive" | sha256sum --check --status || fail
 for arch in amd64 arm64; do
   L="$T/$arch"
   mkdir -p "$L"/{sources,tools,usr/bin,usr/lib,usr/include,dev,proc,sys,run}
-  for marker in .glitchcore-extra-libmd-complete .glitchcore-ch8-pkgconf-complete .glitchcore-ch8-zlib-complete .glitchcore-ch8-bzip2-complete .glitchcore-ch8-xz-complete; do
+  for marker in .glitchcore-extra-libmd-complete .glitchcore-ch8-pkgconf-complete .glitchcore-extra-xxhash-complete .glitchcore-ch8-zlib-complete .glitchcore-ch8-bzip2-complete .glitchcore-ch8-xz-complete; do
     touch "$L/tools/$marker"
   done
-  for bin in bash gcc make env perl pkgconf; do
+  for bin in bash gcc make env perl pkgconf xxhsum; do
     printf '#!/bin/sh\nexit 0\n' > "$L/usr/bin/$bin"
     chmod 0755 "$L/usr/bin/$bin"
   done
   printf '/* libmd API fixture header */\\n' > "$L/usr/include/md5.h"
   ln -s pkgconf "$L/usr/bin/pkg-config"
+  : > "$L/usr/include/xxhash.h"
+  : > "$L/usr/lib/libxxhash.so"
   for library in libmd.so.0 libz.so libbz2.so liblzma.so; do : > "$L/usr/lib/$library"; done
   if [[ "$arch" == arm64 ]]; then
     : > "$L/usr/lib/ld-linux-aarch64.so.1"
@@ -55,6 +57,11 @@ MISSING="$T/missing-dependency"
 cp -a "$T/amd64" "$MISSING"
 rm "$MISSING/tools/.glitchcore-extra-libmd-complete"
 if bash "$BUILDER" --check-only "$MISSING" >/dev/null 2>&1; then fail "Missing libmd marker was accepted."; fi
+
+MISSING_XXHASH="$T/missing-xxhash"
+cp -a "$T/amd64" "$MISSING_XXHASH"
+rm "$MISSING_XXHASH/tools/.glitchcore-extra-xxhash-complete"
+if bash "$BUILDER" --check-only "$MISSING_XXHASH" >/dev/null 2>&1; then fail "Missing xxHash marker was accepted."; fi
 
 UNSAFE="$T/unsafe-root"
 cp -a "$T/amd64" "$UNSAFE"

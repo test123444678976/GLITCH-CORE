@@ -21,3 +21,8 @@ The uploaded artifact is `glitch-core-lfs-chapter8-base-arm64`. It is a rootfs c
 ## Regression fixture corrections — 18 December 2026
 
 The first Chapter 8 run restored the 4.34 GB Chapter 7 checkpoint, verified all nine official source archives against the LFS 13.1-systemd checksum manifest, and stopped during the architecture helper regression test. The regression script and helper had retained literal backslashes before Bash parameter expansion, causing the helper path to resolve incorrectly. Those expansions are now corrected. The IANA-etc install fixture also includes an AArch64 loader so it exercises the same native-runner gate as the Raspberry Pi build. This update reruns the complete native ARM64 Chapter 8.3–8.8 sequence, including final Glibc before libmd.
+
+
+## Verified Chapter 7 checkpoint available — 18 December 2026
+
+Native ARM64 Chapter 7 run `50290706511` completed successfully on `feature/arm64-raspberry-pi-4b`. All eight temporary Chapter 7 packages were built inside the native AArch64 LFS chroot, the native tool verification passed, and the checkpoint artifact `glitch-core-lfs-toolchain-chapter7-arm64` was uploaded (artifact ID `17225182025`). This trigger starts the Chapter 8.3–8.8 base workflow from that verified checkpoint. The resulting checkpoint is still an intermediate LFS rootfs, not a bootable Pi image.

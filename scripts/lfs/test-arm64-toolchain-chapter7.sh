@@ -27,6 +27,8 @@ if grep -Fq 'ld-linux-x86-64.so.2' "$PREPARE" || grep -Fq 'x86_64-lfs-linux-gnu'
 fi
 grep -Fq 'test-arm64-toolchain-chapter7.sh' "$ROOT/.github/workflows/arm64-pi4-chapter7.yml" || fail "Chapter 7 workflow does not run its regression suite."
 grep -Fq 'normalize-arm64-libstdcxx-libdir.sh "$LFS"' "$ROOT/.github/workflows/arm64-pi4-chapter7.yml" || fail "Chapter 7 workflow does not normalize the ARM64 runtime directory before chroot preparation."
+grep -Fq "Thread model: posix" "$ROOT/.github/workflows/arm64-pi4-chapter7.yml" || fail "Chapter 7 workflow does not verify the final POSIX C++ thread runtime."
+grep -Fq "std::thread worker" "$ROOT/.github/workflows/arm64-pi4-chapter7.yml" || fail "Chapter 7 workflow does not compile and run its native std::thread smoke test."
 grep -Fq 'LFS_TGT=aarch64-lfs-linux-gnu' "$BUILDER" || fail "Chapter 7 builder does not select the AArch64 target."
 grep -Fq 'uname -m)" == aarch64' "$BUILDER" || fail "Chapter 7 builder does not require the native AArch64 runner."
 grep -Fq 'CHAPTER7_TEMPORARY_PACKAGES' "$LOCK" || fail "Chapter 7 source contract is missing."

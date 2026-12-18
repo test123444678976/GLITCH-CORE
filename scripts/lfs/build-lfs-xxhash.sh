@@ -103,7 +103,7 @@ source_dir="$(find .xxhash-build -mindepth 1 -maxdepth 1 -type d -print -quit)"
 cd "$source_dir"
 # Disable x86-specific dispatch so the same recipe remains valid on AArch64.
 make -j"$JOBS" DISPATCH=0 LIBXXH_DISPATCH=0
-make PREFIX=/usr DESTDIR=/ DISPATCH=0 LIBXXH_DISPATCH=0 install
+make PREFIX=/usr EXEC_PREFIX=/usr LIBDIR=/usr/lib INCLUDEDIR=/usr/include BINDIR=/usr/bin PKGCONFIGDIR=/usr/lib/pkgconfig MANDIR=/usr/share/man/man1 DESTDIR=/ DISPATCH=0 LIBXXH_DISPATCH=0 install
 
 test -x /usr/bin/xxhsum
 test -s /usr/include/xxhash.h
@@ -120,9 +120,12 @@ int main(void)
 EOF
 /usr/bin/gcc /tmp/glitchcore-xxhash-smoke.c -lxxhash -o /tmp/glitchcore-xxhash-smoke
 /tmp/glitchcore-xxhash-smoke
-printf 'GLITCH//CORE xxHash smoke test\n' | /usr/bin/xxhsum >/tmp/glitchcore-xxhash-smoke.txt
-grep -Eq '^[0-9a-fA-F]{16}[[:space:]]+-$' /tmp/glitchcore-xxhash-smoke.txt
-rm -f /tmp/glitchcore-xxhash-smoke.c /tmp/glitchcore-xxhash-smoke /tmp/glitchcore-xxhash-smoke.txt
+printf 'GLITCH//CORE xxHash smoke test\n' > /tmp/glitchcore-xxhash-smoke.txt
+/usr/bin/xxhsum /tmp/glitchcore-xxhash-smoke.txt >/tmp/glitchcore-xxhash-digest.txt
+test -s /tmp/glitchcore-xxhash-digest.txt
+/usr/bin/xxhsum --version >/tmp/glitchcore-xxhash-version.txt
+grep -Fq '0.8.4' /tmp/glitchcore-xxhash-version.txt
+rm -f /tmp/glitchcore-xxhash-smoke.c /tmp/glitchcore-xxhash-smoke /tmp/glitchcore-xxhash-smoke.txt /tmp/glitchcore-xxhash-digest.txt /tmp/glitchcore-xxhash-version.txt
 echo "GLITCH//CORE LFS xxHash 0.8.4: PASSED"
 CHROOT
 

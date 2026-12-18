@@ -42,13 +42,13 @@ while IFS= read -r raw || [[ -n "$raw" ]]; do
 done < "$MANIFEST"
 
 (( groups >= 5 )) || fail "Expected package format, dependencies, tools, metadata and policy sections."
-for required in dpkg apt curl gnutls gcrypt lz4 lzma zstd bz2 xxhash seccomp systemd; do
+for required in dpkg apt libmd zlib xz-utils bzip2 cmake ninja perl pkgconf triehash dpkg-architecture berkeley-db openssl xz-liblzma lz4 xxhash libseccomp libsystemd libudev zstd ca-certificates; do
   [[ -n "${seen[$required]+x}" ]] || fail "Missing required package-manager target: $required"
 done
 for required in Packages Release InRelease Release.gpg; do
   [[ -n "${seen[$required]+x}" ]] || fail "Missing repository metadata target: $required"
 done
-for required in 'architecture=arm64' 'component=core' 'suite=stable' 'origin=GLITCH//CORE'; do
+for required in 'architecture=arm64' 'component=core' 'suite=stable' 'origin=GLITCH//CORE' 'openpgp-verifier=sqv>=1.3.0 OR gpgv' 'https-transport=openssl'; do
   [[ -n "${seen[$required]+x}" ]] || fail "Missing repository policy: $required"
 done
 

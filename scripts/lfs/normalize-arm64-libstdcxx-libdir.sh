@@ -33,7 +33,7 @@ if [[ -e "$LIB64" || -L "$LIB64" ]]; then
         # POSIX gthreads. Its /usr/lib64 shared-runtime files are therefore
         # authoritative and must replace any same-named Chapter 5 files in
         # /usr/lib before final Glibc tests or target applications link.
-        if [[ "$name" == "libstdc++.so" || "$name" == "libsupc++.so" || "$name" == "libgcc_s.so" || "$name" == "libitm.so" ]] || [[ "$name" =~ ^(libstdc++|libsupc++|libgcc_s|libitm)\.so(\.[0-9]+)+$ ]]; then
+        if [[ "$name" == "libstdc++.so" || "$name" == "libsupc++.so" || "$name" == "libgcc_s.so" || "$name" == "libitm.so" ]] || [[ "$name" =~ ^(libstdc\+\+|libsupc\+\+|libgcc_s|libitm)\.so(\.[0-9]+)+$ ]]; then
           previous="$target.arm64-chapter5-runtime"
           [[ ! -e "$previous" && ! -L "$previous" ]] || fail "Previous Chapter 5 runtime backup already exists: $previous"
           mv -- "$target" "$previous"

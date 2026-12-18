@@ -7,6 +7,7 @@ if [[ "${1:-}" == "--check-only" ]]; then CHECK_ONLY=1; shift; fi
 TARGET_INPUT="$1"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 LOCK="$ROOT/config/package-manager-sources.lock"
+FIX_HELPER="$ROOT/scripts/lfs/fix-dpkg-1.23.11-gcc16.sh"
 JOBS="${JOBS:-2}"
 MARKER=.glitchcore-ch8-dpkg-complete
 fail(){ echo "ERROR: $*" >&2; exit 1; }
@@ -20,6 +21,7 @@ entry="$(awk -F'|' '$1=="dpkg"{print; n++} END{if(n!=1)exit 1}' "$LOCK")" || fai
 IFS='|' read -r name version archive url checksum extra <<< "$entry"
 [[ "$version" == 1.23.11 && "$archive" == dpkg_1.23.11.tar.xz && -z "${extra:-}" ]] || fail "Unexpected dpkg source pin."
 [[ "$checksum" =~ ^[0-9a-f]{64}$ ]] || fail "Invalid dpkg SHA-256 pin."
+[[ -f "$FIX_HELPER" && ! -L "$FIX_HELPER" ]] || fail "Native dpkg GCC 16 compatibility helper is missing."
 
 for relative in sources tools usr/bin usr/lib usr/include dev proc sys run; do
   [[ -d "$TARGET/$relative" && ! -L "$TARGET/$relative" ]] || fail "Missing or unsafe LFS directory: $relative"
@@ -45,6 +47,7 @@ else
   fail "Cannot identify the LFS target architecture from its glibc loader."
 fi
 
+FIX_HELPER_SHA256="$(sha256sum "$FIX_HELPER" | awk '{print $1}')"
 SOURCE="$TARGET/sources/$archive"
 [[ -f "$SOURCE" && ! -L "$SOURCE" ]] || fail "Missing or unsafe source archive: $SOURCE"
 printf '%s  %s\n' "$checksum" "$SOURCE" | sha256sum --check --status || fail "dpkg source SHA-256 mismatch."
@@ -101,6 +104,7 @@ mount -t proc proc "$TARGET/proc"; MOUNT_PROC=1
 mount -t sysfs sysfs "$TARGET/sys"; MOUNT_SYS=1
 mount -t tmpfs tmpfs "$TARGET/run"; MOUNT_RUN=1
 
+install -m 0755 "$FIX_HELPER" "$TARGET/sources/.glitchcore-fix-dpkg-gcc16.sh"
 chroot "$TARGET" /usr/bin/env -i HOME=/root TERM=dumb PATH=/usr/bin:/usr/sbin LC_ALL=POSIX JOBS="$JOBS" /bin/bash --login -s <<'CHROOT'
 set -Eeuo pipefail
 cd /sources
@@ -108,6 +112,7 @@ cd /sources
 rm -rf dpkg-1.23.11
 tar -xf dpkg_1.23.11.tar.xz
 cd dpkg-1.23.11
+/bin/bash /sources/.glitchcore-fix-dpkg-gcc16.sh /sources/dpkg-1.23.11
 ./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var --disable-nls
 make -j"$JOBS"
 make install
@@ -132,6 +137,7 @@ esac
 echo "GLITCH//CORE LFS dpkg 1.23.11: PASSED ($native_arch)"
 CHROOT
 
+rm -f -- "$TARGET/sources/.glitchcore-fix-dpkg-gcc16.sh"
 cleanup_mounts || fail "Could not unmount all LFS virtual filesystems."
 trap - EXIT INT TERM
 install -d -m 0755 "$TARGET/usr/share/glitch-core/build-info"
@@ -140,6 +146,8 @@ install -d -m 0755 "$TARGET/usr/share/glitch-core/build-info"
   echo "Target: $TARGET_TRIPLET"
   echo "Architecture: $TARGET_ARCH"
   echo "Source SHA-256: $checksum"
+  echo "Source compatibility fix: explicit stdlib.h include for GCC 16"
+  echo "Compatibility helper SHA-256: $FIX_HELPER_SHA256"
   echo "Status: compiled and installed inside native LFS chroot; dpkg database initialized and queried"
 } > "$TARGET/usr/share/glitch-core/build-info/dpkg-1.23.11.txt"
 touch "$TARGET/tools/$MARKER"

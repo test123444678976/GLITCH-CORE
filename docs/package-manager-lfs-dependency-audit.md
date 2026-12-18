@@ -48,7 +48,7 @@ The exact pinned APT 3.0.4 source has been checked against Debian's versioned so
 - Berkeley DB development headers/library; CMake calls find_package(Berkeley REQUIRED).
 - OpenSSL; CMake calls find_package(OpenSSL REQUIRED).
 - zlib, bzip2, Xz/LZMA and LZ4; all are required by CMake.
-- xxHash; CMake calls find_package(XXHASH REQUIRED).
+- xxHash 0.8.4; source is now pinned in `config/lfs-extra-sources.lock` and a native target builder/preflight exists at `scripts/lfs/build-lfs-xxhash.sh` / `scripts/lfs/test-lfs-xxhash.sh`. Target installation remains pending a successful rootfs build artifact.
 
 **Optional feature libraries detected by CMake:**
 - Zstandard, systemd, udev and libseccomp. The Debian 3.0.4 source control declares systemd/udev development dependencies for Linux and libseccomp for amd64/arm64, so the GLITCH//CORE profile should enable and verify these where possible rather than silently accepting a reduced feature set.
@@ -66,7 +66,7 @@ The exact pinned APT 3.0.4 source has been checked against Debian's versioned so
 5. Native OpenPGP verifier (sqv or gpgv).
 6. Confirm that systemd/udev development interfaces and libseccomp are present and enabled in the target profile.
 
-OpenSSL, zlib, bzip2, Xz, LZ4, Zstd, systemd, Perl, Ninja, pkgconf and gettext are represented in the existing LFS Chapter 8 plan, but package builders/checkpoint markers still need to prove which are actually installed in each architecture. A manifest entry alone is not a completed target package.
+OpenSSL, zlib, bzip2, Xz, LZ4, Zstd, systemd, Perl, Ninja and Pkgconf now have a native target bootstrap builder at `scripts/lfs/build-lfs-pkgconf.sh`, which tests Pkgconf's Ninja test suite and verifies `pkg-config` against zlib metadata. xxHash 0.8.4 has a pinned source and native target builder. The dpkg workflows now sequence these dependencies before dpkg, but successful target installation and checkpoint artifacts are still required. A manifest entry alone is not a completed target package.
 
 **Do not list cURL, GnuTLS or libgcrypt as mandatory APT 3.0.4 build dependencies**: they are not in the exact source Build-Depends list or the CMake required-library checks used for the built-in HTTPS method.
 
@@ -136,3 +136,13 @@ The repository now pins the upstream libmd 1.3.0 source archive in `config/lfs-e
 ## Native target dpkg build scaffold — 17 December 2026
 
 A new `scripts/lfs/build-lfs-dpkg.sh` now builds dpkg 1.23.11 inside the target LFS chroot. Its preflight requires the native libmd installation plus the LFS zlib, bzip2 and xz checkpoints, verifies the dpkg source archive against `config/package-manager-sources.lock`, and requires a native runner matching the target loader (amd64 or arm64). After installation it initializes the dpkg administrative database and queries the detected native architecture. The corresponding `scripts/lfs/test-lfs-dpkg.sh` checks both target layouts and fail-closed cases. The script scaffold is not yet a claim that dpkg is installed in either rootfs; that needs a successful native build workflow and artifact.
+
+
+## Native Ninja, Pkgconf and xxHash build scaffolding — 18 December 2026
+
+Both architecture branches now include:
+- a target-rootfs bootstrap for Ninja 1.13.2 and Pkgconf 3.0.5, using the LFS Python/Meson bootstrap sequence and running the Pkgconf Ninja test suite;
+- a source-locked xxHash 0.8.4 builder that installs library, headers and `xxhsum`, then compiles a native consumer and checks a file digest;
+- dpkg workflow steps and preflight guards that require these native dependencies before compiling dpkg.
+
+The cross-architecture fixture suites and x86_64 MATE/ARM64 target checks have been exercised, but the live target builds are still in progress. This note does not claim that xxHash, Pkgconf, dpkg or APT has been fully installed in either final rootfs until the respective workflow publishes and verifies its target checkpoint.

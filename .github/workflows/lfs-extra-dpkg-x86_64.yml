@@ -102,6 +102,13 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y build-essential binutils curl xz-utils
 
+      - name: Build native LFS Ninja 1.13.2 and Pkgconf 3.0.5
+        run: |
+          set -Eeuo pipefail
+          bash scripts/lfs/test-lfs-pkgconf.sh
+          sudo bash scripts/lfs/build-lfs-pkgconf.sh --check-only "$LFS"
+          sudo --preserve-env=JOBS bash scripts/lfs/build-lfs-pkgconf.sh "$LFS"
+
       - name: Download and verify pinned dpkg source archive
         run: |
           set -Eeuo pipefail
@@ -129,6 +136,9 @@ jobs:
           test -x "$LFS/usr/bin/dpkg-deb"
           test -x "$LFS/usr/bin/dpkg-query"
           test -s "$LFS/var/lib/dpkg/status"
+          test -f "$LFS/tools/.glitchcore-ch8-pkgconf-complete"
+          test -x "$LFS/usr/bin/pkgconf"
+          test -L "$LFS/usr/bin/pkg-config"
           test -s "$LFS/usr/share/glitch-core/build-info/dpkg-1.23.11.txt"
           arch="$(sudo chroot "$LFS" /usr/bin/env -i PATH=/usr/bin:/usr/sbin /usr/bin/dpkg --print-architecture)"
           test "$arch" = amd64

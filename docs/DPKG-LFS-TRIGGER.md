@@ -59,3 +59,8 @@ The target dpkg workflow now builds CMake 4.5.1 natively inside the LFS rootfs a
 The latest native dpkg attempt reached the dpkg 1.23.11 compilation after successfully building Ninja/Pkgconf and xxHash, but GCC 16 rejected `free()` in `lib/dpkg/log.c` because that source file omitted `<stdlib.h>`. Both architecture branches now carry a narrow, idempotent source-compatibility helper that adds the missing standard header only when the expected include anchor and `free(log_file)` call are present. Regression tests cover the exact patch, idempotence, unexpected source layouts, symlink rejection and host-root rejection. The dpkg builder checks and records the helper and its SHA-256 before applying it within the LFS chroot.
 
 This trigger starts a fresh x86_64 target dpkg build with CMake 4.5.1 and the GCC 16 source fix. The dpkg artifact will still be published only after the actual build, tests, native architecture checks and database initialization pass. APT itself is not yet installed.
+
+
+## Retry after checksum-manifest newline correction — 18 December 2026
+
+A native x86_64 dpkg attempt restored the libmd rootfs and successfully built Ninja 1.13.2, Pkgconf 3.0.5 and xxHash 0.8.4. It then stopped at CMake source verification because the workflow emitted a literal backslash-n in the checksum manifest path. The checksum itself and source URL were not reported as invalid. The x86_64 and ARM64 dpkg workflows have both been corrected to emit the standard checksum line ending. This commit intentionally retriggers the x86_64 workflow; no dpkg or APT target-installation success is claimed yet.

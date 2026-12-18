@@ -24,6 +24,10 @@ on:
       - 'scripts/lfs/test-arm64-toolchain-chapter6.sh'
       - 'scripts/lfs/build-apt.sh'
       - 'scripts/lfs/build-dpkg.sh'
+      - 'scripts/lfs/build-lfs-dpkg.sh'
+      - 'scripts/lfs/test-lfs-dpkg.sh'
+      - 'scripts/lfs/fix-dpkg-1.23.11-gcc16.sh'
+      - 'scripts/lfs/test-dpkg-1.23.11-gcc16-fix.sh'
       - 'scripts/lfs/build-lfs-cmake.sh'
       - 'scripts/lfs/test-lfs-cmake.sh'
       - 'scripts/lfs/test-package-manager*.sh'
@@ -68,6 +72,10 @@ jobs:
           bash -n scripts/lfs/normalize-arm64-libstdcxx-libdir.sh
           bash -n scripts/lfs/test-normalize-arm64-libstdcxx-libdir.sh
           bash -n scripts/lfs/build-arm64-toolchain-chapter6.sh
+          bash -n scripts/lfs/build-lfs-dpkg.sh
+          bash -n scripts/lfs/test-lfs-dpkg.sh
+          bash -n scripts/lfs/fix-dpkg-1.23.11-gcc16.sh
+          bash -n scripts/lfs/test-dpkg-1.23.11-gcc16-fix.sh
           bash -n scripts/lfs/test-arm64-toolchain-chapter6.sh
       - name: Validate target manifest and safety gates
         run: |
@@ -79,6 +87,7 @@ jobs:
           bash scripts/lfs/test-native-lfs-architecture.sh
           bash scripts/lfs/test-lfs-pkgconf.sh
           bash scripts/lfs/test-lfs-xxhash.sh
+          bash scripts/lfs/test-lfs-dpkg.sh
           bash scripts/lfs/test-lfs-cmake.sh
           bash scripts/lfs/test-package-manager-config.sh
           bash scripts/lfs/test-graphics-stack.sh

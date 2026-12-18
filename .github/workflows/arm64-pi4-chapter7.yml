@@ -142,8 +142,8 @@ jobs:
           }
           EOF
           sudo chroot "$LFS" /usr/bin/g++ -std=c++17 -pthread /sources/glitchcore-arm64-thread-smoke.cc -o /sources/glitchcore-arm64-thread-smoke
-          sudo chroot "$LFS" /tmp/glitchcore-arm64-thread-smoke
-          sudo rm -f "$LFS/sources/glitchcore-arm64-thread-smoke.cc"
+          sudo chroot "$LFS" /sources/glitchcore-arm64-thread-smoke
+          sudo rm -f "$LFS/sources/glitchcore-arm64-thread-smoke.cc" "$LFS/sources/glitchcore-arm64-thread-smoke"
 
       - name: Prepare and smoke-test the ARM64 target chroot
         run: |

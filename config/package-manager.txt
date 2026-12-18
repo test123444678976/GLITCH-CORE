@@ -27,7 +27,7 @@ triehash # Required executable; source pin/builder still needed
 dpkg-architecture
 
 [apt-required-libraries]
-berkeley-db # Required by apt-ftparchive; source pin/builder still needed
+berkeley-db # Version 5.3.28 pinned in config/lfs-extra-sources.lock; native LFS builder scripts/lfs/build-lfs-berkeleydb.sh; target installation pending
 openssl # Required; OpenSSL::SSL provides the built-in HTTPS method
 zlib
 bzip2

@@ -33,16 +33,14 @@ if [[ -e "$LIB64" || -L "$LIB64" ]]; then
         # POSIX gthreads. Its /usr/lib64 shared-runtime files are therefore
         # authoritative and must replace any same-named Chapter 5 files in
         # /usr/lib before final Glibc tests or target applications link.
-        case "$name" in
-          libstdc++.so|libstdc++.so.[0-9]*|libsupc++.so|libsupc++.so.[0-9]*|libgcc_s.so|libgcc_s.so.[0-9]*|libitm.so|libitm.so.[0-9]*)
-            previous="$target.arm64-chapter5-runtime"
-            [[ ! -e "$previous" && ! -L "$previous" ]] || fail "Previous Chapter 5 runtime backup already exists: $previous"
-            mv -- "$target" "$previous"
-            mv -- "$entry" "$target"
-            echo "Promoted Chapter 6 POSIX runtime into /usr/lib/$name; preserved prior file as $(basename "$previous")."
-            continue
-            ;;
-        esac
+        if [[ "$name" == "libstdc++.so" || "$name" == "libsupc++.so" || "$name" == "libgcc_s.so" || "$name" == "libitm.so" ]] || [[ "$name" =~ ^(libstdc++|libsupc++|libgcc_s|libitm)\.so(\.[0-9]+)+$ ]]; then
+          previous="$target.arm64-chapter5-runtime"
+          [[ ! -e "$previous" && ! -L "$previous" ]] || fail "Previous Chapter 5 runtime backup already exists: $previous"
+          mv -- "$target" "$previous"
+          mv -- "$entry" "$target"
+          echo "Promoted Chapter 6 POSIX runtime into /usr/lib/$name; preserved prior file as $(basename "$previous")."
+          continue
+        fi
         # GCC's generated GDB Python helper has a .so.<version>-gdb.py
         # suffix but is not an ELF shared library. Keep the existing /usr/lib
         # helper and preserve a second copy rather than promoting it as runtime.

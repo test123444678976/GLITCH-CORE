@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Shared GLITCH//CORE helper for native LFS chroot build runners.
 glitchcore_lfs_detect_arch() {
-  local root="\${1:-}"
+  local root="${1:-}"
   [[ -n "$root" && -d "$root" && ! -L "$root" ]] || {
     echo "ERROR: Invalid LFS root for architecture detection." >&2
     return 2
@@ -17,15 +17,15 @@ glitchcore_lfs_detect_arch() {
 }
 
 glitchcore_lfs_triplet() {
-  case "\${1:-}" in
+  case "${1:-}" in
     amd64) printf '%s\n' x86_64-lfs-linux-gnu ;;
     arm64) printf '%s\n' aarch64-lfs-linux-gnu ;;
-    *) echo "ERROR: Unsupported LFS target architecture: \${1:-<empty>}" >&2; return 2 ;;
+    *) echo "ERROR: Unsupported LFS target architecture: ${1:-<empty>}" >&2; return 2 ;;
   esac
 }
 
 glitchcore_lfs_require_native_runner() {
-  local arch="\${1:-}" machine
+  local arch="${1:-}" machine
   [[ "$(uname -s)" == Linux ]] || {
     echo "ERROR: Native LFS builds require a Linux host." >&2
     return 1

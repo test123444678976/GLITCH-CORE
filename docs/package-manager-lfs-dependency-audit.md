@@ -45,7 +45,7 @@ The exact pinned APT 3.0.4 source has been checked against Debian's versioned so
 - CMake 3.13 or newer. CMake 4.5.1 is now pinned in `config/lfs-extra-sources.lock` with an architecture-neutral native LFS builder and preflight; target installation is pending the live dpkg workflows.
 - Perl, plus the dpkg-architecture command used to determine the package architecture.
 - The triehash executable; CMake stops with an error when it is absent.
-- Berkeley DB development headers/library; CMake calls find_package(Berkeley REQUIRED).
+- Berkeley DB 5.3.28; pinned with SHA-256 in `config/lfs-extra-sources.lock` and built natively by `scripts/lfs/build-lfs-berkeleydb.sh`. The target builder runs a native C put/get/version smoke test and `db_verify`; installation remains pending until the target checkpoint succeeds.
 - OpenSSL; CMake calls find_package(OpenSSL REQUIRED).
 - zlib, bzip2, Xz/LZMA and LZ4; all are required by CMake.
 - xxHash 0.8.4; source is now pinned in `config/lfs-extra-sources.lock` and a native target builder/preflight exists at `scripts/lfs/build-lfs-xxhash.sh` / `scripts/lfs/test-lfs-xxhash.sh`. Target installation remains pending a successful rootfs build artifact.
@@ -153,3 +153,10 @@ The cross-architecture fixture suites and x86_64 MATE/ARM64 target checks have b
 Both architecture branches now pin CMake 4.5.1 from the official Kitware source archive (SHA-256 `a79bf33cbe05686fdf79c2bbbcfe5e8e62ad16d3d540fa737cbedfeed41fb69e`). The source builder `scripts/lfs/build-lfs-cmake.sh` compiles and installs CMake inside the native LFS chroot, then checks `cmake`, `ctest` and `cpack` and builds/runs a small C project through CMake/CTest. `scripts/lfs/test-lfs-cmake.sh` exercises both amd64 and arm64 source verification, target loader detection, missing-checkpoint, checksum, unsafe-path and host-root rejection.
 
 The x86_64 and ARM64 dpkg workflows now sequence this CMake build after Pkgconf and xxHash, so the resulting dpkg checkpoint is intended to carry the CMake toolchain for the subsequent APT 3.0.4 build. This is scaffolded and queued; it is not yet a claim that CMake has been compiled into either final rootfs.
+
+
+## Native Berkeley DB target builder — 18 December 2026
+
+Both architecture branches now pin Berkeley DB 5.3.28 with SHA-256 `e0a992d740709892e81f9d93f06daf305cf73fb81b545afe72478043172c3628` and provide `scripts/lfs/build-lfs-berkeleydb.sh` plus `scripts/lfs/test-lfs-berkeleydb.sh`. The builder runs the upstream atomic-helper rename needed by modern GCC, builds the shared C/C++ libraries and utilities in the native target chroot, then compiles and executes a C put/get/version smoke test and validates the resulting database with `db_verify`.
+
+The x86_64 and ARM64 dpkg workflows now sequence Berkeley DB after CMake and before dpkg, and require its marker and files in the resulting dpkg checkpoint. This ensures the later APT 3.0.4 stage can consume the native Berkeley DB build. The current workflow run must still pass before the installation is considered complete.

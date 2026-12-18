@@ -19,7 +19,7 @@ xz-utils
 bzip2
 
 [apt-build-tools]
-cmake # REQUIRED >=3.13; missing from current LFS Chapter 8 build chain
+cmake # CMake 4.5.1 pinned in config/lfs-extra-sources.lock; native LFS builder scripts/lfs/build-lfs-cmake.sh; target installation pending
 ninja # Native LFS bootstrap is implemented in scripts/lfs/build-lfs-pkgconf.sh
 perl
 pkgconf # Native LFS builder scripts/lfs/build-lfs-pkgconf.sh; target installation pending

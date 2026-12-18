@@ -57,3 +57,12 @@ The ARM64 branch now carries the same pinned upstream libmd 1.3.0 source and arc
 ## Native LFS dpkg preflight added — 17 December 2026
 
 The ARM64 branch now contains the generic architecture-detecting `build-lfs-dpkg.sh` and its preflight suite. The Chapter 7 workflow runs the test suite against amd64 and arm64 fixture rootfs layouts and validates the pinned dpkg 1.23.11 source archive. This is only a preflight: the real target dpkg build requires libmd plus the Chapter 8 zlib, bzip2 and xz target libraries, which are not yet all present in the Chapter 7 checkpoint. No dpkg installation in the Raspberry Pi rootfs is claimed yet.
+
+
+## POSIX C++ runtime precedence fix — 18 December 2026
+
+The Chapter 8.5 Glibc build compiled but its test link exposed unresolved `std::thread` symbols. Inspection of the Chapter 5 and Chapter 6 build logs identified the mismatch: Chapter 5's bootstrap libstdc++ was configured with the `single` thread model, while GCC Pass 2 in Chapter 6 detected `gthreads` and generated `gthr-default.h` from `gthr-posix.h`. Chapter 6 installs the correct shared runtime into `/usr/lib64`; the previous normalizer had retained the older Chapter 5 runtime in `/usr/lib`.
+
+The ARM64 normalizer now promotes the Chapter 6 POSIX shared-library files into canonical `/usr/lib` and preserves the earlier Chapter 5 files with the suffix `.arm64-chapter5-runtime`. Static archives and module metadata continue to be preserved separately. The regression fixtures now prove the POSIX runtime wins while the prior runtime remains recoverable.
+
+The Chapter 7 workflow additionally checks the target GCC thread model and compiles **and executes** a native `std::thread` smoke program on the AArch64 runner after normalization. This update triggers a fresh Chapter 7 build so that Chapter 8 will consume a corrected rootfs checkpoint.

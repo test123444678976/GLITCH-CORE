@@ -33,3 +33,8 @@ The dpkg builder now refuses to run without the Pkgconf completion marker and na
 ## Native xxHash dependency added — 18 December 2026
 
 The dpkg rootfs workflow now also installs xxHash 0.8.4 natively inside the target LFS chroot, after Ninja/Pkgconf and before dpkg. It verifies the pinned SHA-256, builds the target library and `xxhsum`, links and runs a native C consumer, and requires the completion marker in the final dpkg checkpoint. This prepares another mandatory APT 3.0.4 dependency; it does not mean APT itself is installed yet.
+
+
+## xxHash 0.8.4 added to the native dpkg checkpoint — 18 December 2026
+
+The x86_64 dpkg workflow now downloads and verifies xxHash 0.8.4 from the pinned SHA-256 lock, builds it inside the LFS rootfs, runs its native shared-library consumer and `xxhsum` smoke test, and requires the xxHash marker before dpkg. The resulting dpkg checkpoint will include libmd, Pkgconf, xxHash, zlib, bzip2 and Xz for the next APT integration stage.

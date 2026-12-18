@@ -11,3 +11,8 @@ The workflow selects the latest successful run of `lfs-extra-libmd-x86_64.yml` w
 The artifact `glitch-core-lfs-chapter8-dpkg-x86_64` is published only after the installed dpkg executables, native architecture, initialized database and packaged checkpoint are verified.
 
 This is not yet a complete APT installation: apt-get, apt-cache, repository metadata and signed repository integration remain separate work.
+
+
+## Native libmd checkpoint published — 18 December 2026
+
+The native x86_64 libmd workflow completed successfully in run [#50075834844](https://github.com/test123444678976/GLITCH-CORE/actions/runs/50075834844). Its artifact `glitch-core-lfs-extra-libmd-x86_64` is published (5,785,559,257 bytes) and passed the target-rootfs library and native consumer checks. This update triggers the dpkg 1.23.11 build from that checkpoint.

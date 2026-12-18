@@ -104,7 +104,9 @@ mount -t proc proc "$TARGET/proc"; MOUNT_PROC=1
 mount -t sysfs sysfs "$TARGET/sys"; MOUNT_SYS=1
 mount -t tmpfs tmpfs "$TARGET/run"; MOUNT_RUN=1
 
-install -m 0755 "$FIX_HELPER" "$TARGET/sources/.glitchcore-fix-dpkg-gcc16.sh"
+FIX_HELPER_TARGET="$TARGET/sources/.glitchcore-fix-dpkg-gcc16.sh"
+[[ ! -L "$FIX_HELPER_TARGET" ]] || fail "Refusing to overwrite a symlinked dpkg compatibility helper path."
+install -m 0755 "$FIX_HELPER" "$FIX_HELPER_TARGET"
 chroot "$TARGET" /usr/bin/env -i HOME=/root TERM=dumb PATH=/usr/bin:/usr/sbin LC_ALL=POSIX JOBS="$JOBS" /bin/bash --login -s <<'CHROOT'
 set -Eeuo pipefail
 cd /sources

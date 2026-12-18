@@ -28,4 +28,15 @@ if grep -Eiq 'deb[[:space:]]+.*(debian.org|ubuntu.com)|archive.ubuntu.com|deb.de
 fi
 echo "No Debian/Ubuntu repository configured as a GLITCH//CORE source."
 echo
+
+echo
+echo "== Negative dependency-syntax test =="
+cp "$MANIFEST" "$TMP/malformed-dependency.txt"
+sed -i 's/^cmake #/cmake>=3.13 (/' "$TMP/malformed-dependency.txt"
+if bash "$VALIDATOR" "$TMP/malformed-dependency.txt" >/dev/null 2>&1; then
+  echo "ERROR: validator accepted an unsupported dependency constraint syntax." >&2
+  exit 1
+fi
+echo "Malformed dependency syntax correctly rejected."
+
 echo "Package-manager integration tests passed."

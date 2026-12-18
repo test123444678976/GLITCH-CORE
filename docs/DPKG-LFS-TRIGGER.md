@@ -38,3 +38,10 @@ The dpkg rootfs workflow now also installs xxHash 0.8.4 natively inside the targ
 ## xxHash 0.8.4 added to the native dpkg checkpoint — 18 December 2026
 
 The x86_64 dpkg workflow now downloads and verifies xxHash 0.8.4 from the pinned SHA-256 lock, builds it inside the LFS rootfs, runs its native shared-library consumer and `xxhsum` smoke test, and requires the xxHash marker before dpkg. The resulting dpkg checkpoint will include libmd, Pkgconf, xxHash, zlib, bzip2 and Xz for the next APT integration stage.
+
+
+## xxHash target install verification fix — 18 December 2026
+
+The first xxHash 0.8.4 build compiled and installed the library and command-line tool, but the final smoke check was too strict about the filename used to label standard input. The builder now sends a named input file to `xxhsum`, verifies a non-empty digest and the reported 0.8.4 version, and pins all install directories explicitly to the LFS merged-`/usr` layout (`/usr/lib`, `/usr/include`, `/usr/bin`). The dpkg preflight fixtures also include the xxHash marker, header, library and executable.
+
+This update triggers a fresh x86_64 dpkg run from the verified native libmd checkpoint. It will install Ninja/Pkgconf, xxHash and dpkg inside the target LFS rootfs; APT itself remains a separate build/integration step.

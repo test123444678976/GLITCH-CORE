@@ -7,7 +7,8 @@ MANIFEST="${1:-$ROOT/config/package-manager.txt}"
 fail() { echo "ERROR: $*" >&2; exit 1; }
 [[ -s "$MANIFEST" ]] || fail "Package-manager manifest is missing or empty."
 
-declare -A seen=()
+declare -A seen=() seen_in_section=()
+section=global
 groups=0
 entries=0
 while IFS= read -r raw || [[ -n "$raw" ]]; do
@@ -18,6 +19,8 @@ while IFS= read -r raw || [[ -n "$raw" ]]; do
   [[ -z "$line" ]] && continue
 
   if [[ "$line" =~ ^\[[a-z0-9-]+\]$ ]]; then
+    section="${line#\[}"
+    section="${section%\]}"
     ((groups += 1))
     continue
   fi
@@ -36,7 +39,9 @@ while IFS= read -r raw || [[ -n "$raw" ]]; do
     fail "Invalid package-manager manifest entry: $raw"
   fi
 
-  [[ -z "${seen[$line]+x}" ]] || fail "Duplicate entry: $line"
+  section_key="$section:$line"
+  [[ -z "${seen_in_section[$section_key]+x}" ]] || fail "Duplicate entry within [$section]: $line"
+  seen_in_section["$section_key"]=1
   seen["$line"]=1
   ((entries += 1))
 done < "$MANIFEST"

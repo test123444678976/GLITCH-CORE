@@ -45,3 +45,8 @@ The x86_64 dpkg workflow now downloads and verifies xxHash 0.8.4 from the pinned
 The first xxHash 0.8.4 build compiled and installed the library and command-line tool, but the final smoke check was too strict about the filename used to label standard input. The builder now sends a named input file to `xxhsum`, verifies a non-empty digest and the reported 0.8.4 version, and pins all install directories explicitly to the LFS merged-`/usr` layout (`/usr/lib`, `/usr/include`, `/usr/bin`). The dpkg preflight fixtures also include the xxHash marker, header, library and executable.
 
 This update triggers a fresh x86_64 dpkg run from the verified native libmd checkpoint. It will install Ninja/Pkgconf, xxHash and dpkg inside the target LFS rootfs; APT itself remains a separate build/integration step.
+
+
+## xxHash version smoke-test stream correction — 18 December 2026
+
+The latest native xxHash target build compiled and installed the library, headers and `xxhsum`; its only remaining failure was the final version check because `xxhsum --version` writes its version line to stderr. The builder now captures both stdout and stderr. The x86_64 dpkg workflow is retriggered from the verified libmd rootfs checkpoint and must still complete the xxHash and dpkg target checks before publishing the dpkg artifact.

@@ -123,7 +123,7 @@ EOF
 printf 'GLITCH//CORE xxHash smoke test\n' > /tmp/glitchcore-xxhash-smoke.txt
 /usr/bin/xxhsum /tmp/glitchcore-xxhash-smoke.txt >/tmp/glitchcore-xxhash-digest.txt
 test -s /tmp/glitchcore-xxhash-digest.txt
-/usr/bin/xxhsum --version >/tmp/glitchcore-xxhash-version.txt
+/usr/bin/xxhsum --version >/tmp/glitchcore-xxhash-version.txt 2>&1
 grep -Fq '0.8.4' /tmp/glitchcore-xxhash-version.txt
 rm -f /tmp/glitchcore-xxhash-smoke.c /tmp/glitchcore-xxhash-smoke /tmp/glitchcore-xxhash-smoke.txt /tmp/glitchcore-xxhash-digest.txt /tmp/glitchcore-xxhash-version.txt
 echo "GLITCH//CORE LFS xxHash 0.8.4: PASSED"

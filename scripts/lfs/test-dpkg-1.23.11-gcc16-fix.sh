@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
-ROOT="$(cd "$(dirname "\${BASH_SOURCE[0]}")/../.." && pwd)"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 FIX="$ROOT/scripts/lfs/fix-dpkg-1.23.11-gcc16.sh"
 fail(){ echo "ERROR: $*" >&2; exit 1; }
 

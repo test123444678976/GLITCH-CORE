@@ -16,3 +16,8 @@ This is not yet a complete APT installation: apt-get, apt-cache, repository meta
 ## Native libmd checkpoint published — 18 December 2026
 
 The native x86_64 libmd workflow completed successfully in run [#50075834844](https://github.com/test123444678976/GLITCH-CORE/actions/runs/50075834844). Its artifact `glitch-core-lfs-extra-libmd-x86_64` is published (5,785,559,257 bytes) and passed the target-rootfs library and native consumer checks. This update triggers the dpkg 1.23.11 build from that checkpoint.
+
+
+## x86_64 checkpoint metadata key correction — 18 December 2026
+
+The first native dpkg attempt restored and checksum-verified the 5.79 GB libmd artifact, then stopped at the checkpoint metadata assertion. The actual x86_64 LFS source preparation writes `LFS_VERSION=13.1-systemd` (not `LFS_BOOK`); the restore guard now checks the key written by `scripts/build-lfs.sh`. This update retriggers dpkg from the same verified native libmd checkpoint.

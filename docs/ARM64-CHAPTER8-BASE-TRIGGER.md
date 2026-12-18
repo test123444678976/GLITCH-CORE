@@ -16,3 +16,8 @@ All package builders run inside the target LFS chroot except IANA-etc, which ins
 The input Chapter 7 run is selected automatically from the latest successful ARM64 workflow unless a specific run ID is supplied manually. Its branch, workflow name, result and artifact are verified before download.
 
 The uploaded artifact is `glitch-core-lfs-chapter8-base-arm64`. It is a rootfs checkpoint for further package-manager work, not yet a bootable Pi image or complete distribution.
+
+
+## Regression fixture corrections — 18 December 2026
+
+The first Chapter 8 run restored the 4.34 GB Chapter 7 checkpoint, verified all nine official source archives against the LFS 13.1-systemd checksum manifest, and stopped during the architecture helper regression test. The regression script and helper had retained literal backslashes before Bash parameter expansion, causing the helper path to resolve incorrectly. Those expansions are now corrected. The IANA-etc install fixture also includes an AArch64 loader so it exercises the same native-runner gate as the Raspberry Pi build. This update reruns the complete native ARM64 Chapter 8.3–8.8 sequence, including final Glibc before libmd.

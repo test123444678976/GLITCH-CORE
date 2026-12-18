@@ -109,6 +109,23 @@ jobs:
           sudo bash scripts/lfs/build-lfs-pkgconf.sh --check-only "$LFS"
           sudo --preserve-env=JOBS bash scripts/lfs/build-lfs-pkgconf.sh "$LFS"
 
+      - name: Download and verify pinned xxHash 0.8.4 source
+        run: |
+          set -Eeuo pipefail
+          entry="$(awk -F'|' '$1=="xxhash"{print; n++} END{if(n!=1)exit 1}' config/lfs-extra-sources.lock)"
+          IFS='|' read -r name version archive url checksum <<< "$entry"
+          curl --fail --location --retry 3 --retry-all-errors --connect-timeout 20 --max-time 180 --silent --show-error "$url" --output "$LFS/sources/$archive"
+          printf '%s  %s\\n' "$checksum" "$LFS/sources/$archive" | sha256sum --check --status
+
+      - name: Build native x86_64 LFS xxHash 0.8.4
+        env:
+          XXHASH_SOURCE_ARCHIVE: ${{ github.workspace }}/work-lfs/lfs/sources/xxhash-0.8.4.tar.gz
+        run: |
+          set -Eeuo pipefail
+          bash scripts/lfs/test-lfs-xxhash.sh
+          sudo bash scripts/lfs/build-lfs-xxhash.sh --check-only "$LFS"
+          sudo --preserve-env=JOBS bash scripts/lfs/build-lfs-xxhash.sh "$LFS"
+
       - name: Download and verify pinned dpkg source archive
         run: |
           set -Eeuo pipefail
@@ -139,6 +156,10 @@ jobs:
           test -f "$LFS/tools/.glitchcore-ch8-pkgconf-complete"
           test -x "$LFS/usr/bin/pkgconf"
           test -L "$LFS/usr/bin/pkg-config"
+          test -f "$LFS/tools/.glitchcore-extra-xxhash-complete"
+          test -x "$LFS/usr/bin/xxhsum"
+          test -s "$LFS/usr/include/xxhash.h"
+          test -e "$LFS/usr/lib/libxxhash.so"
           test -s "$LFS/usr/share/glitch-core/build-info/dpkg-1.23.11.txt"
           arch="$(sudo chroot "$LFS" /usr/bin/env -i PATH=/usr/bin:/usr/sbin /usr/bin/dpkg --print-architecture)"
           test "$arch" = amd64

@@ -48,6 +48,24 @@ cd /sources
 # Validate the target C++ runtime before Glibc's NPTL C++ tests. This catches
 # missing POSIX thread support, exception-unwinding problems or TLS failures
 # in the Chapter 6 GCC/libstdc++ checkpoint with a small, reproducible probe.
+# Preserve ELF/version-table and actual search-path diagnostics so a failed
+# smoke test identifies the exact runtime file selected by the target loader.
+{
+  echo "libstdc++ symlink:"
+  /usr/bin/readlink -v /usr/lib/libstdc++.so.6
+  echo "libstdc++ resolved path:"
+  /usr/bin/readlink -e /usr/lib/libstdc++.so.6
+  echo "libstdc++ ELF header:"
+  /usr/bin/readelf -h /usr/lib/libstdc++.so.6
+  echo "libstdc++ symbol-version table:"
+  /usr/bin/readelf --version-info /usr/lib/libstdc++.so.6
+  echo "thread-state RTTI dynamic symbol:"
+  /usr/bin/readelf --dyn-syms --wide /usr/lib/libstdc++.so.6 | /usr/bin/grep -F '_ZTINSt6thread6_StateE' || true
+  echo "compiler-selected libstdc++ path:"
+  /usr/bin/g++ -print-file-name=libstdc++.so.6
+  echo "compiler search directories:"
+  /usr/bin/g++ -print-search-dirs
+} > /sources/glibc-2.44-cxx-runtime-inspection.txt 2>&1
 {
   /usr/bin/g++ --version
   /usr/bin/g++ -v

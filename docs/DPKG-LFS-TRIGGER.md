@@ -64,3 +64,8 @@ This trigger starts a fresh x86_64 target dpkg build with CMake 4.5.1 and the GC
 ## Retry after checksum-manifest newline correction — 18 December 2026
 
 A native x86_64 dpkg attempt restored the libmd rootfs and successfully built Ninja 1.13.2, Pkgconf 3.0.5 and xxHash 0.8.4. It then stopped at CMake source verification because the workflow emitted a literal backslash-n in the checksum manifest path. The checksum itself and source URL were not reported as invalid. The x86_64 and ARM64 dpkg workflows have both been corrected to emit the standard checksum line ending. This commit intentionally retriggers the x86_64 workflow; no dpkg or APT target-installation success is claimed yet.
+
+
+## CMake bootstrap OpenSSL host-dependency correction — 19 December 2026
+
+The latest native x86_64 dpkg pipeline restored the verified libmd checkpoint and passed Ninja, Pkgconf and xxHash. CMake 4.5.1 configuration then stopped because the target LFS rootfs does not yet contain OpenSSL development files. The CMake bootstrap is now explicitly configured with `-DCMAKE_USE_OPENSSL=OFF` for this build-tool stage; this does not claim that OpenSSL is present in GLITCH//CORE or remove the requirement to provide TLS support for the eventual APT/repository stack. This documentation update retriggers the native dpkg pipeline.

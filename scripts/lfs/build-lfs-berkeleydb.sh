@@ -116,9 +116,14 @@ if grep -Fq '__atomic_compare_exchange(' "$atomic_header"; then
 fi
 
 cd build_unix
-# Berkeley DB's POSIX mutex probe must compile and link with pthread semantics.
-# On modern glibc pthread symbols are part of libc, but -pthread still enables
-# the required compiler/linker feature flags during configure detection.
+# The automatic Berkeley DB 5.3 shared-process pthread probe is unreliable
+# with this LFS toolchain (it rejects the pthread interfaces despite the
+# runtime being present). Select the upstream POSIX private-mutex backend
+# explicitly: it supports concurrent threads within one process, but does
+# NOT claim process-shared locking for multiple processes opening one DB env.
+# DB_THREAD is enabled in the native smoke test below to verify the selected
+# thread-safe backend at runtime.
+db_cv_mutex=POSIX/pthreads/private \
 CFLAGS="${CFLAGS:-} -pthread" LDFLAGS="${LDFLAGS:-} -pthread" LIBS="${LIBS:-} -lpthread" \
 ../dist/configure --prefix=/usr --libdir=/usr/lib \
   --enable-shared --disable-static --enable-compat185 --enable-dbm --enable-cxx \
@@ -152,7 +157,7 @@ int main(void)
     rc = db_create(&db, NULL, 0);
     if (rc != 0) return 11;
     rc = db->open(db, NULL, "/sources/.glitchcore-berkeleydb-smoke.db", NULL,
-                  DB_BTREE, DB_CREATE | DB_TRUNCATE, 0600);
+                  DB_BTREE, DB_CREATE | DB_TRUNCATE | DB_THREAD, 0600);
     if (rc != 0) return 12;
 
     key.data = (void *)"key";
@@ -189,6 +194,7 @@ install -d -m 0755 "$TARGET/usr/share/glitch-core/build-info"
   echo "Architecture: $TARGET_ARCH"
   echo "Source SHA-256: $checksum"
   echo "Atomic helper patch: __atomic_compare_exchange renamed to __atomic_compare_exchange_db"
+  echo "Mutex backend: POSIX pthreads, thread-only (not process-shared)"
   echo "Status: compiled and installed inside native LFS chroot; native C put/get/version test and db_verify passed"
 } > "$TARGET/usr/share/glitch-core/build-info/berkeley-db-5.3.28.txt"
 touch "$TARGET/tools/$MARKER"

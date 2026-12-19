@@ -26,3 +26,8 @@ The first Chapter 8 run restored the 4.34 GB Chapter 7 checkpoint, verified all 
 ## Verified Chapter 7 checkpoint available — 18 December 2026
 
 Native ARM64 Chapter 7 run `50290706511` completed successfully on `feature/arm64-raspberry-pi-4b`. All eight temporary Chapter 7 packages were built inside the native AArch64 LFS chroot, the native tool verification passed, and the checkpoint artifact `glitch-core-lfs-toolchain-chapter7-arm64` was uploaded (artifact ID `17225182025`). This trigger starts the Chapter 8.3–8.8 base workflow from that verified checkpoint. The resulting checkpoint is still an intermediate LFS rootfs, not a bootable Pi image.
+
+
+## Glibc ARM64 test diagnostics enabled — 19 December 2026
+
+The previous native ARM64 Glibc 2.44 build completed compilation but `make check` reported six failing tests. The build was correctly stopped and the rootfs checkpoint was not published. The Chapter 8 workflow now preserves the full Glibc test log, failed-test list and any collected test files as a short-retention diagnostic artifact even when the Glibc step fails. This update retriggers the native ARM64 Chapter 8 build so the exact failing tests can be identified before deciding whether any environment-specific exception is justified.

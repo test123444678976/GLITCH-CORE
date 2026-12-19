@@ -90,3 +90,8 @@ The Chapter 6 runtime promotion check now escapes the literal plus signs in the 
 ## Native thread smoke execution path correction — 18 December 2026
 
 The latest Chapter 7 attempt passed all ARM64 source, normalizer and regression tests, then compiled the native `std::thread` smoke executable into the existing `/sources` directory. One workflow command still attempted to execute it from `/tmp`, so the test stopped with a file-not-found error before the chroot preparation stage. The command now executes `/sources/glitchcore-arm64-thread-smoke` and removes both the source and binary after a successful run. This correction does not change the LFS rootfs or runtime normalization; it fixes the workflow's test path and queues a fresh Chapter 7 attempt.
+
+
+## Rebuild Chapter 7 with verified POSIX libstdc++ SONAME — 19 December 2026
+
+The latest Chapter 8.5 run exposed that /usr/lib/libstdc++.so.6 resolved to the archived Chapter 5 bootstrap runtime, which has no GLIBCXX symbol-version table or POSIX thread-state RTTI symbol. The Chapter 6 versioned runtime had been promoted, but the SONAME link could remain stale after normalization. The ARM64 normalizer now inspects the actual ELF dynamic symbols and version table, requires _ZTINSt6thread6_StateE@GLIBCXX_3.4.22, and rewrites libstdc++.so.6 to the verified Chapter 6 file. Its regression suite explicitly reproduces the stale-link scenario. Rebuild Chapter 7 from the verified Chapter 6 checkpoint, applying the corrected normalization before chroot preparation. Do not waive the Glibc C++ runtime smoke test.

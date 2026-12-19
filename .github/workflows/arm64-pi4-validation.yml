@@ -34,6 +34,8 @@ on:
       - 'scripts/lfs/test-lfs-openssl.sh'
       - 'scripts/lfs/build-lfs-lz4.sh'
       - 'scripts/lfs/test-lfs-lz4.sh'
+      - 'scripts/lfs/build-lfs-apt.sh'
+      - 'scripts/lfs/test-lfs-apt.sh'
       - 'scripts/lfs/build-lfs-cmake.sh'
       - 'scripts/lfs/test-lfs-cmake.sh'
       - 'scripts/lfs/test-package-manager*.sh'
@@ -100,6 +102,7 @@ jobs:
           bash scripts/lfs/test-lfs-berkeleydb.sh
           bash scripts/lfs/test-lfs-openssl.sh
           bash scripts/lfs/test-lfs-lz4.sh
+          bash scripts/lfs/test-lfs-apt.sh
           bash scripts/lfs/test-package-manager-config.sh
           bash scripts/lfs/test-graphics-stack.sh
           bash scripts/lfs/test-graphics-target.sh

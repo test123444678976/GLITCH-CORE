@@ -46,3 +46,7 @@ The preserved Glibc 2.44 test artifact shows four NPTL C++ tests terminating wit
 ## Preserve target C++ runtime probe output — 19 December 2026
 
 The Chapter 8 failure-diagnostics artifact now also includes the target GCC thread-model report and C++ thread/exception smoke-test output. This ensures that a failure before Glibc's NPTL suite still leaves a retrievable diagnostic record. No Glibc test is skipped or reclassified.
+
+## Inspect the exact target C++ runtime — 19 December 2026
+
+The last native ARM64 attempt restored the successful Chapter 7 checkpoint, built Man-pages and IANA-etc, and stopped at the C++ thread/exception preflight because the dynamic loader reported an unversioned /usr/lib/libstdc++.so.6 and could not resolve the thread-state RTTI symbol. The Glibc builder now records the resolved library path, ELF header, full symbol-version table, the thread-state dynamic symbol, and the GCC runtime search paths in glibc-2.44-cxx-runtime-inspection.txt. The file is added to the failure-diagnostics artifact. This update reruns Chapter 8 from the verified Chapter 7 checkpoint; it does not bypass the C++ preflight or waive any Glibc tests.

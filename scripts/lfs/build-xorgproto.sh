@@ -21,7 +21,7 @@ bash "$ROOT/scripts/lfs/validate-graphics-sources.sh" "$LOCK"
 
 entry="$(awk -F'|' '$1 == "xorgproto" {print; found++} END {if (found != 1) exit 1}' "$LOCK")" ||
   fail "The lock must contain exactly one xorgproto entry."
-IFS='|' read -r name version archive url checksum <<< "$entry"
+IFS='|' read -r name version archive url checksum fallback_url <<< "$entry"
 [[ "$version" == "2026.1" ]] || fail "Unexpected xorgproto version: $version"
 source_archive="$SOURCES/$archive"
 [[ -f "$source_archive" && ! -L "$source_archive" ]] || fail "Verified archive not found: $source_archive"

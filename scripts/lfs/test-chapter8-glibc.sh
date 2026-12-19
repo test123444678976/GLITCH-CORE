@@ -7,6 +7,8 @@ bash -n "$BUILDER" || fail "Invalid builder syntax."
 grep -Fq "glibc-2.44-cxx-toolchain.txt" "$BUILDER" || fail "Builder does not capture the target C++ toolchain diagnostics."
 grep -Fq "GLITCH//CORE C++ exception probe" "$BUILDER" || fail "Builder lacks the C++ thread/exception smoke probe."
 grep -Fq "LD_LIBRARY_PATH=/usr/lib" "$BUILDER" || fail "C++ smoke probe does not test the target /usr/lib runtime path."
+grep -Fq "glibc-2.44-cxx-runtime-inspection.txt" "$BUILDER" || fail "Builder does not capture the actual target libstdc++ path and symbol-version table."
+grep -Fq "readelf --version-info /usr/lib/libstdc++.so.6" "$BUILDER" || fail "Builder does not inspect libstdc++ symbol versions."
 T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
 L="$T/lfs"; mkdir -p "$L"/{sources,tools,etc,usr/bin,usr/share,dev/pts,proc,sys,run}
 touch "$L/tools/.glitchcore-chapter7-temporary-tools-complete" "$L/tools/.glitchcore-ch8-man-pages-complete" "$L/tools/.glitchcore-ch8-iana-etc-complete"

@@ -84,3 +84,7 @@ The first retry selected POSIX mutexes but Berkeley DB's configure probe could n
 ## Berkeley DB pthread library link correction — 19 December 2026
 
 The POSIX mutex configure probe still failed after adding the compiler's `-pthread` mode. Berkeley DB 5.3's installation guidance notes that forcing POSIX mutexes may also require the pthread library on the configure link line. The native LFS builder now explicitly supplies `LIBS=-lpthread` alongside `-pthread` and `--enable-posixmutexes`. The next run will verify whether the final LFS Glibc provides the expected pthread link interface; no database build success is claimed until the native smoke test passes.
+
+## Explicit Berkeley DB thread-only POSIX mutex backend — 19 December 2026
+
+The latest native configure run still rejected Berkeley DB 5.3's automatic POSIX mutex probes even with -pthread and -lpthread. The builder now selects Berkeley DB's upstream-recognized POSIX/pthreads/private backend explicitly. This supports threads within one process, not multiple processes sharing the same Berkeley DB environment; that limitation is recorded in the rootfs build-info. The runtime smoke test now opens the database with DB_THREAD and still requires a successful native put/get/version test plus db_verify. This documentation update retriggers the native x86_64 dpkg workflow; it does not claim that dpkg or APT is installed yet.

@@ -57,7 +57,16 @@ if [[ -f "$ROOTFS/tools/.glitchcore-extra-libmd-complete" ]]; then
 fi
 
 umask 022
-tar --numeric-owner -czf "$ARCHIVE" -C "$WORK_ROOT" "${FILES[@]}"
+# Compress in parallel when pigz is available on the native runner. Keep
+# the same gzip container so all existing checkpoint consumers can continue
+# to restore archives with tar -xzf.
+if command -v pigz >/dev/null 2>&1; then
+  PIGZ_PROCS="${JOBS:-2}"
+  [[ "$PIGZ_PROCS" =~ ^[1-9][0-9]*$ ]] || fail "JOBS must be a positive integer for pigz."
+  tar --numeric-owner --use-compress-program="pigz -p $PIGZ_PROCS" -cf "$ARCHIVE" -C "$WORK_ROOT" "${FILES[@]}"
+else
+  tar --numeric-owner -czf "$ARCHIVE" -C "$WORK_ROOT" "${FILES[@]}"
+fi
 tar -tzf "$ARCHIVE" >/dev/null
 test -s "$ARCHIVE"
 chown -- "$OWNER_UID:$OWNER_GID" "$ARCHIVE"

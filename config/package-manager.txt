@@ -23,16 +23,16 @@ cmake # CMake 4.5.1 pinned in config/lfs-extra-sources.lock; native LFS builder 
 ninja # Native LFS bootstrap is implemented in scripts/lfs/build-lfs-pkgconf.sh
 perl
 pkgconf # Native LFS builder scripts/lfs/build-lfs-pkgconf.sh; target installation pending
-triehash # Required executable; source pin/builder still needed
+triehash # Required executable; installed from julian-klode/triehash at pinned commit e0bd5e08395bcd5ae105ad279d8d3ba67e8b738b by scripts/lfs/build-lfs-apt.sh
 dpkg-architecture
 
 [apt-required-libraries]
 berkeley-db # Version 5.3.28 pinned in config/lfs-extra-sources.lock; native LFS builder scripts/lfs/build-lfs-berkeleydb.sh; target installation pending
-openssl # Required; OpenSSL::SSL provides the built-in HTTPS method
+openssl # Required; OpenSSL 3.5.10 native LFS build via scripts/lfs/build-lfs-openssl.sh; OpenSSL::SSL provides HTTPS
 zlib
 bzip2
 xz-liblzma
-lz4
+lz4 # Required; LZ4 1.11.1 native LFS build via scripts/lfs/build-lfs-lz4.sh
 xxhash # Version 0.8.4 pinned in config/lfs-extra-sources.lock; native LFS builder scripts/lfs/build-lfs-xxhash.sh; target installation pending
 
 [apt-feature-libraries]
@@ -69,9 +69,13 @@ apt=3.0.4
 source-lock=config/package-manager-sources.lock
 target-dpkg-builder=scripts/lfs/build-lfs-dpkg.sh
 target-dpkg-preflight=scripts/lfs/test-lfs-dpkg.sh
+target-apt-builder=scripts/lfs/build-lfs-apt.sh
+target-apt-preflight=scripts/lfs/test-lfs-apt.sh
 
 [implementation-requirements]
 - Build dpkg and APT from upstream source in the LFS target; the CI staging builds are host-side recipe checks, not target installation.
+- The native APT builder is now implemented and has passed fixture/source preflight validation on both amd64 and arm64. It builds OpenSSL, LZ4 and pinned upstream Triehash dependencies into the target before APT 3.0.4.
+- The first native APT workflow milestone verifies apt-get/apt-cache CLI and initializes a safe, empty sources.list. It does not claim signed repository operations: install a target OpenPGP verifier (sqv or gpgv), create/sign the GLITCH//CORE Release/InRelease metadata, and test update/install/upgrade before enabling a repository.
 - Resolve and pin every source release and checksum before compilation.
 - Integrate package ownership and dependency state with dpkg's database.
 - Generate Packages indexes from the repository's .deb files.

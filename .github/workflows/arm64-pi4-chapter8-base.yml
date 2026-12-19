@@ -182,6 +182,18 @@ jobs:
           sudo bash scripts/lfs/build-chapter8-glibc.sh --check-only "$LFS"
           sudo --preserve-env=JOBS bash scripts/lfs/build-chapter8-glibc.sh "$LFS"
 
+      - name: Preserve Glibc failure diagnostics for review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: glitch-core-arm64-glibc-2.44-diagnostics
+          path: |
+            work-lfs-arm64/lfs/sources/glibc-2.44-make-check.log
+            work-lfs-arm64/lfs/sources/glibc-2.44-failed-tests.txt
+            work-lfs-arm64/lfs/sources/glibc-2.44-failed-tests.tar.gz
+          if-no-files-found: warn
+          retention-days: 7
+
       - name: Download and verify libmd 1.3.0 source
         run: |
           set -Eeuo pipefail

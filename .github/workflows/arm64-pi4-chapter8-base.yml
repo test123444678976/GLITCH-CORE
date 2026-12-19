@@ -192,6 +192,7 @@ jobs:
             work-lfs-arm64/lfs/sources/glibc-2.44-failed-tests.txt
             work-lfs-arm64/lfs/sources/glibc-2.44-failed-tests.tar.gz
             work-lfs-arm64/lfs/sources/glibc-2.44-cxx-toolchain.txt
+            work-lfs-arm64/lfs/sources/glibc-2.44-cxx-runtime-inspection.txt
             work-lfs-arm64/lfs/sources/glibc-2.44-cxx-smoke.log
           if-no-files-found: warn
           retention-days: 7

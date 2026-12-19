@@ -116,6 +116,10 @@ if grep -Fq '__atomic_compare_exchange(' "$atomic_header"; then
 fi
 
 cd build_unix
+# Berkeley DB's POSIX mutex probe must compile and link with pthread semantics.
+# On modern glibc pthread symbols are part of libc, but -pthread still enables
+# the required compiler/linker feature flags during configure detection.
+CFLAGS="${CFLAGS:-} -pthread" LDFLAGS="${LDFLAGS:-} -pthread" \
 ../dist/configure --prefix=/usr --libdir=/usr/lib \
   --enable-shared --disable-static --enable-compat185 --enable-dbm --enable-cxx \
   --enable-posixmutexes

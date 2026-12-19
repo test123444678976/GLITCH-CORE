@@ -31,3 +31,8 @@ Native ARM64 Chapter 7 run `50290706511` completed successfully on `feature/arm6
 ## Glibc ARM64 test diagnostics enabled — 19 December 2026
 
 The previous native ARM64 Glibc 2.44 build completed compilation but `make check` reported six failing tests. The build was correctly stopped and the rootfs checkpoint was not published. The Chapter 8 workflow now preserves the full Glibc test log, failed-test list and any collected test files as a short-retention diagnostic artifact even when the Glibc step fails. This update retriggers the native ARM64 Chapter 8 build so the exact failing tests can be identified before deciding whether any environment-specific exception is justified.
+
+
+## Berkeley DB POSIX mutex probe update — 19 December 2026
+
+The native Berkeley DB builder now passes `-pthread` in CFLAGS and LDFLAGS as well as selecting POSIX mutexes. This ensures configure probes the POSIX 1003.1 mutex API with the required thread compile/link flags. The build remains gated on a real native compile, C put/get/version smoke test and `db_verify`. The current Chapter 8 run did not reach libmd or Berkeley DB because the Glibc test suite reported six failures; those failures are being diagnosed from the preserved test artifact before the Chapter 8 checkpoint is retried.

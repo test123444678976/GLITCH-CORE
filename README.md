@@ -58,6 +58,18 @@ APT is not installed in the LFS target or usable yet. CI now compiles dpkg/APT f
 until dpkg, apt-get, apt-cache, signature verification, dependency resolution
 and package install/upgrade/remove tests pass in the target system.
 
+## Native APT target integration milestone
+
+The native target-side APT 3.0.4 builder is now implemented in
+`scripts/lfs/build-lfs-apt.sh`, with fixture/source preflight tests in
+`scripts/lfs/test-lfs-apt.sh`. Native OpenSSL 3.5.10 and LZ4 1.11.1 build
+recipes are also present. The x86_64 workflow restores a successful native
+dpkg checkpoint before compiling these dependencies and APT inside the LFS
+chroot. **APT is not yet installed or usable in the target until that workflow
+succeeds.** The first target milestone is CLI validation with an empty source
+list; signed repository verification and package install/upgrade tests remain
+separate release gates.
+
 ## LFS milestones
 
 - `scripts/build-lfs.sh` — downloads and verifies the official LFS 13.1-systemd source set.

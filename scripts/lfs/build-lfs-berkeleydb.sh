@@ -124,7 +124,11 @@ cd build_unix
 # multiple processes opening one DB env.
 # DB_THREAD is enabled in the native smoke test below to verify the selected
 # thread-safe backend at runtime.
-CFLAGS="${CFLAGS:-} -std=gnu99 -pthread" LDFLAGS="${LDFLAGS:-} -pthread" LIBS="${LIBS:-} -lpthread" \
+# Berkeley DB 5.3 relies on legacy unspecified-parameter callback types.
+# GCC 15+ defaults to GNU C23, where empty parameter lists mean no arguments
+# and make these old callback assignments incompatible. Pin only this legacy
+# dependency to GNU C14; keep the rest of the LFS toolchain at its own default.
+CFLAGS="${CFLAGS:-} -std=gnu14 -pthread" LDFLAGS="${LDFLAGS:-} -pthread" LIBS="${LIBS:-} -lpthread" \
 ../dist/configure --prefix=/usr --libdir=/usr/lib \
   --enable-shared --disable-static --enable-compat185 --enable-dbm --enable-cxx \
   --enable-posixmutexes --with-mutex=POSIX/pthreads/private

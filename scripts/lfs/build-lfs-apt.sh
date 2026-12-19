@@ -102,7 +102,12 @@ fi
 for relative in dev proc sys run; do
   mountpoint -q "$TARGET/$relative" && fail "Refusing to reuse an existing mount: $TARGET/$relative"
 done
-[[ ! -L "$TARGET/usr/bin" ]] || fail "Refusing a symlinked target /usr/bin."
+for relative in usr/bin usr/share; do
+  [[ ! -L "$TARGET/$relative" ]] || fail "Refusing symlinked target directory: /$relative"
+done
+if [[ -e "$TARGET/usr/share/glitch-core" ]]; then
+  [[ -d "$TARGET/usr/share/glitch-core" && ! -L "$TARGET/usr/share/glitch-core" ]] || fail "Refusing an unsafe target /usr/share/glitch-core path."
+fi
 TRIEHASH_TARGET="$TARGET/usr/bin/triehash"
 if [[ -e "$TRIEHASH_TARGET" || -L "$TRIEHASH_TARGET" ]]; then
   [[ -f "$TRIEHASH_TARGET" && ! -L "$TRIEHASH_TARGET" ]] || fail "Refusing an existing non-regular target triehash path."

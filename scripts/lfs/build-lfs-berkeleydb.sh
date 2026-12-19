@@ -117,7 +117,8 @@ fi
 
 cd build_unix
 ../dist/configure --prefix=/usr --libdir=/usr/lib \
-  --enable-shared --disable-static --enable-compat185 --enable-dbm --enable-cxx
+  --enable-shared --disable-static --enable-compat185 --enable-dbm --enable-cxx \
+  --enable-posixmutexes
 make -j"$JOBS"
 make docdir=/usr/share/doc/db-5.3.28 install
 

@@ -119,15 +119,15 @@ cd build_unix
 # The automatic Berkeley DB 5.3 shared-process pthread probe is unreliable
 # with this LFS toolchain (it rejects the pthread interfaces despite the
 # runtime being present). Select the upstream POSIX private-mutex backend
-# explicitly: it supports concurrent threads within one process, but does
-# NOT claim process-shared locking for multiple processes opening one DB env.
+# explicitly using Berkeley DB's documented --with-mutex option: it supports
+# concurrent threads within one process, but NOT process-shared locking for
+# multiple processes opening one DB env.
 # DB_THREAD is enabled in the native smoke test below to verify the selected
 # thread-safe backend at runtime.
-db_cv_mutex=POSIX/pthreads/private \
 CFLAGS="${CFLAGS:-} -pthread" LDFLAGS="${LDFLAGS:-} -pthread" LIBS="${LIBS:-} -lpthread" \
 ../dist/configure --prefix=/usr --libdir=/usr/lib \
   --enable-shared --disable-static --enable-compat185 --enable-dbm --enable-cxx \
-  --enable-posixmutexes
+  --enable-posixmutexes --with-mutex=POSIX/pthreads/private
 make -j"$JOBS"
 make docdir=/usr/share/doc/db-5.3.28 install
 

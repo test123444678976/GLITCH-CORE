@@ -74,3 +74,8 @@ The latest native x86_64 dpkg pipeline restored the verified libmd checkpoint an
 ## Berkeley DB 5.3.28 POSIX mutex selection — 19 December 2026
 
 The first native x86_64 Berkeley DB build reached its configure stage after CMake 4.5.1 completed, but Berkeley DB selected the removed UNIX/FCNTL mutex implementation and stopped with an explicit configure error. The native LFS builder now passes the upstream-supported `--enable-posixmutexes` option so Berkeley DB uses the POSIX pthread mutex interface available in the LFS Glibc. This is applied to both x86_64 and ARM64 builders; it does not skip the database build or its native put/get/version and db_verify checks. This documentation update retriggers the x86_64 dpkg pipeline from the verified libmd checkpoint.
+
+
+## Berkeley DB POSIX mutex probe — 19 December 2026
+
+The first retry selected POSIX mutexes but Berkeley DB's configure probe could not detect the POSIX 1003.1 mutex interfaces. The native LFS configure invocation now supplies `-pthread` in both CFLAGS and LDFLAGS, so the feature probe uses the compiler and linker thread semantics required by the POSIX mutex API. The actual build and native database smoke tests remain mandatory. This update retriggers the x86_64 dpkg pipeline.

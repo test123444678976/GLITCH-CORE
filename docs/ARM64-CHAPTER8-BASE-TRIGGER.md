@@ -41,3 +41,8 @@ The native Berkeley DB builder now passes `-pthread` in CFLAGS and LDFLAGS as we
 ## ARM64 Glibc C++ runtime preflight — 19 December 2026
 
 The preserved Glibc 2.44 test artifact shows four NPTL C++ tests terminating with SIGTRAP and a fifth C++ thread-local test returning 127. Before spending another full Chapter 8 run on the 6,484-test suite, the native ARM64 Glibc builder now records the target GCC thread model and runs a small C++17 probe inside the LFS chroot. The probe exercises std::thread, exception handling and thread_local using the target /usr/lib runtime. It does not suppress or waive any Glibc test; it provides an earlier diagnostic if the Chapter 6 C++ runtime is incomplete.
+
+
+## Preserve target C++ runtime probe output — 19 December 2026
+
+The Chapter 8 failure-diagnostics artifact now also includes the target GCC thread-model report and C++ thread/exception smoke-test output. This ensures that a failure before Glibc's NPTL suite still leaves a retrievable diagnostic record. No Glibc test is skipped or reclassified.

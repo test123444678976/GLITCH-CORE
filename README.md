@@ -22,6 +22,18 @@ rootfs preparation, and native APT/dpkg readiness. The first hardware target
 is a reliable systemd console boot; LXQt can be installed manually later
 once APT/dpkg work inside the target rootfs.
 
+## Native APT target integration milestone
+
+The native target-side APT 3.0.4 builder is implemented in
+`scripts/lfs/build-lfs-apt.sh`, with fixture/source preflight tests in
+`scripts/lfs/test-lfs-apt.sh`. Native OpenSSL 3.5.10 and LZ4 1.11.1 build
+recipes are available for AArch64. The ARM64 workflow will restore a successful
+native dpkg checkpoint and compile these dependencies and APT inside the LFS
+chroot. **APT is not yet installed or usable in the target until that workflow
+succeeds.** The initial milestone is CLI validation with an empty source list;
+signed repository verification and package install/upgrade tests remain
+separate release gates.
+
 ## ARM64 build pipeline
 
 - `.github/workflows/arm64-pi4-chapter5.yml` — AArch64 cross-toolchain,

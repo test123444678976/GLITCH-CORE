@@ -45,6 +45,47 @@ mount -t tmpfs tmpfs "$LFS/run"; R=1
 chroot "$LFS" /usr/bin/env -i HOME=/root TERM=dumb PATH=/usr/bin:/usr/sbin LC_ALL=POSIX JOBS="$JOBS" /bin/bash --login -s <<'CHROOT'
 set -Eeuo pipefail
 cd /sources
+# Validate the target C++ runtime before Glibc's NPTL C++ tests. This catches
+# missing POSIX thread support, exception-unwinding problems or TLS failures
+# in the Chapter 6 GCC/libstdc++ checkpoint with a small, reproducible probe.
+{
+  /usr/bin/g++ --version
+  /usr/bin/g++ -v
+} > /sources/glibc-2.44-cxx-toolchain.txt 2>&1
+cat > /sources/.glitchcore-glibc-cxx-smoke.cc <<'EOF'
+#include <atomic>
+#include <stdexcept>
+#include <thread>
+
+thread_local int thread_value = 0;
+
+int main()
+{
+    std::atomic<int> result{0};
+    std::thread worker([&] {
+        thread_value = 41;
+        try {
+            throw std::runtime_error("GLITCH//CORE C++ exception probe");
+        } catch (const std::runtime_error &) {
+            result.store(thread_value + 1);
+        }
+    });
+    worker.join();
+    return result.load() == 42 ? 0 : 1;
+}
+EOF
+if ! /usr/bin/g++ -std=c++17 -pthread /sources/.glitchcore-glibc-cxx-smoke.cc -o /sources/.glitchcore-glibc-cxx-smoke; then
+  echo "Target C++ thread/exception probe failed to compile." >&2
+  cat /sources/glibc-2.44-cxx-toolchain.txt >&2
+  exit 1
+fi
+if ! LD_LIBRARY_PATH=/usr/lib /sources/.glitchcore-glibc-cxx-smoke > /sources/glibc-2.44-cxx-smoke.log 2>&1; then
+  echo "Target C++ thread/exception probe failed to run." >&2
+  cat /sources/glibc-2.44-cxx-smoke.log >&2 || true
+  cat /sources/glibc-2.44-cxx-toolchain.txt >&2
+  exit 1
+fi
+rm -f /sources/.glitchcore-glibc-cxx-smoke.cc /sources/.glitchcore-glibc-cxx-smoke
 for f in glibc-2.44.tar.xz glibc-fhs-1.patch glibc-2.44-upstream_fixes-1.patch; do [[ -s "$f" && ! -L "$f" ]] || { echo "Missing source: $f" >&2; exit 1; }; done
 rm -rf glibc-2.44
 tar -xf glibc-2.44.tar.xz

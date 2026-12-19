@@ -98,7 +98,7 @@ cd cmake-4.5.1
 
 # Build from the pinned source with the target GCC toolchain. Do not copy
 # CMake executables or libraries from the GitHub runner into the LFS root.
-./bootstrap --prefix=/usr --parallel="$JOBS"
+./bootstrap --prefix=/usr --parallel="$JOBS" -- -DCMAKE_USE_OPENSSL=OFF
 make -j"$JOBS"
 make install
 

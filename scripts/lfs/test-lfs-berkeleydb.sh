@@ -7,7 +7,7 @@ fail(){ echo "ERROR: $*" >&2; exit 1; }
 
 bash -n "$BUILDER" || fail "Berkeley DB native LFS builder has invalid Bash syntax."
 grep -Fq -- '--with-mutex=POSIX/pthreads/private' "$BUILDER" || fail "Berkeley DB must explicitly select the supported POSIX thread-only mutex backend using its documented configure option."
-grep -Fq -- '-std=gnu99' "$BUILDER" || fail "Berkeley DB 5.3 must be compiled in GNU99 mode to preserve the legacy callback prototypes."
+grep -Fq -- '-std=gnu14' "$BUILDER" || fail "Berkeley DB 5.3 must be compiled in GNU C14 mode to preserve the legacy callback prototypes."
 grep -Fq 'DB_THREAD' "$BUILDER" || fail "Berkeley DB runtime smoke test does not exercise its thread-safe handle mode."
 grep -Fq 'Mutex backend: POSIX pthreads, thread-only (not process-shared)' "$BUILDER" || fail "Berkeley DB build provenance does not disclose the mutex backend limitation."
 entry="$(awk -F'|' '$1=="berkeley-db"{print; n++} END{if(n!=1)exit 1}' "$LOCK")" || fail "Berkeley DB source pin missing or duplicated."

@@ -100,6 +100,7 @@ fi
 if ! LD_LIBRARY_PATH=/usr/lib /sources/.glitchcore-glibc-cxx-smoke > /sources/glibc-2.44-cxx-smoke.log 2>&1; then
   echo "Target C++ thread/exception probe failed to run." >&2
   cat /sources/glibc-2.44-cxx-smoke.log >&2 || true
+  cat /sources/glibc-2.44-cxx-runtime-inspection.txt >&2 || true
   cat /sources/glibc-2.44-cxx-toolchain.txt >&2
   exit 1
 fi

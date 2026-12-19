@@ -65,6 +65,8 @@ jobs:
           bash scripts/lfs/test-lfs-xxhash.sh
           bash scripts/lfs/test-lfs-cmake.sh
           bash scripts/lfs/test-lfs-berkeleydb.sh
+          bash scripts/lfs/test-lfs-openssl.sh
+          bash scripts/lfs/test-lfs-lz4.sh
 
       - name: Validate GLITCH application SDK
         run: |

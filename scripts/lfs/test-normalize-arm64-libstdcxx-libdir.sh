@@ -7,6 +7,19 @@ fail(){ echo "ERROR: $*" >&2; exit 1; }
 bash -n "$HELPER" || fail "ARM64 runtime normalizer has invalid Bash syntax."
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
+# The normalizer must inspect ELF symbol versions; this deterministic shim
+# gives the fixtures the Chapter 6 POSIX runtime's required symbol contract.
+mkdir -p "$tmp/bin"
+cat > "$tmp/bin/readelf" <<'EOF'
+#!/usr/bin/env bash
+case "$1" in
+  --dyn-syms) printf '%s\n' 'GLOBAL DEFAULT _ZTINSt6thread6_StateE' ;;
+  --version-info) printf '%s\n' 'Name: GLIBCXX_3.4.22' ;;
+  *) exit 2 ;;
+esac
+EOF
+chmod 0755 "$tmp/bin/readelf"
+export PATH="$tmp/bin:$PATH"
 LFS="$tmp/lfs"
 mkdir -p "$LFS/usr/lib" "$LFS/usr/lib64"
 printf 'canonical shared library fixture\n' > "$LFS/usr/lib/libstdc++.so.6.0.36"
@@ -39,6 +52,20 @@ grep -Fq 'path=/usr/lib' "$LFS/usr/lib/libstdc++.so.6.0.36-gdb.py" || fail "GDB 
 ! grep -Fq '/usr/lib/../lib64' "$LFS/usr/lib/libstdc++.so.6.0.36-gdb.py" || fail "GDB helper retains the lib64 path."
 [[ ! -e "$LFS/usr/lib64" && ! -L "$LFS/usr/lib64" ]] || fail "Forbidden lib64 directory remains."
 [[ ! -e "$LFS/usr/lib/libstdc++.la" ]] || fail "Libtool archive was not removed."
+
+# Regression: an earlier normalizer run can leave the SONAME link pointing
+# directly at the archived Chapter 5 bootstrap runtime. The Chapter 6
+# versioned ELF object is present in /usr/lib but no newer SONAME link exists.
+STALE="$tmp/stale-soname-lfs"
+mkdir -p "$STALE/usr/lib" "$STALE/usr/lib64"
+printf 'Chapter 5 single-thread bootstrap library\n' > "$STALE/usr/lib/libstdc++.so.6.0.36.arm64-chapter5-runtime"
+ln -s libstdc++.so.6.0.36.arm64-chapter5-runtime "$STALE/usr/lib/libstdc++.so.6"
+ln -s libstdc++.so.6 "$STALE/usr/lib/libstdc++.so"
+printf 'Chapter 6 POSIX gthreads library\n' > "$STALE/usr/lib64/libstdc++.so.6.0.36"
+printf 'GCC runtime fixture\n' > "$STALE/usr/lib/libgcc_s.so.1"
+bash "$HELPER" "$STALE" >/dev/null || fail "Stale Chapter 5 Libstdc++ SONAME link was not repaired."
+[[ -L "$STALE/usr/lib/libstdc++.so.6" && "$(readlink "$STALE/usr/lib/libstdc++.so.6")" == libstdc++.so.6.0.36 ]] || fail "SONAME still points to the archived Chapter 5 runtime."
+[[ "$(cat "$STALE/usr/lib/$(readlink "$STALE/usr/lib/libstdc++.so.6")")" == "Chapter 6 POSIX gthreads library" ]] || fail "SONAME does not resolve to the Chapter 6 runtime."
 
 EMPTY="$tmp/empty-lfs"
 mkdir -p "$EMPTY/usr/lib" "$EMPTY/usr/lib64"

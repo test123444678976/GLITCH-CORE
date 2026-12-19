@@ -42,6 +42,10 @@ grep -q 'validate-graphics-sources.sh' "$FETCHER" || fail "Downloader does not v
 grep -q 'PACKAGE_FILTER="${3:-}"' "$FETCHER" || fail "Downloader does not support per-package source selection."
 grep -q -- '--retry-all-errors' "$FETCHER" || fail "Downloader does not retry transient network failures."
 grep -q 'fallback_url' "$FETCHER" || fail "Downloader does not support a pinned fallback mirror."
+for builder in "$ROOT/scripts/lfs/build-xorgproto.sh" "$ROOT/scripts/lfs/build-libdrm.sh"; do
+  grep -Fq 'read -r name version archive url checksum fallback_url' "$builder" ||
+    fail "Builder does not parse the optional fallback URL: $builder"
+done
 # A fallback mirror is still pinned by checksum and must use the allowlisted HTTPS host.
 printf '%s\n' 'xtrans|1.6.0|xtrans-1.6.0.tar.xz|https://xorg.freedesktop.org/archive/individual/lib/xtrans-1.6.0.tar.xz|faafea166bf2451a173d9d593352940ec6404145c5d1da5c213423ce4d359e92|https://mirrors.nju.edu.cn/gentoo/distfiles/07/xtrans-1.6.0.tar.xz' > "$tmp/fallback.lock"
 bash "$VALIDATOR" "$tmp/fallback.lock" >/dev/null

@@ -11,7 +11,7 @@ fail(){ echo "ERROR: $*" >&2; exit 1; }
 for cmd in tar sha256sum meson ninja; do command -v "$cmd" >/dev/null || fail "Missing tool: $cmd"; done
 bash "$ROOT/scripts/lfs/validate-graphics-sources.sh" "$LOCK"
 entry="$(awk -F'|' '$1=="libdrm"{print; n++} END{if(n!=1)exit 1}' "$LOCK")" || fail "libdrm source pin missing or duplicated."
-IFS='|' read -r name version archive url checksum <<< "$entry"
+IFS='|' read -r name version archive url checksum fallback_url <<< "$entry"
 file="$SOURCES/$archive"
 [[ -f "$file" && ! -L "$file" ]] || fail "Verified libdrm archive missing: $file"
 printf '%s  %s\n' "$checksum" "$file" | sha256sum --check --status || fail "libdrm source checksum mismatch."

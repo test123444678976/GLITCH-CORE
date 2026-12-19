@@ -36,3 +36,8 @@ The previous native ARM64 Glibc 2.44 build completed compilation but `make check
 ## Berkeley DB POSIX mutex probe update — 19 December 2026
 
 The native Berkeley DB builder now passes `-pthread` in CFLAGS and LDFLAGS as well as selecting POSIX mutexes. This ensures configure probes the POSIX 1003.1 mutex API with the required thread compile/link flags. The build remains gated on a real native compile, C put/get/version smoke test and `db_verify`. The current Chapter 8 run did not reach libmd or Berkeley DB because the Glibc test suite reported six failures; those failures are being diagnosed from the preserved test artifact before the Chapter 8 checkpoint is retried.
+
+
+## ARM64 Glibc C++ runtime preflight — 19 December 2026
+
+The preserved Glibc 2.44 test artifact shows four NPTL C++ tests terminating with SIGTRAP and a fifth C++ thread-local test returning 127. Before spending another full Chapter 8 run on the 6,484-test suite, the native ARM64 Glibc builder now records the target GCC thread model and runs a small C++17 probe inside the LFS chroot. The probe exercises std::thread, exception handling and thread_local using the target /usr/lib runtime. It does not suppress or waive any Glibc test; it provides an earlier diagnostic if the Chapter 6 C++ runtime is incomplete.

@@ -74,6 +74,8 @@ target-apt-preflight=scripts/lfs/test-lfs-apt.sh
 
 [implementation-requirements]
 - Build dpkg and APT from upstream source for AArch64 against the LFS target; host-side staging is not target installation.
+- The native APT builder is implemented and has passed source/fixture preflight validation on amd64 and arm64. It builds OpenSSL 3.5.10, LZ4 1.11.1 and the pinned upstream Triehash helper before compiling APT 3.0.4 inside the LFS chroot.
+- The first target milestone is APT CLI validation with an empty sources.list and insecure/unauthenticated packages disabled. It is not a signed-repository release: install a target OpenPGP verifier (sqv or gpgv), sign GLITCH//CORE Release/InRelease metadata, and test update/install/upgrade before enabling a repository.
 - Resolve and pin every source release and checksum before compilation.
 - Integrate package ownership and dependency state with dpkg's database.
 - Generate Packages indexes from the repository's .deb files.

@@ -92,7 +92,7 @@ jobs:
           test -s "$archive"
           tar -tzf "$archive" > "$RUNNER_TEMP/apt-dpkg-checkpoint-list.txt"
           for entry in \
-            lfs/tools/.glitchcore-ch7-chapter-complete \
+            lfs/tools/.glitchcore-chapter7-temporary-tools-complete \
             lfs/tools/.glitchcore-ch8-glibc-complete \
             lfs/tools/.glitchcore-ch8-dpkg-complete \
             lfs/tools/.glitchcore-extra-cmake-complete \

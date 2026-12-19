@@ -26,6 +26,7 @@ grep -Fq 'APT::Architecture "arm64";' "$ARM/etc/apt/apt.conf" || fail "ARM64 tar
 [[ -f "$ARM/var/lib/dpkg/status" ]] || fail "dpkg status database was not initialized."
 [[ -d "$ARM/var/lib/apt/lists/partial" ]] || fail "APT partial-list directory is missing."
 grep -Fq 'Acquire::AllowInsecureRepositories "false";' "$ARM/etc/apt/apt.conf" || fail "APT must reject insecure repositories by default."
+grep -Fq 'APT::Get::AllowUnauthenticated "false";' "$ARM/etc/apt/apt.conf" || fail "APT must reject unauthenticated packages by default."
 if grep -Eq '^[[:space:]]*deb(-src)?[[:space:]]' "$ARM/etc/apt/sources.list"; then fail "An external repository must not be enabled by default."; fi
 
 AMD="$TMP/amd64"

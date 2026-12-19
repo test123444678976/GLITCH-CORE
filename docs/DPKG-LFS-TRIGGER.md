@@ -79,3 +79,8 @@ The first native x86_64 Berkeley DB build reached its configure stage after CMak
 ## Berkeley DB POSIX mutex probe — 19 December 2026
 
 The first retry selected POSIX mutexes but Berkeley DB's configure probe could not detect the POSIX 1003.1 mutex interfaces. The native LFS configure invocation now supplies `-pthread` in both CFLAGS and LDFLAGS, so the feature probe uses the compiler and linker thread semantics required by the POSIX mutex API. The actual build and native database smoke tests remain mandatory. This update retriggers the x86_64 dpkg pipeline.
+
+
+## Berkeley DB pthread library link correction — 19 December 2026
+
+The POSIX mutex configure probe still failed after adding the compiler's `-pthread` mode. Berkeley DB 5.3's installation guidance notes that forcing POSIX mutexes may also require the pthread library on the configure link line. The native LFS builder now explicitly supplies `LIBS=-lpthread` alongside `-pthread` and `--enable-posixmutexes`. The next run will verify whether the final LFS Glibc provides the expected pthread link interface; no database build success is claimed until the native smoke test passes.

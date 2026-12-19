@@ -6,7 +6,7 @@ LOCK="$ROOT/config/lfs-extra-sources.lock"
 fail(){ echo "ERROR: $*" >&2; exit 1; }
 
 bash -n "$BUILDER" || fail "Berkeley DB native LFS builder has invalid Bash syntax."
-grep -Fq 'db_cv_mutex=POSIX/pthreads/private' "$BUILDER" || fail "Berkeley DB must explicitly select the supported POSIX thread-only mutex backend."
+grep -Fq -- '--with-mutex=POSIX/pthreads/private' "$BUILDER" || fail "Berkeley DB must explicitly select the supported POSIX thread-only mutex backend using its documented configure option."
 grep -Fq 'DB_THREAD' "$BUILDER" || fail "Berkeley DB runtime smoke test does not exercise its thread-safe handle mode."
 grep -Fq 'Mutex backend: POSIX pthreads, thread-only (not process-shared)' "$BUILDER" || fail "Berkeley DB build provenance does not disclose the mutex backend limitation."
 entry="$(awk -F'|' '$1=="berkeley-db"{print; n++} END{if(n!=1)exit 1}' "$LOCK")" || fail "Berkeley DB source pin missing or duplicated."

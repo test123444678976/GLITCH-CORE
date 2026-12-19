@@ -31,7 +31,7 @@ for arch in amd64 arm64; do
     printf '#!/bin/sh\nexit 0\n' > "$L/usr/bin/$bin"
     chmod 0755 "$L/usr/bin/$bin"
   done
-  : > "$L/usr/include/zlib.h"
+  printf '/* zlib public API test fixture */\n' > "$L/usr/include/zlib.h"
   : > "$L/usr/lib/libz.so"
   if [[ "$arch" == arm64 ]]; then : > "$L/usr/lib/ld-linux-aarch64.so.1"; else : > "$L/usr/lib/ld-linux-x86-64.so.2"; fi
   cp "$T/$archive" "$L/sources/$archive"

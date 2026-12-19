@@ -30,6 +30,10 @@ on:
       - 'scripts/lfs/test-dpkg-1.23.11-gcc16-fix.sh'
       - 'scripts/lfs/build-lfs-berkeleydb.sh'
       - 'scripts/lfs/test-lfs-berkeleydb.sh'
+      - 'scripts/lfs/build-lfs-openssl.sh'
+      - 'scripts/lfs/test-lfs-openssl.sh'
+      - 'scripts/lfs/build-lfs-lz4.sh'
+      - 'scripts/lfs/test-lfs-lz4.sh'
       - 'scripts/lfs/build-lfs-cmake.sh'
       - 'scripts/lfs/test-lfs-cmake.sh'
       - 'scripts/lfs/test-package-manager*.sh'
@@ -94,6 +98,8 @@ jobs:
           bash scripts/lfs/test-lfs-dpkg.sh
           bash scripts/lfs/test-lfs-cmake.sh
           bash scripts/lfs/test-lfs-berkeleydb.sh
+          bash scripts/lfs/test-lfs-openssl.sh
+          bash scripts/lfs/test-lfs-lz4.sh
           bash scripts/lfs/test-package-manager-config.sh
           bash scripts/lfs/test-graphics-stack.sh
           bash scripts/lfs/test-graphics-target.sh

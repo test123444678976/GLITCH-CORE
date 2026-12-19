@@ -69,3 +69,8 @@ A native x86_64 dpkg attempt restored the libmd rootfs and successfully built Ni
 ## CMake bootstrap OpenSSL host-dependency correction — 19 December 2026
 
 The latest native x86_64 dpkg pipeline restored the verified libmd checkpoint and passed Ninja, Pkgconf and xxHash. CMake 4.5.1 configuration then stopped because the target LFS rootfs does not yet contain OpenSSL development files. The CMake bootstrap is now explicitly configured with `-DCMAKE_USE_OPENSSL=OFF` for this build-tool stage; this does not claim that OpenSSL is present in GLITCH//CORE or remove the requirement to provide TLS support for the eventual APT/repository stack. This documentation update retriggers the native dpkg pipeline.
+
+
+## Berkeley DB 5.3.28 POSIX mutex selection — 19 December 2026
+
+The first native x86_64 Berkeley DB build reached its configure stage after CMake 4.5.1 completed, but Berkeley DB selected the removed UNIX/FCNTL mutex implementation and stopped with an explicit configure error. The native LFS builder now passes the upstream-supported `--enable-posixmutexes` option so Berkeley DB uses the POSIX pthread mutex interface available in the LFS Glibc. This is applied to both x86_64 and ARM64 builders; it does not skip the database build or its native put/get/version and db_verify checks. This documentation update retriggers the x86_64 dpkg pipeline from the verified libmd checkpoint.

@@ -184,7 +184,8 @@ if [[ -x /usr/lib/apt/methods/https ]]; then
 else
   # APT can ship HTTPS support through the common HTTP method; OpenSSL is
   # a required linked dependency, checked below, so do not invent a helper.
-  /usr/bin/ldd /usr/lib/apt/methods/http | /usr/bin/grep -Fq 'libssl.so'
+  http_method_deps="$(/usr/bin/ldd /usr/lib/apt/methods/http)"
+  [[ "$http_method_deps" == *"libssl.so"* ]] || { echo "APT HTTP method is not linked against the required OpenSSL TLS library." >&2; exit 1; }
 fi
 /usr/bin/dpkg-query --admindir=/var/lib/dpkg -W >/dev/null
 echo "GLITCH//CORE native LFS APT 3.0.4 CLI smoke tests: PASSED ($TARGET_ARCH)"

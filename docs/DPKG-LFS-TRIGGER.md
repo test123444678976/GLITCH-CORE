@@ -107,3 +107,8 @@ A previous retry was queued behind an attempt created before the compiler dialec
 ## Berkeley DB target build passed; remove duplicate chroot terminator — 20 December 2026
 
 The latest native x86_64 dpkg run compiled and installed Berkeley DB 5.3.28 inside the LFS rootfs. Its C smoke test passed with `DB_THREAD`, the native put/get/version checks passed, and `db_verify` succeeded. The workflow then failed only after the Berkeley DB builder had completed because a second, stray `CHROOT` line remained after the host-side checkpoint marker/provenance section. That duplicate terminator is removed, and the Berkeley DB regression suite now requires exactly one here-document terminator so this shell error cannot recur. This update retriggers dpkg from the verified libmd checkpoint; the next run should re-build the same database dependency, then continue to dpkg itself.
+
+
+## Retry after Berkeley DB target install succeeded but shell terminator failed — 20 December 2026
+
+The latest native x86_64 LFS run reached the actual Berkeley DB 5.3.28 installation. The shared libraries and utilities installed into the target; the native C smoke test passed with `DB_THREAD`, the put/get/version checks passed, and `db_verify` reported successful verification. The job then exited 127 because the builder had one extra standalone `CHROOT` line after its host-side provenance block. That stray command is removed. The Berkeley DB regression script now also checks the builder has exactly one heredoc terminator, and its own shell syntax was corrected on both architecture branches. This update starts a fresh dpkg build from the verified native libmd checkpoint.

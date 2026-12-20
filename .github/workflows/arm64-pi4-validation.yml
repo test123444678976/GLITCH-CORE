@@ -64,6 +64,10 @@ on:
       - '.github/workflows/arm64-pi4-validation.yml'
   workflow_dispatch:
 
+concurrency:
+  group: glitchcore-arm64-validation-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 

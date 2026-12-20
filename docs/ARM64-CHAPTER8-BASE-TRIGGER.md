@@ -56,3 +56,10 @@ The last native ARM64 attempt restored the successful Chapter 7 checkpoint, buil
 Native ARM64 Chapter 7 run [#50517954385](https://github.com/test123444678976/GLITCH-CORE/actions/runs/50517954385) completed successfully on `feature/arm64-raspberry-pi-4b`. All eight temporary packages passed their native AArch64 verification, and the checkpoint artifact `glitch-core-lfs-toolchain-chapter7-arm64` was uploaded (artifact ID `17322907076`, approximately 4.34 GB). This is the input for the next Chapter 8.3–8.8 native build.
 
 Before spending time on the full Glibc build and test suite, the Chapter 8 restore step now checks that the Chapter 6 POSIX libstdc++ runtime actually exports `_ZTINSt6thread6_StateE` and the `GLIBCXX_3.4.22` version table. This catches any stale Chapter 5 SONAME link immediately after restoring the checkpoint. The workflow retains all Glibc tests; none are skipped or waived. The checkpoint remains an intermediate LFS rootfs, not a bootable Pi image.
+
+
+## Chapter 8 restore preflight: avoid readelf/grep SIGPIPE and execute target C++ runtime — 20 December 2026
+
+The latest Chapter 8 attempt restored and unpacked the published 4.34 GB Chapter 7 artifact, but stopped in the restore-time libstdc++ fast-fail check before any Chapter 8 source build. The check used `readelf | grep -q` under `pipefail`, which can report failure when grep exits early and readelf receives SIGPIPE. The restore check now captures the complete `readelf` outputs before checking for the Chapter 6 POSIX thread-state RTTI symbol and GLIBCXX version namespace, matching the safe validation style already used by the normalizer.
+
+More importantly, the restore step now compiles and executes a native AArch64 C++17 probe inside the restored LFS chroot. It exercises `std::thread`, exception handling and `thread_local` before downloading/building Glibc. A failure is fatal and reports the exact checkpoint stage; no Glibc tests are skipped or waived. This retries Chapter 8 from the verified Chapter 7 artifact `17322907076`.

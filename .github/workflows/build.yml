@@ -10,6 +10,10 @@ on:
   pull_request:
     branches: [ main, feature/mate-desktop ]
 
+concurrency:
+  group: glitchcore-project-build-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 

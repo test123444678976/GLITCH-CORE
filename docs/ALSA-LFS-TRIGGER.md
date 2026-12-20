@@ -1,0 +1,30 @@
+# GLITCH//CORE x86_64 — native Ncurses and ALSA installation
+
+Workflow: `.github/workflows/lfs-extra-alsa-x86_64.yml`
+
+Run this workflow manually from GitHub Actions after a successful native
+x86_64 dpkg LFS workflow has published
+`glitch-core-lfs-chapter8-dpkg-x86_64`. It accepts an optional `dpkg_run_id`;
+when omitted, it selects the latest successful run with the expected workflow
+name, branch, conclusion and non-expired artifact.
+
+The workflow restores the target rootfs, verifies its architecture and
+checkpoint markers, builds Ncurses 6.6 natively inside the LFS chroot, then
+builds ALSA Library 1.2.16.1 and ALSA Utilities 1.2.16. Both libraries and
+utilities are compiled and tested against the target LFS libraries; no
+Ubuntu/Debian binary is copied into the target.
+
+The uploaded artifact is
+`glitch-core-lfs-chapter8-alsa-x86_64`. It is an updated rootfs checkpoint,
+not a bootable ISO and not proof of working audio hardware.
+
+CI verifies the installed headers, shared libraries, terminfo database,
+native C consumer, and utilities such as `aplay`, `arecord`, `amixer`,
+`alsamixer` and `speaker-test`. **Actual playback and recording are not
+tested by the GitHub runner.** HDMI/analog device enumeration and audio
+output/capture must be tested on the physical target before audio is marked
+working.
+
+The workflow deliberately does not install PipeWire or WirePlumber yet.
+Those services should follow successful ALSA device tests and desktop-session
+integration.

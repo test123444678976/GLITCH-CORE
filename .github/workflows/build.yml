@@ -68,6 +68,7 @@ jobs:
           bash scripts/lfs/test-lfs-openssl.sh
           bash scripts/lfs/test-lfs-lz4.sh
           bash scripts/lfs/test-lfs-apt.sh
+          bash scripts/lfs/test-lfs-alsa.sh
 
       - name: Validate GLITCH application SDK
         run: |

@@ -4,7 +4,7 @@ set -Eeuo pipefail
 W="$(realpath -e "$1")"; A="$2"; U="$3"; G="$4"; L="$W/lfs"
 MARKER="${5:-.glitchcore-ch8-man-pages-complete}"
 [[ "$A" == /* && "$U" =~ ^[0-9]+$ && "$G" =~ ^[0-9]+$ ]] || exit 2
-[[ "$MARKER" =~ ^\.glitchcore-ch8-[a-z0-9-]+-complete$ ]] || { echo "Unsafe Chapter 8 marker" >&2; exit 2; }
+[[ "$MARKER" =~ ^\.glitchcore-(ch8|extra)-[a-z0-9-]+-complete$ ]] || { echo "Unsafe Chapter 8/extra marker" >&2; exit 2; }
 [[ -f "$L/tools/.glitchcore-chapter7-temporary-tools-complete" && -f "$L/tools/.glitchcore-ch8-man-pages-complete" && -f "$L/tools/$MARKER" && -s "$L/CHAPTER-8-BUILD-INFO.txt" ]] || { echo "Chapter 7/8 gates missing" >&2; exit 1; }
 P="$(realpath -e "$(dirname "$A")")"; A="$P/$(basename "$A")"; [[ ! -e "$A" ]] || exit 1
 FILES=(LFS-VERSION lfs/sources lfs/tools lfs/usr lfs/bin lfs/lib lfs/sbin lfs/lib64 lfs/etc lfs/var lfs/home lfs/root lfs/tmp lfs/run lfs/dev lfs/proc lfs/sys lfs/boot lfs/mnt lfs/opt lfs/srv lfs/media lfs/CHAPTER-6-BUILD-INFO.txt lfs/CHAPTER-7-CHROOT-PREP-INFO.txt lfs/CHAPTER-7-BUILD-INFO.txt lfs/CHAPTER-8-BUILD-INFO.txt)

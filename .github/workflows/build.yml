@@ -74,6 +74,7 @@ jobs:
           bash scripts/lfs/test-lfs-apt.sh
           bash scripts/lfs/test-lfs-alsa.sh
           bash scripts/lfs/test-lfs-ncurses.sh
+          bash scripts/lfs/test-verify-audio-hardware.sh
 
       - name: Validate GLITCH application SDK
         run: |

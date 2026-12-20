@@ -21,7 +21,7 @@ EOF
 chmod 0755 "$tmp/bin/readelf"
 export PATH="$tmp/bin:$PATH"
 LFS="$tmp/lfs"
-mkdir -p "$LFS/usr/lib" "$LFS/usr/lib64"
+mkdir -p "$LFS/sources" "$LFS/usr/lib" "$LFS/usr/lib64"
 printf 'canonical shared library fixture\n' > "$LFS/usr/lib/libstdc++.so.6.0.36"
 printf 'secondary shared library fixture\n' > "$LFS/usr/lib64/libstdc++.so.6.0.36"
 ln -s libstdc++.so.6.0.36 "$LFS/usr/lib64/libstdc++.so.6"
@@ -60,7 +60,7 @@ grep -Fq 'path=/usr/lib' "$LFS/usr/lib/libstdc++.so.6.0.36-gdb.py" || fail "GDB 
 # directly at the archived Chapter 5 bootstrap runtime. The Chapter 6
 # versioned ELF object is present in /usr/lib but no newer SONAME link exists.
 STALE="$tmp/stale-soname-lfs"
-mkdir -p "$STALE/usr/lib" "$STALE/usr/lib64"
+mkdir -p "$STALE/sources" "$STALE/usr/lib" "$STALE/usr/lib64"
 printf 'Chapter 5 single-thread bootstrap library\n' > "$STALE/sources/arm64-runtime-backups/libstdc++.so.6.0.36.arm64-chapter5-runtime"
 ln -s libstdc++.so.6.0.36.arm64-chapter5-runtime "$STALE/usr/lib/libstdc++.so.6"
 ln -s libstdc++.so.6 "$STALE/usr/lib/libstdc++.so"
@@ -72,19 +72,19 @@ bash "$HELPER" "$STALE" >/dev/null || fail "Stale Chapter 5 Libstdc++ SONAME lin
 [[ "$(cat "$STALE/usr/lib/$(readlink "$STALE/usr/lib/libstdc++.so.6")")" == "Chapter 6 POSIX gthreads library" ]] || fail "SONAME does not resolve to the Chapter 6 runtime."
 
 EMPTY="$tmp/empty-lfs"
-mkdir -p "$EMPTY/usr/lib" "$EMPTY/usr/lib64"
+mkdir -p "$EMPTY/sources" "$EMPTY/usr/lib" "$EMPTY/usr/lib64"
 printf 'shared library fixture\n' > "$EMPTY/usr/lib/libstdc++.so.6"
 printf 'GCC runtime fixture\n' > "$EMPTY/usr/lib/libgcc_s.so.1"
 bash "$HELPER" "$EMPTY" >/dev/null || fail "An empty /usr/lib64 directory was not safely removed."
 [[ ! -e "$EMPTY/usr/lib64" && ! -L "$EMPTY/usr/lib64" ]] || fail "Empty /usr/lib64 directory remains."
 
 BAD="$tmp/bad-lfs"
-mkdir -p "$BAD/usr/lib" "$BAD/usr/lib64"
+mkdir -p "$BAD/sources" "$BAD/usr/lib" "$BAD/usr/lib64"
 printf 'unexpected\n' > "$BAD/usr/lib64/README"
 if bash "$HELPER" "$BAD" >/dev/null 2>&1; then fail "Unexpected /usr/lib64 content was silently accepted."; fi
 
 COLLISION="$tmp/collision-lfs"
-mkdir -p "$COLLISION/usr/lib" "$COLLISION/usr/lib64"
+mkdir -p "$COLLISION/sources" "$COLLISION/usr/lib" "$COLLISION/usr/lib64"
 printf 'different target static library\n' > "$COLLISION/usr/lib/libstdc++.a"
 printf 'incoming static library\n' > "$COLLISION/usr/lib64/libstdc++.a"
 printf 'shared library fixture\n' > "$COLLISION/usr/lib/libstdc++.so.6"
@@ -94,7 +94,7 @@ bash "$HELPER" "$COLLISION" >/dev/null || fail "A secondary static archive was n
 [[ "$(cat "$COLLISION/sources/arm64-runtime-backups/libstdc++.a.arm64-lib64-duplicate")" == "incoming static library" ]] || fail "Non-identical secondary archive was not preserved."
 
 COLLISION_SO="$tmp/collision-so-lfs"
-mkdir -p "$COLLISION_SO/usr/lib" "$COLLISION_SO/usr/lib64"
+mkdir -p "$COLLISION_SO/sources" "$COLLISION_SO/usr/lib" "$COLLISION_SO/usr/lib64"
 printf 'canonical shared library\n' > "$COLLISION_SO/usr/lib/libstdc++.so.6"
 printf 'GCC runtime fixture\n' > "$COLLISION_SO/usr/lib/libgcc_s.so.1"
 printf 'different shared library\n' > "$COLLISION_SO/usr/lib64/libstdc++.so.6"
@@ -102,7 +102,7 @@ bash "$HELPER" "$COLLISION_SO" >/dev/null || fail "A secondary versioned GCC sha
 [[ "$(cat "$COLLISION_SO/usr/lib/libstdc++.so.6")" == "different shared library" ]] || fail "Chapter 6 shared-library runtime was not promoted."
 [[ "$(cat "$COLLISION_SO/sources/arm64-runtime-backups/libstdc++.so.6.arm64-chapter5-runtime")" == "canonical shared library" ]] || fail "Chapter 5 shared-library runtime was not preserved as a backup."
 COLLISION_GDB="$tmp/collision-gdb-lfs"
-mkdir -p "$COLLISION_GDB/usr/lib" "$COLLISION_GDB/usr/lib64"
+mkdir -p "$COLLISION_GDB/sources" "$COLLISION_GDB/usr/lib" "$COLLISION_GDB/usr/lib64"
 printf '%s\n' 'canonical gdb helper path=/usr/lib' > "$COLLISION_GDB/usr/lib/libstdc++.so.6.0.36-gdb.py"
 printf '%s\n' 'secondary gdb helper path=/usr/lib/../lib64' > "$COLLISION_GDB/usr/lib64/libstdc++.so.6.0.36-gdb.py"
 printf 'shared library fixture\\n' > "$COLLISION_GDB/usr/lib64/libstdc++.so.6.0.36"

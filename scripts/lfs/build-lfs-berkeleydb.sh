@@ -127,8 +127,8 @@ cd build_unix
 # Berkeley DB 5.3 relies on legacy unspecified-parameter callback types.
 # GCC 15+ defaults to GNU C23, where empty parameter lists mean no arguments
 # and make these old callback assignments incompatible. Pin only this legacy
-# dependency to GNU C14; keep the rest of the LFS toolchain at its own default.
-CFLAGS="${CFLAGS:-} -std=gnu14 -pthread" LDFLAGS="${LDFLAGS:-} -pthread" LIBS="${LIBS:-} -lpthread" \
+# dependency to GNU C17; keep the rest of the LFS toolchain at its own default.
+CFLAGS="${CFLAGS:-} -std=gnu17 -pthread" LDFLAGS="${LDFLAGS:-} -pthread" LIBS="${LIBS:-} -lpthread" \
 ../dist/configure --prefix=/usr --libdir=/usr/lib \
   --enable-shared --disable-static --enable-compat185 --enable-dbm --enable-cxx \
   --enable-posixmutexes --with-mutex=POSIX/pthreads/private

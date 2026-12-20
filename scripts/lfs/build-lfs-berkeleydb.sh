@@ -128,10 +128,29 @@ cd build_unix
 # GCC 15+ defaults to GNU C23, where empty parameter lists mean no arguments
 # and make these old callback assignments incompatible. Pin only this legacy
 # dependency to GNU C14; keep the rest of the LFS toolchain at its own default.
-CFLAGS="${CFLAGS:-} -std=gnu14 -pthread" LDFLAGS="${LDFLAGS:-} -pthread" LIBS="${LIBS:-} -lpthread" \
-../dist/configure --prefix=/usr --libdir=/usr/lib \
-  --enable-shared --disable-static --enable-compat185 --enable-dbm --enable-cxx \
-  --enable-posixmutexes --with-mutex=POSIX/pthreads/private
+# Verify the target GCC executable and linker before entering the upstream
+# configure probes. Do not rely on a possibly stale /usr/bin/cc alternative.
+cat > /sources/.glitchcore-bdb-compiler-smoke.c <<'EOF'
+#include <pthread.h>
+int main(void)
+{
+    pthread_t thread;
+    return pthread_create(&thread, 0, (void *(*)(void *))0, 0) == 0 ? 1 : 0;
+}
+EOF
+/usr/bin/gcc -std=gnu14 -pthread /sources/.glitchcore-bdb-compiler-smoke.c -o /sources/.glitchcore-bdb-compiler-smoke
+test -x /sources/.glitchcore-bdb-compiler-smoke
+/sources/.glitchcore-bdb-compiler-smoke
+rm -f /sources/.glitchcore-bdb-compiler-smoke.c /sources/.glitchcore-bdb-compiler-smoke
+
+if ! CC=/usr/bin/gcc CFLAGS="${CFLAGS:-} -std=gnu14 -pthread" LDFLAGS="${LDFLAGS:-} -pthread" LIBS="${LIBS:-} -lpthread" \
+  ../dist/configure --prefix=/usr --libdir=/usr/lib \
+    --enable-shared --disable-static --enable-compat185 --enable-dbm --enable-cxx \
+    --enable-posixmutexes --with-mutex=POSIX/pthreads/private; then
+  echo "Berkeley DB configure failed; complete config.log follows:" >&2
+  if [[ -s config.log ]]; then cat config.log >&2; else echo "config.log was not created." >&2; fi
+  exit 1
+fi
 make -j"$JOBS"
 make docdir=/usr/share/doc/db-5.3.28 install
 

@@ -57,3 +57,13 @@ the complete install path has been tested.
 4. Working display, input, network and audio on the actual target.
 5. A tested installer or documented manual deployment procedure.
 6. Reproducible final image, checksum and rollback/recovery instructions.
+
+ 
+## CI progress snapshot — 20 December 2026, 20:22 UTC
+
+- Successful x86_64 integration/staging workflow: [run #50674981253](https://github.com/test123444678976/GLITCH-CORE/actions/runs/50674981253).
+- Native host-side dpkg 1.23.11 and APT 3.0.4 compiled, smoke-tested, audited and uploaded as `glitch-core-native-dpkg-apt-x86_64`. This remains a staging artifact; it is not proof of installation inside the LFS rootfs.
+- Pinned `libdrm`, `xorgproto` and `xtrans` builds completed, and the combined bootstrap component bundle was uploaded.
+- MATE, graphics manifests, SDK, package-manager and shell validation all passed in that run.
+- Native x86_64 LFS dpkg installation is being retried from the verified libmd checkpoint in [run #50675016381](https://github.com/test123444678976/GLITCH-CORE/actions/runs/50675016381). At this snapshot, checkpoint restoration is still in progress; Berkeley DB, dpkg installation and the new final checkpoint are not yet confirmed.
+- The main branch was not changed by this work.

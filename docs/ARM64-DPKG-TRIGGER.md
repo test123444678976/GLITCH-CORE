@@ -10,3 +10,8 @@ The artifact `glitch-core-lfs-chapter8-dpkg-arm64` is published only after the n
 ## Native xxHash dependency added — 18 December 2026
 
 The dpkg rootfs workflow now also installs xxHash 0.8.4 natively inside the target LFS chroot, after Ninja/Pkgconf and before dpkg. It verifies the pinned SHA-256, builds the target library and `xxhsum`, links and runs a native C consumer, and requires the completion marker in the final dpkg checkpoint. This prepares another mandatory APT 3.0.4 dependency; it does not mean APT itself is installed yet.
+
+
+## Berkeley DB 5.3 native build and heredoc cleanup — 20 December 2026
+
+The common Berkeley DB 5.3.28 native builder now completes its GNU C17 compilation and pthread setup with one explicit target compiler. Its rootfs C test uses `DB_THREAD`, then verifies the database with `db_verify`. The x86_64 run proved those steps pass; its final shell failure was caused by a duplicate standalone `CHROOT` line after the host-side provenance block. The same duplicate line was present in the ARM64 copy and has now been removed here as well. The Berkeley DB test script checks for exactly one heredoc terminator, so both architecture branches detect this class of shell error before the expensive build.

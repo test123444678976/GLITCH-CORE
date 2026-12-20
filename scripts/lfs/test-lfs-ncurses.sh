@@ -20,7 +20,7 @@ for arch in amd64 arm64; do
   L="$T/$arch"
   mkdir -p "$L"/{sources,tools,usr/bin,usr/lib,usr/include,dev,proc,sys,run}
   touch "$L/tools/.glitchcore-chapter7-temporary-tools-complete" "$L/tools/.glitchcore-ch8-glibc-complete"
-  for bin in bash gcc g++ make gawk env cp sed tar; do
+  for bin in bash gcc g++ make gawk env cp sed tar pkgconf; do
     printf '#!/bin/sh\nexit 0\n' > "$L/usr/bin/$bin"
     chmod 0755 "$L/usr/bin/$bin"
   done

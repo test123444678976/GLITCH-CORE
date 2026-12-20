@@ -67,3 +67,8 @@ the complete install path has been tested.
 - MATE, graphics manifests, SDK, package-manager and shell validation all passed in that run.
 - Native x86_64 LFS dpkg installation is being retried from the verified libmd checkpoint in [run #50675016381](https://github.com/test123444678976/GLITCH-CORE/actions/runs/50675016381). At this snapshot, checkpoint restoration is still in progress; Berkeley DB, dpkg installation and the new final checkpoint are not yet confirmed.
 - The main branch was not changed by this work.
+
+
+## Native x86_64 dpkg pipeline update — 20 December 2026, 20:25 UTC
+
+Run [#50675016381](https://github.com/test123444678976/GLITCH-CORE/actions/runs/50675016381) successfully restored and verified the native libmd LFS checkpoint. Native in-rootfs builds and checks for Ninja 1.13.2, Pkgconf 3.0.5 and xxHash 0.8.4 completed. CMake 4.5.1 is currently building; Berkeley DB 5.3.28 and dpkg 1.23.11 remain queued behind it. The dpkg artifact is not yet published.

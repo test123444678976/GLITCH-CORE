@@ -173,4 +173,3 @@ install -d -m 0755 "$TARGET/usr/share/glitch-core/build-info"
 } > "$TARGET/usr/share/glitch-core/build-info/ncurses-6.6.txt"
 touch "$TARGET/tools/$MARKER"
 echo "LFS Ncurses 6.6: PASSED (target=$TARGET_ARCH)"
-CHROOT

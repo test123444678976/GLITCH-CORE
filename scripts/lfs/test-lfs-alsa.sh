@@ -43,24 +43,35 @@ grep -Fxq 'alsa-utils-1.2.16/configure' "$T/alsa-utils-list.txt" || fail "ALSA U
 
 for arch in amd64 arm64; do
   L="$T/$arch"
-  mkdir -p "$L"/{sources,tools,usr/bin,usr/lib,usr/include/alsa,usr/include/ncursesw,usr/share/dpkg,dev,proc,sys,run}
-  touch "$L/tools/.glitchcore-chapter7-temporary-tools-complete" "$L/tools/.glitchcore-ch8-glibc-complete"
-  touch "$L/tools/.glitchcore-extra-alsa-lib-complete" "$L/tools/.glitchcore-ch8-pkgconf-complete"
+  mkdir -p "$L"/{sources,tools,usr/bin,usr/lib,usr/include/ncursesw,usr/share/dpkg,dev,proc,sys,run}
+  touch "$L/tools/.glitchcore-chapter7-temporary-tools-complete" "$L/tools/.glitchcore-ch8-glibc-complete" "$L/tools/.glitchcore-ch8-pkgconf-complete"
   for bin in bash gcc make env pkgconf; do
     printf '#!/bin/sh\nexit 0\n' > "$L/usr/bin/$bin"
     chmod 0755 "$L/usr/bin/$bin"
   done
-  printf '/* ALSA header fixture */\n' > "$L/usr/include/alsa/asoundlib.h"
   printf '/* ncurses header fixture */\n' > "$L/usr/include/ncursesw/curses.h"
-  : > "$L/usr/lib/libasound.so"
-  : > "$L/usr/lib/libatopology.so"
   : > "$L/usr/lib/libncursesw.so"
-  : > "$L/usr/lib/ld-linux-aarch64.so.1"
+  if [[ "$arch" == arm64 ]]; then
+    : > "$L/usr/lib/ld-linux-aarch64.so.1"
+  else
+    : > "$L/usr/lib/ld-linux-x86-64.so.2"
+  fi
   cp "$T/$LIB_ARCHIVE" "$L/sources/$LIB_ARCHIVE"
   cp "$T/$UTILS_ARCHIVE" "$L/sources/$UTILS_ARCHIVE"
 
-  bash "$BUILDER" --check-only "$L" >/dev/null || fail "Valid $arch ALSA full preflight rejected."
+  # A clean "all" target must be preflightable before ALSA Library is installed.
+  bash "$BUILDER" --check-only "$L" >/dev/null || fail "Valid $arch clean ALSA full preflight rejected."
   bash "$BUILDER" --lib-only --check-only "$L" >/dev/null || fail "Valid $arch ALSA Library preflight rejected."
+  if bash "$BUILDER" --utils-only --check-only "$L" >/dev/null 2>&1; then
+    fail "ALSA Utilities accepted a rootfs without the ALSA Library marker."
+  fi
+
+  # Simulate the successful ALSA Library stage before validating Utilities.
+  touch "$L/tools/.glitchcore-extra-alsa-lib-complete"
+  mkdir -p "$L/usr/include/alsa"
+  printf '/* ALSA header fixture */\n' > "$L/usr/include/alsa/asoundlib.h"
+  : > "$L/usr/lib/libasound.so"
+  : > "$L/usr/lib/libatopology.so"
   bash "$BUILDER" --utils-only --check-only "$L" >/dev/null || fail "Valid $arch ALSA Utilities preflight rejected."
   JOBS=3 bash "$BUILDER" --check-only "$L" >/dev/null || fail "ALSA JOBS override rejected for $arch."
   [[ ! -e "$L/tools/.glitchcore-extra-alsa-utils-complete" ]] || fail "Check-only wrote ALSA Utilities marker."
@@ -83,6 +94,11 @@ if bash "$BUILDER" --utils-only --check-only "$MISSING_LIB" >/dev/null 2>&1; the
 
 MISSING_NCURSES="$T/missing-ncurses"
 cp -a "$T/amd64" "$MISSING_NCURSES"
+touch "$MISSING_NCURSES/tools/.glitchcore-extra-alsa-lib-complete"
+mkdir -p "$MISSING_NCURSES/usr/include/alsa"
+printf '/* ALSA header fixture */\n' > "$MISSING_NCURSES/usr/include/alsa/asoundlib.h"
+: > "$MISSING_NCURSES/usr/lib/libasound.so"
+: > "$MISSING_NCURSES/usr/lib/libatopology.so"
 rm "$MISSING_NCURSES/usr/lib/libncursesw.so"
 if bash "$BUILDER" --utils-only --check-only "$MISSING_NCURSES" >/dev/null 2>&1; then fail "Missing ncursesw library was accepted."; fi
 

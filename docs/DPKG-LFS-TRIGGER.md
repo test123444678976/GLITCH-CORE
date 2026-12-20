@@ -117,3 +117,10 @@ The latest native x86_64 LFS run reached the actual Berkeley DB 5.3.28 installat
 ## Berkeley DB preflight test deduplication — 20 December 2026
 
 The native Berkeley DB target build itself passed (GNU C17, POSIX pthreads, DB_THREAD put/get/version test and db_verify). The subsequent regression run exposed a duplicate tail block in `test-lfs-berkeleydb.sh`: the intended single-CHROOT guard was present near the top, but an incomplete repeated copy had been appended after the final test summary. The duplicate tail is removed; the script now ends immediately after its success summary while retaining all intended source-pin, compiler-dialect, target-preflight and single-heredoc checks. This update retriggers the native x86_64 dpkg workflow and the project validation on the corrected branch.
+
+
+## dpkg installed successfully; make final rootfs verification diagnostic — 20 December 2026
+
+Native x86_64 run [#50675016381](https://github.com/test123444678976/GLITCH-CORE/actions/runs/50675016381) reached the end of `build-lfs-dpkg.sh`: dpkg 1.23.11 compiled and installed inside the LFS rootfs, initialized `/var/lib/dpkg/status`, reported architecture `amd64`, and the builder wrote its completion marker. The following workflow verification step failed with exit code 1 but did not print which assertion was false. It did not reach checkpoint packaging or artifact upload.
+
+The verification step now reports each marker, executable, library, architecture and build-info check independently. The CMake version check captures output before matching it, avoiding a fragile pipe under `pipefail`. On failure the step prints the exact dpkg provenance file. This update reruns the native workflow from the verified libmd checkpoint; the compiler, CMake and Berkeley DB builds still need to pass again before a successful dpkg checkpoint is published.

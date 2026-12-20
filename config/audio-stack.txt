@@ -1,0 +1,38 @@
+# GLITCH//CORE audio integration plan
+# Inventory only: not a pinned source lock and not proof of installation.
+
+[kernel-and-device]
+# Select drivers from the exact LFS kernel configuration and actual hardware.
+# x86_64: HD-audio/SOF or platform codec as applicable.
+# Raspberry Pi 4B: BCM2711/HDMI/audio codec support, verified on the board.
+# Do not assume one kernel module works on every machine.
+
+[alsa-base]
+alsa-lib
+alsa-utils
+alsa-ucm-conf
+alsa-topology-conf
+
+[desktop-audio-service]
+pipewire
+wireplumber
+pipewire-pulse
+
+[desktop-integration]
+# x86_64 MATE: verify mate-media and the panel volume control against
+# PipeWire's PulseAudio-compatible socket.
+# ARM64 LXQt: verify the selected LXQt mixer applet against the same socket.
+
+[validation-gates]
+- Verify kernel sound devices are enumerated on the physical target.
+- Verify aplay -l and arecord -l enumerate expected devices.
+- Verify playback and capture on HDMI and/or the target's analog codec.
+- Verify pipewire and wireplumber start under the target user's systemd session.
+- Verify pipewire-pulse compatibility and desktop volume control.
+- Keep ALSA utilities available as a diagnostic/fallback layer.
+- Do not claim audio works from package presence alone.
+
+[resource-policy]
+- Build ALSA first; add PipeWire only after the target ALSA devices work.
+- Keep Bluetooth audio and optional audio effects out of the first image.
+- Measure idle memory and service startup cost on the Raspberry Pi 4B 2 GiB target.

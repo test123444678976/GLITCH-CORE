@@ -19,7 +19,8 @@ permissions:
   contents: read
 concurrency:
   group: glitchcore-lfs-dpkg-x86_64
-  cancel-in-progress: false
+  # Newer compatibility fixes supersede obsolete native dpkg attempts.
+  cancel-in-progress: true
 jobs:
   build-dpkg:
     name: Restore native libmd rootfs and build dpkg 1.23.11 inside LFS

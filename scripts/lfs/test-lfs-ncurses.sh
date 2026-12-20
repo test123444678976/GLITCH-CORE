@@ -50,4 +50,3 @@ ln -s /tmp "$UNSAFE/usr/lib"
 if bash "$BUILDER" --check-only "$UNSAFE" >/dev/null 2>&1; then fail "Symlinked /usr/lib was accepted."; fi
 if bash "$BUILDER" --check-only / >/dev/null 2>&1; then fail "Host root was accepted."; fi
 echo "Native LFS Ncurses 6.6 preflight tests (amd64 + arm64): OK"
-CHROOT

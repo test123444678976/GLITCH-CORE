@@ -97,3 +97,8 @@ The latest native x86_64 dpkg run completed Ninja, Pkgconf and xxHash and got pa
 ## Berkeley DB compiler probe and configure diagnostics — 20 December 2026
 
 The latest native x86_64 dpkg retry built Ninja, Pkgconf, xxHash and CMake successfully. Berkeley DB 5.3.28 reached its configure step with the documented private POSIX pthread mutex backend and GNU C17 compatibility mode, but the configure script could not create its first test executable. The builder now forces the target compiler to `/usr/bin/gcc`, compiles and executes a small native pthread create/join program before configure, and prints the complete Berkeley DB `config.log` if configure still fails. This separates a target compiler/linker problem from Berkeley DB's own probes and preserves the exact failure evidence. It does not weaken compiler checks or bypass the Berkeley DB put/get and `db_verify` tests. This update retriggers the native dpkg workflow from the verified libmd checkpoint.
+
+
+## Supersede pre-GNU17 native dpkg attempts — 20 December 2026
+
+A previous retry was queued behind an attempt created before the compiler dialect correction. The x86_64 native dpkg workflow now allows the newest attempt to supersede older runs in the same concurrency group, preventing a known-obsolete Berkeley DB C23/GNU14 configuration from delaying the corrected GNU C17 build. The current target build still starts from the verified native libmd checkpoint and retains all native build and runtime tests.

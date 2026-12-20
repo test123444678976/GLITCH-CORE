@@ -6,6 +6,9 @@ LOCK="$ROOT/config/lfs-extra-sources.lock"
 fail(){ echo "ERROR: $*" >&2; exit 1; }
 
 bash -n "$BUILDER" || fail "Native LFS ALSA builder has invalid Bash syntax."
+PACKAGER="$ROOT/scripts/lfs/package-chapter8-checkpoint.sh"
+bash -n "$PACKAGER" || fail "Chapter 8 checkpoint packager has invalid Bash syntax."
+grep -Fq 'ch8|extra' "$PACKAGER" || fail "Chapter 8 checkpoint packager must accept validated extra-package markers."
 read_pin(){
   local wanted="$1" version="$2" archive="$3" sha="$4" line
   line="$(awk -F'|' -v wanted="$wanted" '$1==wanted{print; n++} END{if(n!=1)exit 1}' "$LOCK")" || fail "ALSA source pin missing or duplicated: $wanted"

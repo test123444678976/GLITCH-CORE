@@ -102,7 +102,7 @@ jobs:
             lfs/var/lib/dpkg/status; do
             grep -Fxq "$entry" "$RUNNER_TEMP/apt-dpkg-checkpoint-list.txt"
           done
-          tar -xzf "$archive" -C work-lfs
+          tar --use-compress-program="pigz -d" -xf "$archive" -C work-lfs
           test -s "$LFS/usr/lib/ld-linux-x86-64.so.2"
           test -x "$LFS/usr/bin/dpkg"
           test -x "$LFS/usr/bin/cmake"
@@ -111,7 +111,7 @@ jobs:
       - name: Install native LFS chroot orchestration dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential binutils curl xz-utils git
+          sudo apt-get install -y build-essential binutils curl xz-utils git pigz
 
       - name: Download and verify pinned OpenSSL 3.5.10 source
         run: |

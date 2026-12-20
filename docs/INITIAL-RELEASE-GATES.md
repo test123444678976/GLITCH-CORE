@@ -1,0 +1,59 @@
+# GLITCH//CORE — initial desktop, audio and installer release gates
+
+This plan is shared by the x86_64/MATE and ARM64/Raspberry Pi 4B/LXQt
+development tracks. It does not mark unbuilt components as complete.
+
+## Audio
+
+The current manifests identify audio as a hardware requirement, but no
+native LFS audio package build or physical playback/capture test is complete.
+
+The staged plan is in `config/audio-stack.txt`:
+1. Configure the kernel's hardware-specific sound drivers.
+2. Build ALSA userspace and utilities first.
+3. Validate playback and capture on the actual device.
+4. Add PipeWire, WirePlumber and the PulseAudio compatibility service.
+5. Validate desktop volume controls and session startup.
+
+Do not infer HDMI, analog or Bluetooth audio support from package installation
+alone. On the 2 GiB Pi, measure service memory before enabling optional audio
+features.
+
+## Graphical desktop
+
+- x86_64: complete the native LFS base and package manager, then build the
+  pinned Xorg/Mesa dependency closure, test `startx`, then install MATE.
+- ARM64: complete Chapter 8 and native dpkg/APT, boot a console on the Pi,
+  validate the BCM2711 display/input/DRM path, then build Qt and LXQt.
+- Keep the display manager after a working manual X session.
+
+The existing MATE and LXQt inventories are planning manifests, not installed
+desktop environments. The existing xorgproto, xtrans and libdrm CI outputs
+are staging artifacts, not merged into either target rootfs.
+
+## Installer
+
+**Calamares is not implemented yet.** It is a later release milestone, not a
+dependency of the LFS base or APT.
+
+Before adding it, the project needs:
+- A reproducible live/install environment and a tested boot path.
+- A complete, pinned Qt/Python/CMake/Boost/KPMcore dependency closure.
+- A partition/filesystem plan with explicit target-disk confirmation.
+- Reliable fstab, initramfs, kernel/firmware and GRUB installation.
+- A failure-safe install log, validation before reboot and a recovery path.
+- End-to-end tests in a VM before any physical-device installation.
+
+Until those gates pass, use a documented manual installation/recovery route
+for development images. Do not label an image Calamares-installable before
+the complete install path has been tested.
+
+## Release blockers common to both architectures
+
+1. Final LFS userspace and a reproducible rootfs checkpoint.
+2. dpkg and APT installed and tested inside that target rootfs.
+3. A native OpenPGP verifier, GLITCH//CORE repository key and signed Release
+   metadata, followed by update/install/upgrade/remove tests.
+4. Working display, input, network and audio on the actual target.
+5. A tested installer or documented manual deployment procedure.
+6. Reproducible final image, checksum and rollback/recovery instructions.

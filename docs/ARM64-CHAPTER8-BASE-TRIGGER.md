@@ -50,3 +50,9 @@ The Chapter 8 failure-diagnostics artifact now also includes the target GCC thre
 ## Inspect the exact target C++ runtime — 19 December 2026
 
 The last native ARM64 attempt restored the successful Chapter 7 checkpoint, built Man-pages and IANA-etc, and stopped at the C++ thread/exception preflight because the dynamic loader reported an unversioned /usr/lib/libstdc++.so.6 and could not resolve the thread-state RTTI symbol. The Glibc builder now records the resolved library path, ELF header, full symbol-version table, the thread-state dynamic symbol, and the GCC runtime search paths in glibc-2.44-cxx-runtime-inspection.txt. The file is added to the failure-diagnostics artifact. This update reruns Chapter 8 from the verified Chapter 7 checkpoint; it does not bypass the C++ preflight or waive any Glibc tests.
+
+## Verified corrected ARM64 Chapter 7 checkpoint — 20 December 2026
+
+Native ARM64 Chapter 7 run [#50517954385](https://github.com/test123444678976/GLITCH-CORE/actions/runs/50517954385) completed successfully on `feature/arm64-raspberry-pi-4b`. All eight temporary packages passed their native AArch64 verification, and the checkpoint artifact `glitch-core-lfs-toolchain-chapter7-arm64` was uploaded (artifact ID `17322907076`, approximately 4.34 GB). This is the input for the next Chapter 8.3–8.8 native build.
+
+Before spending time on the full Glibc build and test suite, the Chapter 8 restore step now checks that the Chapter 6 POSIX libstdc++ runtime actually exports `_ZTINSt6thread6_StateE` and the `GLIBCXX_3.4.22` version table. This catches any stale Chapter 5 SONAME link immediately after restoring the checkpoint. The workflow retains all Glibc tests; none are skipped or waived. The checkpoint remains an intermediate LFS rootfs, not a bootable Pi image.

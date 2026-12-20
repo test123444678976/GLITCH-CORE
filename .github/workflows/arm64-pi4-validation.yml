@@ -38,6 +38,8 @@ on:
       - 'scripts/lfs/test-lfs-apt.sh'
       - 'scripts/lfs/build-lfs-alsa.sh'
       - 'scripts/lfs/test-lfs-alsa.sh'
+      - 'scripts/lfs/build-lfs-ncurses.sh'
+      - 'scripts/lfs/test-lfs-ncurses.sh'
       - 'config/audio-stack.txt'
       - 'scripts/lfs/build-lfs-cmake.sh'
       - 'scripts/lfs/test-lfs-cmake.sh'
@@ -94,6 +96,8 @@ jobs:
           bash -n scripts/lfs/build-lfs-berkeleydb.sh
           bash -n scripts/lfs/build-lfs-alsa.sh
           bash -n scripts/lfs/test-lfs-alsa.sh
+          bash -n scripts/lfs/build-lfs-ncurses.sh
+          bash -n scripts/lfs/test-lfs-ncurses.sh
           bash -n scripts/lfs/test-lfs-berkeleydb.sh
           bash -n scripts/lfs/test-arm64-toolchain-chapter6.sh
       - name: Validate target manifest and safety gates
@@ -113,6 +117,7 @@ jobs:
           bash scripts/lfs/test-lfs-lz4.sh
           bash scripts/lfs/test-lfs-apt.sh
           bash scripts/lfs/test-lfs-alsa.sh
+          bash scripts/lfs/test-lfs-ncurses.sh
           bash scripts/lfs/test-package-manager-config.sh
           bash scripts/lfs/test-graphics-stack.sh
           bash scripts/lfs/test-graphics-target.sh

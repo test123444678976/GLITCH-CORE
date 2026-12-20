@@ -63,3 +63,10 @@ Before spending time on the full Glibc build and test suite, the Chapter 8 resto
 The latest Chapter 8 attempt restored and unpacked the published 4.34 GB Chapter 7 artifact, but stopped in the restore-time libstdc++ fast-fail check before any Chapter 8 source build. The check used `readelf | grep -q` under `pipefail`, which can report failure when grep exits early and readelf receives SIGPIPE. The restore check now captures the complete `readelf` outputs before checking for the Chapter 6 POSIX thread-state RTTI symbol and GLIBCXX version namespace, matching the safe validation style already used by the normalizer.
 
 More importantly, the restore step now compiles and executes a native AArch64 C++17 probe inside the restored LFS chroot. It exercises `std::thread`, exception handling and `thread_local` before downloading/building Glibc. A failure is fatal and reports the exact checkpoint stage; no Glibc tests are skipped or waived. This retries Chapter 8 from the verified Chapter 7 artifact `17322907076`.
+
+
+## Use the native C++ runtime test as the release gate — 20 December 2026
+
+The restore-time inspection of Chapter 7 artifact `17322907076` confirms that the Chapter 6 versioned runtime `libstdc++.so.6.0.36` is promoted into `/usr/lib`, but the resolved shared object does not expose the particular internal RTTI name `_ZTINSt6thread6_StateE` in its dynamic symbol table. The previous workflow treated that name as mandatory and stopped before running the actual C++ program.
+
+That symbol is now recorded as diagnostic information, not treated as an ABI release gate. The workflow retains the ELF header and complete symbol/version tables, then compiles and executes a native AArch64 C++17 program inside the restored LFS chroot. The program must pass `std::thread`, exception-unwinding and `thread_local` checks. Both compiler output and runtime output are saved as failure diagnostics. No Glibc test is skipped or waived; the Chapter 8 build proceeds only after the actual runtime probe passes.

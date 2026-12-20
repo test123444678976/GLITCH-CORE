@@ -70,9 +70,11 @@ source "$ROOT/scripts/lfs/native-lfs-architecture.sh"
 TARGET_ARCH="$(glitchcore_lfs_detect_arch "$TARGET")"
 TARGET_TRIPLET="$(glitchcore_lfs_triplet "$TARGET_ARCH")"
 
-if [[ "$STAGE" == utils || "$STAGE" == all ]]; then
+if [[ "$STAGE" == utils ]]; then
   [[ -f "$TARGET/tools/$LIB_MARKER" && ! -L "$TARGET/tools/$LIB_MARKER" ]] || fail "ALSA Utilities requires the native ALSA Library completion marker."
   [[ -s "$TARGET/usr/include/alsa/asoundlib.h" && -e "$TARGET/usr/lib/libasound.so" ]] || fail "ALSA Library headers/shared library are missing."
+fi
+if [[ "$STAGE" == utils || "$STAGE" == all ]]; then
   [[ -x "$TARGET/usr/bin/pkgconf" ]] || fail "ALSA Utilities requires native Pkgconf."
   [[ -s "$TARGET/usr/include/ncursesw/curses.h" && -e "$TARGET/usr/lib/libncursesw.so" ]] || fail "ALSA Utilities requires final LFS ncursesw headers and library."
 fi

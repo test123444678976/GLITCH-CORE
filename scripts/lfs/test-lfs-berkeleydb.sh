@@ -22,6 +22,16 @@ command -v sha256sum >/dev/null || fail "sha256sum is required."
 
 T="$(mktemp -d)"
 trap 'rm -rf "$T"' EXIT
+
+# GCC 15+ defaults to GNU C23; ensure the compatibility mode selected by
+# the target builder is a real, supported dialect on the CI build host.
+command -v gcc >/dev/null 2>&1 || fail "GCC is required to validate the Berkeley DB compatibility dialect."
+cat > "$T/gnu17-smoke.c" <<'EOF'
+static int legacy_callback() { return 0; }
+int main(void) { return legacy_callback(); }
+EOF
+gcc -std=gnu17 -Wall -Werror "$T/gnu17-smoke.c" -o "$T/gnu17-smoke" || fail "The selected GNU C17 compatibility mode is not accepted by the CI compiler."
+"$T/gnu17-smoke" || fail "The GNU C17 compiler smoke program did not execute successfully."
 if [[ -n "${BERKELEY_DB_SOURCE_ARCHIVE:-}" ]]; then
   [[ -f "$BERKELEY_DB_SOURCE_ARCHIVE" && ! -L "$BERKELEY_DB_SOURCE_ARCHIVE" ]] || fail "BERKELEY_DB_SOURCE_ARCHIVE is not a regular file."
   cp -- "$BERKELEY_DB_SOURCE_ARCHIVE" "$T/$archive"

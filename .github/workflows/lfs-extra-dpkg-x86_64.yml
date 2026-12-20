@@ -187,33 +187,45 @@ jobs:
       - name: Verify native dpkg installation and initialized database
         run: |
           set -Eeuo pipefail
-          test -f "$LFS/tools/.glitchcore-ch8-dpkg-complete"
-          test -x "$LFS/usr/bin/dpkg"
-          test -x "$LFS/usr/bin/dpkg-deb"
-          test -x "$LFS/usr/bin/dpkg-query"
-          test -s "$LFS/var/lib/dpkg/status"
-          test -f "$LFS/tools/.glitchcore-ch8-pkgconf-complete"
-          test -x "$LFS/usr/bin/pkgconf"
-          test -L "$LFS/usr/bin/pkg-config"
-          test -f "$LFS/tools/.glitchcore-extra-xxhash-complete"
-          test -x "$LFS/usr/bin/xxhsum"
-          test -s "$LFS/usr/include/xxhash.h"
-          test -e "$LFS/usr/lib/libxxhash.so"
-          test -f "$LFS/tools/.glitchcore-extra-cmake-complete"
-          test -f "$LFS/tools/.glitchcore-extra-berkeleydb-complete"
-          test -s "$LFS/usr/include/db.h"
-          test -e "$LFS/usr/lib/libdb-5.3.so"
-          test -e "$LFS/usr/lib/libdb.so"
-          test -x "$LFS/usr/bin/db_verify"
-          test -s "$LFS/usr/share/glitch-core/build-info/berkeley-db-5.3.28.txt"
-          test -x "$LFS/usr/bin/cmake"
-          test -x "$LFS/usr/bin/ctest"
-          test -x "$LFS/usr/bin/cpack"
-          sudo chroot "$LFS" /usr/bin/cmake --version | grep -Fxq 'cmake version 4.5.1'
-          test -s "$LFS/usr/share/glitch-core/build-info/dpkg-1.23.11.txt"
+          check_file() { test -f "$1" || { echo "Missing required file: $1" >&2; exit 1; }; echo "[OK] $1"; }
+          check_exec() { test -x "$1" || { echo "Missing executable: $1" >&2; exit 1; }; echo "[OK] executable $1"; }
+          check_file "$LFS/tools/.glitchcore-ch8-dpkg-complete"
+          check_exec "$LFS/usr/bin/dpkg"
+          check_exec "$LFS/usr/bin/dpkg-deb"
+          check_exec "$LFS/usr/bin/dpkg-query"
+          test -s "$LFS/var/lib/dpkg/status" || { echo "dpkg status database is empty." >&2; exit 1; }
+          echo "[OK] initialized dpkg status database"
+          check_file "$LFS/tools/.glitchcore-ch8-pkgconf-complete"
+          check_exec "$LFS/usr/bin/pkgconf"
+          test -L "$LFS/usr/bin/pkg-config" || { echo "pkg-config compatibility symlink is missing." >&2; exit 1; }
+          echo "[OK] pkg-config symlink"
+          check_file "$LFS/tools/.glitchcore-extra-xxhash-complete"
+          check_exec "$LFS/usr/bin/xxhsum"
+          test -s "$LFS/usr/include/xxhash.h" || { echo "xxHash header is missing." >&2; exit 1; }
+          test -e "$LFS/usr/lib/libxxhash.so" || { echo "xxHash shared library is missing." >&2; exit 1; }
+          echo "[OK] xxHash target outputs"
+          check_file "$LFS/tools/.glitchcore-extra-cmake-complete"
+          check_file "$LFS/tools/.glitchcore-extra-berkeleydb-complete"
+          test -s "$LFS/usr/include/db.h" || { echo "Berkeley DB header is missing." >&2; exit 1; }
+          for library in libdb-5.3.so libdb.so; do
+            test -e "$LFS/usr/lib/$library" || { echo "Missing Berkeley DB library: $library" >&2; exit 1; }
+          done
+          check_exec "$LFS/usr/bin/db_verify"
+          check_file "$LFS/usr/share/glitch-core/build-info/berkeley-db-5.3.28.txt"
+          for binary in cmake ctest cpack; do check_exec "$LFS/usr/bin/$binary"; done
+          cmake_version="$(sudo chroot "$LFS" /usr/bin/cmake --version)"
+          echo "$cmake_version"
+          [[ "$cmake_version" == *"cmake version 4.5.1"* ]] || { echo "Unexpected target CMake version." >&2; exit 1; }
+          check_file "$LFS/usr/share/glitch-core/build-info/dpkg-1.23.11.txt"
           arch="$(sudo chroot "$LFS" /usr/bin/env -i PATH=/usr/bin:/usr/sbin /usr/bin/dpkg --print-architecture)"
-          test "$arch" = amd64
-          grep -Fq 'Status: compiled and installed inside native LFS chroot' "$LFS/usr/share/glitch-core/build-info/dpkg-1.23.11.txt"
+          echo "dpkg architecture: $arch"
+          test "$arch" = amd64 || { echo "Expected amd64, got $arch." >&2; exit 1; }
+          grep -Fq 'Status: compiled and installed inside native LFS chroot' "$LFS/usr/share/glitch-core/build-info/dpkg-1.23.11.txt" || {
+            echo "Unexpected dpkg provenance status:" >&2
+            cat "$LFS/usr/share/glitch-core/build-info/dpkg-1.23.11.txt" >&2
+            exit 1
+          }
+          echo "[OK] dpkg native installation and provenance verified"
 
       - name: Package native x86_64 LFS checkpoint with dpkg
         run: |

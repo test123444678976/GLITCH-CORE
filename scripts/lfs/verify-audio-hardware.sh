@@ -79,11 +79,11 @@ hardware=0
 if [[ -r "$PROC_ROOT/asound/cards" ]] && grep -Eq '^[[:space:]]*[0-9]+[[:space:]]+\\[' "$PROC_ROOT/asound/cards" >/dev/null; then hardware=1; fi
 if [[ -d "$SYS_ROOT/class/sound" ]]; then
   sound_entry="$(find "$SYS_ROOT/class/sound" -mindepth 1 -maxdepth 1 -print -quit)"
-  [[ -n "$sound_entry" ]] && hardware=1
+  if [[ -n "$sound_entry" ]]; then hardware=1; fi
 fi
 if [[ -d "$DEV_ROOT/snd" ]]; then
   sound_node="$(find "$DEV_ROOT/snd" -mindepth 1 -maxdepth 1 -print -quit)"
-  [[ -n "$sound_node" ]] && hardware=1
+  if [[ -n "$sound_node" ]]; then hardware=1; fi
 fi
 if [[ $has_playback -eq 1 || $has_capture -eq 1 ]]; then hardware=1; fi
 

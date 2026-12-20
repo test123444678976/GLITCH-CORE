@@ -23,6 +23,10 @@ on:
       - "scripts/lfs/**"
   workflow_dispatch:
 
+concurrency:
+  group: glitchcore-mate-validation-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 

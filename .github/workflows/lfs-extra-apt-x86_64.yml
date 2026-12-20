@@ -110,6 +110,15 @@ jobs:
 
       - name: Install native LFS chroot orchestration dependencies
         run: |
+          # The hosted Ubuntu runner may include a Microsoft package feed that returns
+          # 403. This build uses Ubuntu archive packages only, so disable that
+          # host-only feed for this ephemeral runner before refreshing APT.
+          sudo bash -c 'for f in /etc/apt/sources.list.d/*; do
+            [ -f "$f" ] || continue
+            if grep -q "packages\\.microsoft\\.com" "$f"; then
+              mv "$f" "$f.disabled"
+            fi
+          done'
           sudo apt-get update
           sudo apt-get install -y build-essential binutils curl xz-utils git pigz
 

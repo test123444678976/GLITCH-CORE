@@ -6,6 +6,8 @@ LOCK="$ROOT/config/package-manager-sources.lock"
 fail(){ echo "ERROR: $*" >&2; exit 1; }
 
 bash -n "$BUILDER" || fail "Native LFS APT builder has invalid Bash syntax."
+grep -Fq 'http_method_deps="$(/usr/bin/ldd /usr/lib/apt/methods/http)"' "$BUILDER" || fail "APT HTTPS validation must capture complete ldd output without a pipefail/SIGPIPE-prone grep pipeline."
+grep -Fq 'libssl.so' "$BUILDER" || fail "APT HTTP method must verify its OpenSSL TLS dependency."
 entry="$(awk -F'|' '$1=="apt"{print; n++} END{if(n!=1)exit 1}' "$LOCK")" || fail "APT source pin missing or duplicated."
 IFS='|' read -r name version archive url checksum extra <<< "$entry"
 [[ "$version" == 3.0.4 && "$archive" == apt_3.0.4.tar.xz && -z "${extra:-}" ]] || fail "Unexpected APT source pin."

@@ -57,3 +57,13 @@ the complete install path has been tested.
 4. Working display, input, network and audio on the actual target.
 5. A tested installer or documented manual deployment procedure.
 6. Reproducible final image, checksum and rollback/recovery instructions.
+
+ 
+## ARM64 Chapter 8 progress snapshot — 20 December 2026, 20:22 UTC
+
+- The native ARM64 Chapter 7 checkpoint remains the verified input to Chapter 8.
+- During the current Chapter 8 run [#50673389354](https://github.com/test123444678976/GLITCH-CORE/actions/runs/50673389354), the Chapter 7 rootfs passed runtime normalization. The actual AArch64 C++17 probe using `std::thread`, exception handling and `thread_local` passed before Glibc compilation.
+- Chapter 8.3 Man-pages 6.18 and Chapter 8.4 IANA-etc 20260805 were installed into the working rootfs.
+- The job is still inside the Chapter 8.5 Glibc 2.44 build/test step at this snapshot. No Glibc completion marker or Chapter 8 base artifact is confirmed yet.
+- The ARM64 dpkg workflow must only start after a successful Chapter 8 base run has published `glitch-core-lfs-chapter8-base-arm64`. An earlier dispatch before that prerequisite existed failed at the checkpoint-selection step.
+- Future ARM64 dpkg/APT checkpoint extraction uses `pigz`; archives retain the standard gzip-compatible `.tar.gz` format and numeric ownership.

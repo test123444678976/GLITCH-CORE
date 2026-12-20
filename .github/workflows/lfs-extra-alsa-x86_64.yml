@@ -1,0 +1,125 @@
+name: GLITCH//CORE x86_64 LFS — native ALSA installation
+on:
+  workflow_dispatch:
+    inputs:
+      dpkg_run_id:
+        description: Successful native x86_64 dpkg run (blank selects latest)
+        required: false
+        type: string
+      jobs:
+        description: Parallel jobs inside LFS chroot
+        required: true
+        default: "2"
+        type: string
+permissions:
+  actions: read
+  contents: read
+concurrency:
+  group: glitchcore-lfs-alsa-x86_64
+  cancel-in-progress: false
+jobs:
+  build-alsa:
+    name: Restore native x86_64 dpkg rootfs and install ALSA
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      LFS: ${{ github.workspace }}/work-lfs/lfs
+      JOBS: ${{ inputs.jobs || '2' }}
+    steps:
+      - name: Checkout x86_64 development branch
+        uses: actions/checkout@v4
+        with:
+          ref: feature/mate-desktop
+      - name: Select successful native x86_64 dpkg checkpoint
+        id: select-dpkg
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RUN_ID_INPUT: ${{ inputs.dpkg_run_id }}
+        run: |
+          set -Eeuo pipefail
+          SOURCE_RUN_ID="$SOURCE_RUN_ID_INPUT"
+          if [[ -z "$SOURCE_RUN_ID" ]]; then
+            runs="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/lfs-extra-dpkg-x86_64.yml/runs?branch=feature/mate-desktop&status=success&per_page=50")"
+            SOURCE_RUN_ID="$(jq -er '[.workflow_runs[] | select(.status=="completed" and .conclusion=="success" and .head_branch=="feature/mate-desktop" and .name=="GLITCH//CORE LFS — native x86_64 dpkg installation")] | max_by(.created_at) | .id' <<< "$runs")"
+          fi
+          [[ "$SOURCE_RUN_ID" =~ ^[0-9]+$ ]]
+          run_json="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN_ID")"
+          jq -e --arg run_id "$SOURCE_RUN_ID" '.id==($run_id|tonumber) and .status=="completed" and .conclusion=="success" and .head_branch=="feature/mate-desktop" and .name=="GLITCH//CORE LFS — native x86_64 dpkg installation"' <<< "$run_json" >/dev/null
+          artifacts="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN_ID/artifacts")"
+          jq -e 'any(.artifacts[]; .name=="glitch-core-lfs-chapter8-dpkg-x86_64" and .expired==false)' <<< "$artifacts" >/dev/null
+          echo "run_id=$SOURCE_RUN_ID" >> "$GITHUB_OUTPUT"
+      - name: Download native x86_64 dpkg checkpoint
+        uses: actions/download-artifact@v4
+        with:
+          name: glitch-core-lfs-chapter8-dpkg-x86_64
+          path: work-lfs
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: ${{ steps.select-dpkg.outputs.run_id }}
+      - name: Install host orchestration tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential binutils curl bzip2 pigz
+      - name: Restore and verify native x86_64 dpkg rootfs
+        run: |
+          set -Eeuo pipefail
+          archive=work-lfs/glitch-core-lfs-chapter8-dpkg-x86_64.tar.gz
+          test -s "$archive"
+          tar -tzf "$archive" > "$RUNNER_TEMP/alsa-dpkg-list.txt"
+          for entry in lfs/tools/.glitchcore-chapter7-temporary-tools-complete lfs/tools/.glitchcore-ch8-glibc-complete lfs/tools/.glitchcore-ch8-dpkg-complete lfs/tools/.glitchcore-ch8-pkgconf-complete lfs/tools/.glitchcore-extra-cmake-complete lfs/tools/.glitchcore-extra-berkeleydb-complete lfs/usr/share/glitch-core/build-info/dpkg-1.23.11.txt lfs/var/lib/dpkg/status; do grep -Fxq "$entry" "$RUNNER_TEMP/alsa-dpkg-list.txt"; done
+          tar --use-compress-program="pigz -d" -xf "$archive" -C work-lfs
+          grep -Fxq 'LFS_VERSION=13.1-systemd' work-lfs/LFS-VERSION
+          test -s "$LFS/usr/lib/ld-linux-x86-64.so.2"
+          test -x "$LFS/usr/bin/dpkg"
+          test -x "$LFS/usr/bin/pkgconf"
+          test -s "$LFS/usr/include/ncursesw/curses.h"
+          test -e "$LFS/usr/lib/libncursesw.so"
+      - name: Download and verify pinned ALSA sources
+        run: |
+          set -Eeuo pipefail
+          for package in alsa-lib alsa-utils; do
+            entry="$(awk -F'|' -v wanted="$package" '$1==wanted{print; n++} END{if(n!=1)exit 1}' config/lfs-extra-sources.lock)"
+            IFS='|' read -r name version archive url checksum extra <<< "$entry"
+            [[ -z "$extra" ]]
+            curl --fail --location --retry 3 --retry-all-errors --connect-timeout 20 --max-time 240 --silent --show-error "$url" --output "$LFS/sources/$archive"
+            printf '%s  %s\n' "$checksum" "$LFS/sources/$archive" | sha256sum --check --status
+          done
+      - name: Run ALSA source and target-rootfs preflight tests
+        env:
+          ALSA_LIB_SOURCE_ARCHIVE: ${{ github.workspace }}/work-lfs/lfs/sources/alsa-lib-1.2.16.1.tar.bz2
+          ALSA_UTILS_SOURCE_ARCHIVE: ${{ github.workspace }}/work-lfs/lfs/sources/alsa-utils-1.2.16.tar.bz2
+        run: |
+          set -Eeuo pipefail
+          bash scripts/lfs/test-lfs-alsa.sh
+          sudo bash scripts/lfs/build-lfs-alsa.sh --check-only "$LFS"
+      - name: Build, test and install ALSA inside native LFS
+        run: sudo --preserve-env=JOBS bash scripts/lfs/build-lfs-alsa.sh "$LFS"
+      - name: Verify native ALSA installation
+        run: |
+          set -Eeuo pipefail
+          for marker in .glitchcore-ch8-dpkg-complete .glitchcore-extra-alsa-lib-complete .glitchcore-extra-alsa-utils-complete; do test -f "$LFS/tools/$marker"; done
+          test -s "$LFS/usr/include/alsa/asoundlib.h"
+          test -e "$LFS/usr/lib/libasound.so"
+          test -e "$LFS/usr/lib/libatopology.so"
+          test -s "$LFS/usr/share/alsa/alsa.conf"
+          for app in aplay arecord amixer alsamixer speaker-test aconnect amidi; do test -x "$LFS/usr/bin/$app"; done
+          test -s "$LFS/usr/share/glitch-core/build-info/alsa-lib-1.2.16.1.txt"
+          test -s "$LFS/usr/share/glitch-core/build-info/alsa-utils-1.2.16.txt"
+          grep -Fq 'Hardware playback/capture: not tested' "$LFS/usr/share/glitch-core/build-info/alsa-utils-1.2.16.txt"
+      - name: Package native x86_64 ALSA checkpoint
+        run: |
+          set -Eeuo pipefail
+          archive="$GITHUB_WORKSPACE/work-lfs/glitch-core-lfs-chapter8-alsa-x86_64.tar.gz"
+          sudo bash scripts/lfs/package-chapter8-checkpoint.sh "$GITHUB_WORKSPACE/work-lfs" "$archive" "$(id -u)" "$(id -g)" ".glitchcore-extra-alsa-utils-complete"
+          test -s "$archive"
+          tar -tzf "$archive" > "$RUNNER_TEMP/alsa-list.txt"
+          grep -Fxq 'lfs/tools/.glitchcore-extra-alsa-utils-complete' "$RUNNER_TEMP/alsa-list.txt"
+          grep -Fxq 'lfs/usr/bin/aplay' "$RUNNER_TEMP/alsa-list.txt"
+          grep -Fxq 'lfs/usr/share/alsa/alsa.conf' "$RUNNER_TEMP/alsa-list.txt"
+      - name: Upload native x86_64 ALSA checkpoint
+        uses: actions/upload-artifact@v4
+        with:
+          name: glitch-core-lfs-chapter8-alsa-x86_64
+          path: work-lfs/glitch-core-lfs-chapter8-alsa-x86_64.tar.gz
+          if-no-files-found: error
+          retention-days: 14

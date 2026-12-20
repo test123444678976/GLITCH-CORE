@@ -102,6 +102,9 @@ jobs:
           test -x "$LFS/usr/bin/make"
           test -s "$LFS/usr/lib/ld-linux-aarch64.so.1"
           readelf -h "$LFS/usr/bin/gcc" | grep -Eq 'Machine:.*AArch64'
+          test -e "$LFS/usr/lib/libstdc++.so.6"
+          readelf --dyn-syms --wide "$LFS/usr/lib/libstdc++.so.6" | grep -Fq '_ZTINSt6thread6_StateE'
+          readelf --version-info "$LFS/usr/lib/libstdc++.so.6" | grep -Fq 'GLIBCXX_3.4.22'
           test ! -e "$LFS/lib64"
           test ! -L "$LFS/lib64"
 
@@ -247,9 +250,7 @@ jobs:
             usr/lib/ld-linux-aarch64.so.1 \
             usr/lib/libmd.so.0 usr/lib/libz.so \
             usr/lib/libbz2.so.1.0.8 usr/lib/liblzma.so \
-            usr/include/md5.h usr/include/zlib.h usr/include/lzma.h \
-            usr/bin/dpkg-does-not-exist; do
-            [[ "$path" == usr/bin/dpkg-does-not-exist ]] && continue
+            usr/include/md5.h usr/include/zlib.h usr/include/lzma.h; do
             test -s "$LFS/$path"
           done
           test -x "$LFS/usr/bin/xz"

@@ -93,6 +93,7 @@ jobs:
           tar -tzf "$archive" > "$RUNNER_TEMP/arm64-chapter7-checkpoint-list.txt"
           grep -Fxq 'lfs/tools/.glitchcore-chapter7-temporary-tools-complete' "$RUNNER_TEMP/arm64-chapter7-checkpoint-list.txt"
           tar -xzf "$archive" -C work-lfs-arm64
+          sudo bash scripts/lfs/normalize-arm64-libstdcxx-libdir.sh "$LFS"
           grep -Fxq 'LFS_BOOK=13.1-systemd' work-lfs-arm64/LFS-VERSION
           grep -Fxq 'TARGET=aarch64-lfs-linux-gnu' work-lfs-arm64/LFS-VERSION
           grep -Fxq 'CHROOT_SMOKE=passed' "$LFS/CHAPTER-7-CHROOT-PREP-INFO.txt"

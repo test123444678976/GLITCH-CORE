@@ -42,3 +42,9 @@ pipewire-pulse
 - Build ALSA first; add PipeWire only after the target ALSA devices work.
 - Keep Bluetooth audio and optional audio effects out of the first image.
 - Measure idle memory and service startup cost on the Raspberry Pi 4B 2 GiB target.
+
+
+[alsa-ci-checkpoint]
+- 2026-12-20: native ALSA Library/Utilities source and target-rootfs preflight tests passed in ARM64 validation run 50674438951.
+- The suite covers pinned source SHA-256, amd64/arm64 target fixtures, clean full-stage ordering, the ALSA Library prerequisite for Utilities, and ncursesw checks.
+- This is build/preflight validation only; ALSA has not yet been installed into the final LFS rootfs and physical playback/capture remain untested.

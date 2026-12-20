@@ -72,8 +72,16 @@ jobs:
           test -s "$LFS/usr/lib/ld-linux-x86-64.so.2"
           test -x "$LFS/usr/bin/dpkg"
           test -x "$LFS/usr/bin/pkgconf"
+      - name: Preflight and build Ncurses 6.6 inside native LFS
+        run: |
+          set -Eeuo pipefail
+          test -s "$LFS/sources/ncurses-6.6.tar.gz"
+          bash scripts/lfs/test-lfs-ncurses.sh
+          sudo bash scripts/lfs/build-lfs-ncurses.sh --check-only "$LFS"
+          sudo --preserve-env=JOBS bash scripts/lfs/build-lfs-ncurses.sh "$LFS"
           test -s "$LFS/usr/include/ncursesw/curses.h"
           test -e "$LFS/usr/lib/libncursesw.so"
+          test -L "$LFS/usr/lib/libncurses.so"
       - name: Download and verify pinned ALSA sources
         run: |
           set -Eeuo pipefail

@@ -102,3 +102,8 @@ The latest native x86_64 dpkg retry built Ninja, Pkgconf, xxHash and CMake succe
 ## Supersede pre-GNU17 native dpkg attempts — 20 December 2026
 
 A previous retry was queued behind an attempt created before the compiler dialect correction. The x86_64 native dpkg workflow now allows the newest attempt to supersede older runs in the same concurrency group, preventing a known-obsolete Berkeley DB C23/GNU14 configuration from delaying the corrected GNU C17 build. The current target build still starts from the verified native libmd checkpoint and retains all native build and runtime tests.
+
+
+## Berkeley DB target build passed; remove duplicate chroot terminator — 20 December 2026
+
+The latest native x86_64 dpkg run compiled and installed Berkeley DB 5.3.28 inside the LFS rootfs. Its C smoke test passed with `DB_THREAD`, the native put/get/version checks passed, and `db_verify` succeeded. The workflow then failed only after the Berkeley DB builder had completed because a second, stray `CHROOT` line remained after the host-side checkpoint marker/provenance section. That duplicate terminator is removed, and the Berkeley DB regression suite now requires exactly one here-document terminator so this shell error cannot recur. This update retriggers dpkg from the verified libmd checkpoint; the next run should re-build the same database dependency, then continue to dpkg itself.

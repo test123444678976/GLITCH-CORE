@@ -7,6 +7,13 @@
 # Raspberry Pi 4B: BCM2711/HDMI/audio codec support, verified on the board.
 # Do not assume one kernel module works on every machine.
 
+[ncurses-prerequisite]
+ncurses=6.6 # Official LFS 13.1 source manifest MD5; native target builder: scripts/lfs/build-lfs-ncurses.sh
+- Build shared wide-character ncursesw libraries and pkg-config metadata inside the native LFS chroot.
+- Install the wide-character curses.h header, ncursesw.pc and xterm-256color terminfo database.
+- Native C terminfo consumer, tput and infocmp tests are required before the completion marker is written.
+- This is a desktop/audio build dependency; it is not itself proof that Xorg, MATE, LXQt or audio hardware works.
+
 [alsa-base]
 alsa-lib=1.2.16.1 # SHA-256 pin in config/lfs-extra-sources.lock; native LFS recipe: scripts/lfs/build-lfs-alsa.sh
 alsa-utils=1.2.16 # Depends on native ALSA Library + ncursesw; same native LFS recipe
@@ -48,3 +55,7 @@ pipewire-pulse
 - 2026-12-20: native ALSA Library/Utilities source and target-rootfs preflight tests passed in ARM64 validation run 50674438951.
 - The suite covers pinned source SHA-256, amd64/arm64 target fixtures, clean full-stage ordering, the ALSA Library prerequisite for Utilities, and ncursesw checks.
 - This is build/preflight validation only; ALSA has not yet been installed into the final LFS rootfs and physical playback/capture remain untested.
+
+[native-build-workflows]
+- .github/workflows/lfs-extra-alsa-x86_64.yml — manual workflow_dispatch; requires a successful native x86_64 dpkg checkpoint, then installs Ncurses and ALSA into LFS.
+- docs/ALSA-LFS-TRIGGER.md or docs/ARM64-ALSA-TRIGGER.md document the trigger and the physical playback/capture release gate.

@@ -61,7 +61,7 @@ grep -Fq 'path=/usr/lib' "$LFS/usr/lib/libstdc++.so.6.0.36-gdb.py" || fail "GDB 
 # versioned ELF object is present in /usr/lib but no newer SONAME link exists.
 STALE="$tmp/stale-soname-lfs"
 mkdir -p "$STALE/sources" "$STALE/usr/lib" "$STALE/usr/lib64"
-printf 'Chapter 5 single-thread bootstrap library\n' > "$STALE/sources/arm64-runtime-backups/libstdc++.so.6.0.36.arm64-chapter5-runtime"
+printf 'Chapter 5 single-thread bootstrap library\n' > "$STALE/usr/lib/libstdc++.so.6.0.36.arm64-chapter5-runtime"
 ln -s libstdc++.so.6.0.36.arm64-chapter5-runtime "$STALE/usr/lib/libstdc++.so.6"
 ln -s libstdc++.so.6 "$STALE/usr/lib/libstdc++.so"
 printf 'Chapter 6 POSIX gthreads library\n' > "$STALE/usr/lib64/libstdc++.so.6.0.36"

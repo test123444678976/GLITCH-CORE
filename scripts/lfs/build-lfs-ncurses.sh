@@ -117,7 +117,11 @@ sed -e 's/^#if.*XOPEN.*$/#if 1/' -i "$DEST/usr/include/curses.h"
 # Replace installed libraries only after the staging tree is complete, avoiding
 # in-place truncation of a library that may be mapped by the running shell.
 cp --remove-destination -a "$DEST"/* /
-ln -sfv libncursesw.so /usr/lib/libncurses.so
+if [[ -e /usr/lib/libncurses.so && ! -L /usr/lib/libncurses.so ]]; then
+  echo "Refusing to replace non-symlink /usr/lib/libncurses.so" >&2
+  exit 1
+fi
+ln -sfnv libncursesw.so /usr/lib/libncurses.so
 
 test -s /usr/include/ncursesw/curses.h
 test -s /usr/include/curses.h
@@ -137,12 +141,13 @@ test -s /usr/lib/pkgconfig/ncursesw.pc
 cat > /sources/.glitchcore-ncurses-smoke.c <<'EOF'
 #include <stdio.h>
 #include <stdlib.h>
+#include <curses.h>
 #include <term.h>
 #include <unistd.h>
 int main(void)
 {
     int error = 0;
-    if (setupterm("xterm-256color", STDOUT_FILENO, &error) != OK) return 1;
+    if (setupterm("xterm-256color", STDOUT_FILENO, &error) != 0) return 1;
     if (error <= 0) return 2;
     if (tigetnum("cols") != 80) return 3;
     if (tigetstr("clear") == NULL || tigetstr("clear") == (char *)-1) return 4;

@@ -155,7 +155,7 @@ shopt -u nullglob dotglob
 shopt -s nullglob
 leftovers=("$LIB/"*.arm64-chapter5-runtime "$LIB/"*.arm64-lib64-duplicate)
 shopt -u nullglob
-(("( ${#leftovers[@]} == 0 )) || fail "Runtime backup files remain under /usr/lib and could confuse ldconfig."
+(( ${#leftovers[@]} == 0 )) || fail "Runtime backup files remain under /usr/lib and could confuse ldconfig."
 echo "Verified Chapter 6 POSIX Libstdc++ runtime: $(basename "$runtime")"
 echo "Chapter 5/duplicate backups stored outside /usr/lib: $BACKUP_DIR"
 echo "ARM64 C++, GCC and libitm runtime libraries normalized into /usr/lib."

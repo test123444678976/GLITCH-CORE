@@ -127,7 +127,7 @@ cd build_unix
 # Berkeley DB 5.3 relies on legacy unspecified-parameter callback types.
 # GCC 15+ defaults to GNU C23, where empty parameter lists mean no arguments
 # and make these old callback assignments incompatible. Pin only this legacy
-# dependency to GNU C14; keep the rest of the LFS toolchain at its own default.
+# dependency to GNU C17; keep the rest of the LFS toolchain at its own default.
 # Verify the target GCC executable and linker before entering the upstream
 # configure probes. Do not rely on a possibly stale /usr/bin/cc alternative.
 cat > /sources/.glitchcore-bdb-compiler-smoke.c <<'EOF'
@@ -142,12 +142,12 @@ int main(void)
     return result == (void *)42 ? 0 : 3;
 }
 EOF
-/usr/bin/gcc -std=gnu14 -pthread /sources/.glitchcore-bdb-compiler-smoke.c -o /sources/.glitchcore-bdb-compiler-smoke
+/usr/bin/gcc -std=gnu17 -pthread /sources/.glitchcore-bdb-compiler-smoke.c -o /sources/.glitchcore-bdb-compiler-smoke
 test -x /sources/.glitchcore-bdb-compiler-smoke
 /sources/.glitchcore-bdb-compiler-smoke
 rm -f /sources/.glitchcore-bdb-compiler-smoke.c /sources/.glitchcore-bdb-compiler-smoke
 
-if ! CC=/usr/bin/gcc CFLAGS="${CFLAGS:-} -std=gnu14 -pthread" LDFLAGS="${LDFLAGS:-} -pthread" LIBS="${LIBS:-} -lpthread" \
+if ! CC=/usr/bin/gcc CFLAGS="${CFLAGS:-} -std=gnu17 -pthread" LDFLAGS="${LDFLAGS:-} -pthread" LIBS="${LIBS:-} -lpthread" \
   ../dist/configure --prefix=/usr --libdir=/usr/lib \
     --enable-shared --disable-static --enable-compat185 --enable-dbm --enable-cxx \
     --enable-posixmutexes --with-mutex=POSIX/pthreads/private; then

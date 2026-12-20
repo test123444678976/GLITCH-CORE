@@ -70,3 +70,10 @@ More importantly, the restore step now compiles and executes a native AArch64 C+
 The restore-time inspection of Chapter 7 artifact `17322907076` confirms that the Chapter 6 versioned runtime `libstdc++.so.6.0.36` is promoted into `/usr/lib`, but the resolved shared object does not expose the particular internal RTTI name `_ZTINSt6thread6_StateE` in its dynamic symbol table. The previous workflow treated that name as mandatory and stopped before running the actual C++ program.
 
 That symbol is now recorded as diagnostic information, not treated as an ABI release gate. The workflow retains the ELF header and complete symbol/version tables, then compiles and executes a native AArch64 C++17 program inside the restored LFS chroot. The program must pass `std::thread`, exception-unwinding and `thread_local` checks. Both compiler output and runtime output are saved as failure diagnostics. No Glibc test is skipped or waived; the Chapter 8 build proceeds only after the actual runtime probe passes.
+
+
+## Keep GCC backup files outside ldconfig search paths — 20 December 2026
+
+The Chapter 7 log showed `ldconfig -n /usr/lib` scanning the preserved `libstdc++` GDB helper backup as though it were part of the library directory. The old normalizer stored Chapter 5 runtime backups and /usr/lib64 duplicates beside the live libraries, under names that still began with `libstdc++`. These files are now moved to `/sources/arm64-runtime-backups/`, outside the dynamic-linker search path. The operation is idempotent and migrates backups already present in an existing Chapter 7 checkpoint.
+
+The Chapter 8 restore step now runs the corrected normalizer immediately after unpacking the Chapter 7 artifact, repairing the SONAME link before the C++17 thread/exception/TLS probe. The regression suite checks that no backup suffix remains in `/usr/lib`, verifies preservation under the backup directory, exercises stale-SONAME recovery and runs the normalizer twice. This update retriggers the Chapter 8 workflow from artifact `17322907076`; no Glibc checks are skipped.

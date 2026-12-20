@@ -108,7 +108,7 @@ jobs:
             lfs/var/lib/dpkg/status; do
             grep -Fxq "$entry" "$RUNNER_TEMP/arm64-apt-dpkg-checkpoint-list.txt"
           done
-          tar -xzf "$archive" -C work-lfs-arm64
+          tar --use-compress-program="pigz -d" -xf "$archive" -C work-lfs-arm64
           test -s "$LFS/usr/lib/ld-linux-aarch64.so.1"
           readelf -h "$LFS/usr/bin/dpkg" | grep -Eq 'Machine:.*AArch64'
           test -x "$LFS/usr/bin/dpkg"
@@ -118,7 +118,7 @@ jobs:
       - name: Install native LFS chroot orchestration dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential binutils curl xz-utils git
+          sudo apt-get install -y build-essential binutils curl xz-utils git pigz
 
       - name: Download and verify pinned OpenSSL 3.5.10 source
         run: |

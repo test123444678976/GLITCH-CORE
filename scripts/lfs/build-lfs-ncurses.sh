@@ -22,7 +22,7 @@ done
 for marker in .glitchcore-chapter7-temporary-tools-complete .glitchcore-ch8-glibc-complete; do
   [[ -f "$TARGET/tools/$marker" && ! -L "$TARGET/tools/$marker" ]] || fail "Required final LFS base marker missing: $marker"
 done
-for bin in bash gcc g++ make gawk env cp sed tar; do
+for bin in bash gcc g++ make gawk env cp sed tar pkgconf; do
   [[ -x "$TARGET/usr/bin/$bin" ]] || fail "Required native LFS executable missing: /usr/bin/$bin"
 done
 [[ -s "$TARGET/sources/md5sums" && ! -L "$TARGET/sources/md5sums" ]] || fail "Official LFS checksum manifest missing."
@@ -56,7 +56,7 @@ glitchcore_lfs_require_native_runner "$TARGET_ARCH" || fail "Build runner does n
 [[ "$(uname -s)" == Linux && "$(id -u)" -eq 0 ]] || fail "Native LFS Ncurses build must run as root on Linux."
 for cmd in mount umount mountpoint chroot realpath install; do command -v "$cmd" >/dev/null 2>&1 || fail "Missing host command: $cmd"; done
 if [[ -f "$TARGET/tools/$MARKER" ]]; then
-  [[ -s "$TARGET/usr/include/ncursesw/curses.h" && -e "$TARGET/usr/lib/libncursesw.so" && -e "$TARGET/usr/lib/libncurses.so" && -x "$TARGET/usr/bin/tic" ]] || fail "Ncurses marker exists but required outputs are missing."
+  [[ -s "$TARGET/usr/include/ncursesw/curses.h" && -e "$TARGET/usr/lib/libncursesw.so" && -e "$TARGET/usr/lib/libncurses.so" && -x "$TARGET/usr/bin/tic" && -s "$TARGET/usr/share/terminfo/x/xterm-256color" && -s "$TARGET/usr/lib/pkgconfig/ncursesw.pc" ]] || fail "Ncurses marker exists but required outputs are missing."
   echo "LFS Ncurses 6.6 is already installed and verified."
   exit 0
 fi

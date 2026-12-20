@@ -227,4 +227,3 @@ install -d -m 0755 "$TARGET/usr/share/glitch-core/build-info"
 } > "$TARGET/usr/share/glitch-core/build-info/berkeley-db-5.3.28.txt"
 touch "$TARGET/tools/$MARKER"
 echo "LFS Berkeley DB 5.3.28: PASSED (target=$TARGET_ARCH)"
-CHROOT

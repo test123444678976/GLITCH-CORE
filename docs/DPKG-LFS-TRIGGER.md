@@ -112,3 +112,8 @@ The latest native x86_64 dpkg run compiled and installed Berkeley DB 5.3.28 insi
 ## Retry after Berkeley DB target install succeeded but shell terminator failed — 20 December 2026
 
 The latest native x86_64 LFS run reached the actual Berkeley DB 5.3.28 installation. The shared libraries and utilities installed into the target; the native C smoke test passed with `DB_THREAD`, the put/get/version checks passed, and `db_verify` reported successful verification. The job then exited 127 because the builder had one extra standalone `CHROOT` line after its host-side provenance block. That stray command is removed. The Berkeley DB regression script now also checks the builder has exactly one heredoc terminator, and its own shell syntax was corrected on both architecture branches. This update starts a fresh dpkg build from the verified native libmd checkpoint.
+
+
+## Berkeley DB preflight test deduplication — 20 December 2026
+
+The native Berkeley DB target build itself passed (GNU C17, POSIX pthreads, DB_THREAD put/get/version test and db_verify). The subsequent regression run exposed a duplicate tail block in `test-lfs-berkeleydb.sh`: the intended single-CHROOT guard was present near the top, but an incomplete repeated copy had been appended after the final test summary. The duplicate tail is removed; the script now ends immediately after its success summary while retaining all intended source-pin, compiler-dialect, target-preflight and single-heredoc checks. This update retriggers the native x86_64 dpkg workflow and the project validation on the corrected branch.

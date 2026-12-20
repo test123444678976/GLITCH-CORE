@@ -6,6 +6,7 @@ LOCK="$ROOT/config/lfs-extra-sources.lock"
 fail(){ echo "ERROR: $*" >&2; exit 1; }
 
 bash -n "$BUILDER" || fail "Berkeley DB native LFS builder has invalid Bash syntax."
+[[ "$(grep -c '^CHROOT$' "$BUILDER")" -eq 1 ]] || fail "Berkeley DB builder must have exactly one here-document terminator and no stray CHROOT command."
 grep -Fq -- '--with-mutex=POSIX/pthreads/private' "$BUILDER" || fail "Berkeley DB must explicitly select the supported POSIX thread-only mutex backend using its documented configure option."
 grep -Fq -- '-std=gnu17' "$BUILDER" || fail "Berkeley DB 5.3 must be compiled in GNU C17 mode to preserve the legacy callback prototypes."
 grep -Fq 'CC=/usr/bin/gcc' "$BUILDER" || fail "Berkeley DB configure must use the native LFS GCC explicitly."

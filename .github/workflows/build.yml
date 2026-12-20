@@ -73,6 +73,7 @@ jobs:
           bash scripts/lfs/test-lfs-lz4.sh
           bash scripts/lfs/test-lfs-apt.sh
           bash scripts/lfs/test-lfs-alsa.sh
+          bash scripts/lfs/test-lfs-ncurses.sh
 
       - name: Validate GLITCH application SDK
         run: |

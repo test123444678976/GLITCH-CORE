@@ -132,14 +132,15 @@ cd build_unix
 # configure probes. Do not rely on a possibly stale /usr/bin/cc alternative.
 cat > /sources/.glitchcore-bdb-compiler-smoke.c <<'EOF'
 #include <pthread.h>
+static int token;
 static void *worker(void *arg) { return arg; }
 int main(void)
 {
     pthread_t thread;
     void *result = 0;
-    if (pthread_create(&thread, 0, worker, (void *)42) != 0) return 1;
+    if (pthread_create(&thread, 0, worker, &token) != 0) return 1;
     if (pthread_join(thread, &result) != 0) return 2;
-    return result == (void *)42 ? 0 : 3;
+    return result == &token ? 0 : 3;
 }
 EOF
 /usr/bin/gcc -std=gnu17 -pthread /sources/.glitchcore-bdb-compiler-smoke.c -o /sources/.glitchcore-bdb-compiler-smoke

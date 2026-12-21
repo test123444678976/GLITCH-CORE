@@ -168,10 +168,10 @@ jobs:
       - name: Verify native x86_64 Ncurses and ALSA installation
         run: |
           set -Eeuo pipefail
-          for marker in \\
-            .glitchcore-ch8-apt-cli-complete \\
-            .glitchcore-extra-ncurses-complete \\
-            .glitchcore-extra-alsa-lib-complete \\
+          for marker in \
+            .glitchcore-ch8-apt-cli-complete \
+            .glitchcore-extra-ncurses-complete \
+            .glitchcore-extra-alsa-lib-complete \
             .glitchcore-extra-alsa-utils-complete; do
             test -f "$LFS/tools/$marker"
           done

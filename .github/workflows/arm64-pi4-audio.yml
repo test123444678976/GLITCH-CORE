@@ -48,7 +48,7 @@ jobs:
           set -Eeuo pipefail
           SOURCE_RUN_ID="$SOURCE_RUN_ID_INPUT"
           if [[ -z "$SOURCE_RUN_ID" ]]; then
-            runs="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/.github/workflows/arm64-pi4-apt.yml/runs?branch=feature/arm64-raspberry-pi-4b&per_page=100")"
+            runs="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/arm64-pi4-apt.yml/runs?branch=feature/arm64-raspberry-pi-4b&per_page=100")"
             SOURCE_RUN_ID="$(jq -er '
               [.workflow_runs[]
                 | select(
@@ -108,14 +108,14 @@ jobs:
           test -s "$LFS/usr/lib/ld-linux-aarch64.so.1"
           readelf -h "$LFS/usr/bin/apt-get" | grep -Eq 'Machine:.*AArch64'
 
-  - name: Install native ARM64 LFS chroot orchestration dependencies
-    run: |
-      sudo bash -c 'for f in /etc/apt/sources.list.d/*; do
-        [ -f "$f" ] || continue
-        if grep -q "packages\\.microsoft\\.com" "$f"; then mv "$f" "$f.disabled"; fi
-      done'
-      sudo apt-get update
-      sudo apt-get install -y build-essential binutils curl wget pigz
+      - name: Install native ARM64 LFS chroot orchestration dependencies
+        run: |
+          sudo bash -c 'for f in /etc/apt/sources.list.d/*; do
+            [ -f "$f" ] || continue
+            if grep -q "packages\\.microsoft\\.com" "$f"; then mv "$f" "$f.disabled"; fi
+          done'
+          sudo apt-get update
+          sudo apt-get install -y build-essential binutils curl wget pigz
       - name: Download and verify official LFS Ncurses 6.6 source
         run: |
           set -Eeuo pipefail

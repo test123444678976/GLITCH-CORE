@@ -6,6 +6,7 @@ LOCK="$ROOT/config/lfs-extra-sources.lock"
 fail(){ echo "ERROR: $*" >&2; exit 1; }
 
 bash -n "$BUILDER" || fail "Native LFS CMake builder has invalid Bash syntax."
+grep -Fq -- '-DCMAKE_USE_OPENSSL=OFF' "$BUILDER" || fail "CMake bootstrap must disable its bundled curl OpenSSL dependency before OpenSSL is installed in LFS."
 entry="$(awk -F'|' '$1=="cmake"{print; n++} END{if(n!=1)exit 1}' "$LOCK")" || fail "CMake source pin missing or duplicated."
 IFS='|' read -r name version archive url checksum extra <<< "$entry"
 [[ "$version" == 4.5.1 && "$archive" == cmake-4.5.1.tar.gz && -z "${extra:-}" ]] || fail "Unexpected CMake source pin."

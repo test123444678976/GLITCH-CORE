@@ -129,3 +129,8 @@ The verification step now reports each marker, executable, library, architecture
 ## Hosted Ubuntu Microsoft feed 403 workaround — 20 December 2026
 
 A recent x86_64 host-side staging run failed before compiling dpkg/APT because `apt-get update` received HTTP 403 from the runner image's third-party `packages.microsoft.com` feed. GLITCH//CORE's build dependencies are available from the Ubuntu archive; the Microsoft feed is not required. The x86_64 dpkg, APT and package-manager staging workflows now disable only that feed within the ephemeral GitHub-hosted runner before updating/installing host build tools. No repository configuration is changed in the LFS target rootfs, and no Microsoft/Ubuntu binary is copied into GLITCH//CORE. The native dpkg workflow is retriggered with the diagnostic final verification step.
+
+ 
+## Fresh dpkg status database is valid — 21 December 2026
+
+The latest native x86_64 dpkg run completed the full LFS compile/install stage, then the separate workflow verification failed solely because it required `/var/lib/dpkg/status` to be non-empty. A fresh dpkg installation with no .deb packages registered is allowed to have an empty status file. The verification now checks that the file exists and that the target's own `dpkg-query --admindir=/var/lib/dpkg -W` can read it. This preserves the real database-readability check without inventing a package record for the LFS base. The docs trigger starts a fresh native x86_64 build from the verified libmd checkpoint.

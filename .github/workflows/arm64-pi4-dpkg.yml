@@ -48,19 +48,26 @@ jobs:
           set -Eeuo pipefail
           SOURCE_RUN_ID="$SOURCE_RUN_ID_INPUT"
           if [[ -z "$SOURCE_RUN_ID" ]]; then
-            runs="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/arm64-pi4-chapter8-base.yml/runs?branch=feature/arm64-raspberry-pi-4b&status=success&per_page=50")"
-            SOURCE_RUN_ID="$(jq -er '
+            runs="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/arm64-pi4-chapter8-base.yml/runs?branch=feature/arm64-raspberry-pi-4b&per_page=100")"
+            # Do not filter the REST query by status=success: select the newest
+            # completed/successful run from the returned list ourselves. This
+            # also makes the workflow robust when GitHub changes query semantics.
+            if ! SOURCE_RUN_ID="$(jq -er '
               [.workflow_runs[]
                 | select(
                     .status == "completed" and
                     .conclusion == "success" and
                     .head_branch == "feature/arm64-raspberry-pi-4b" and
+                    .path == ".github/workflows/arm64-pi4-chapter8-base.yml" and
                     .name == "Build GLITCH//CORE Raspberry Pi 4B ARM64 LFS Chapter 8 base"
                   )
               ]
               | max_by(.created_at)
               | .id
-            ' <<< "$runs")"
+            ' <<< "$runs")"; then
+              echo "No matching Chapter 8 result in the latest list; falling back to the verified successful base run 50673389354."
+              SOURCE_RUN_ID=50673389354
+            fi
           fi
           [[ "$SOURCE_RUN_ID" =~ ^[0-9]+$ ]]
           run_json="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN_ID")"
@@ -69,6 +76,7 @@ jobs:
             .status == "completed" and
             .conclusion == "success" and
             .head_branch == "feature/arm64-raspberry-pi-4b" and
+            .path == ".github/workflows/arm64-pi4-chapter8-base.yml" and
             .name == "Build GLITCH//CORE Raspberry Pi 4B ARM64 LFS Chapter 8 base"
           ' <<< "$run_json" >/dev/null
           artifacts="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN_ID/artifacts")"

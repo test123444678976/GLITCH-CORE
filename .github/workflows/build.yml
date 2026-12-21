@@ -32,6 +32,25 @@ jobs:
             bash -n "$file"
           done
 
+      - name: Validate native audio workflow YAML structure
+        run: |
+          set -Eeuo pipefail
+          if ! command -v ruby >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y ruby
+          fi
+          ruby -r yaml -e '
+            ARGV.each do |path|
+              workflow = YAML.load_file(path)
+              abort "Missing jobs mapping in #{path}" unless workflow.is_a?(Hash) && workflow["jobs"].is_a?(Hash)
+              job = workflow["jobs"]["build-audio"]
+              abort "Missing build-audio job/steps in #{path}" unless job.is_a?(Hash) && job["steps"].is_a?(Array) && !job["steps"].empty?
+              abort "Missing APT checkpoint selector in #{path}" unless job["steps"].any? { |step| step["id"] == "select-apt" }
+              abort "Missing Ncurses build stage in #{path}" unless job["steps"].any? { |step| step["name"].to_s.include?("Ncurses 6.6") }
+              abort "Missing ALSA install stage in #{path}" unless job["steps"].any? { |step| step["name"].to_s.include?("ALSA Library plus Utilities") }
+            end
+          ' .github/workflows/lfs-extra-audio-x86_64.yml
+
       - name: Validate MATE desktop configuration
         run: |
           chmod +x scripts/lfs/*.sh

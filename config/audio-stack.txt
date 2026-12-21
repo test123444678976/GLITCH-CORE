@@ -23,7 +23,8 @@ alsa-topology-conf # Configuration data; source pin/build/install integration st
 [alsa-build-status]
 - Native target builder and preflight tests now exist for ALSA Library and ALSA Utilities.
 - The builder supports amd64 and arm64 native LFS rootfs targets, with source checksums, make check, a shared-library consumer and CLI checks.
-- No ALSA package is yet confirmed installed in either target rootfs; run the native workflows after the final Glibc/dpkg base is available.
+- Native installation workflows now exist: `.github/workflows/lfs-extra-audio-x86_64.yml` and `.github/workflows/arm64-pi4-audio.yml`. Each restores a successful native APT CLI checkpoint, installs Ncurses 6.6 and ALSA Library/Utilities inside the matching LFS chroot, then publishes an audio-enabled rootfs checkpoint.
+- These audio workflows have not yet been executed against a successful APT CLI rootfs artifact; no ALSA package is claimed installed until the target build and checkpoint verification succeed.
 - CI cannot prove audio output/capture. HDMI/analog playback and recording remain physical-device release tests.
 
 [desktop-audio-service]
@@ -57,5 +58,6 @@ pipewire-pulse
 - This is build/preflight validation only; ALSA has not yet been installed into the final LFS rootfs and physical playback/capture remain untested.
 
 [native-build-workflows]
-- .github/workflows/lfs-extra-alsa-x86_64.yml — manual workflow_dispatch; requires a successful native x86_64 dpkg checkpoint, then installs Ncurses and ALSA into LFS.
-- docs/ALSA-LFS-TRIGGER.md or docs/ARM64-ALSA-TRIGGER.md document the trigger and the physical playback/capture release gate.
+- .github/workflows/lfs-extra-audio-x86_64.yml — native x86_64 audio workflow; selects a successful APT CLI checkpoint and builds Ncurses + ALSA into LFS.
+- .github/workflows/arm64-pi4-audio.yml — native ARM64 audio workflow; selects a successful ARM64 APT CLI checkpoint and builds Ncurses + ALSA into LFS.
+- Both workflows support manual dispatch; physical playback/capture remains a separate hardware release gate documented by `docs/ALSA-LFS-TRIGGER.md` and `docs/ARM64-ALSA-TRIGGER.md`.

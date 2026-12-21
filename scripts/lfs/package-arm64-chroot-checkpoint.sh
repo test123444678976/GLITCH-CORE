@@ -19,6 +19,7 @@ WORK_ROOT="$(realpath -e -- "$WORK_ROOT_INPUT")"
 [[ "$WORK_ROOT" != "/" ]] || fail "Refusing to package from host root."
 ROOTFS="$WORK_ROOT/lfs"
 [[ -d "$ROOTFS" && ! -L "$ROOTFS" ]] || fail "Expected an ordinary ARM64 LFS rootfs at $ROOTFS."
+[[ -s "$ROOTFS/sources/wget-list" && -s "$ROOTFS/sources/md5sums" ]] || fail "Official LFS source manifests are missing."
 [[ -s "$WORK_ROOT/LFS-VERSION" && ! -L "$WORK_ROOT/LFS-VERSION" ]] || fail "Verified LFS version marker is missing."
 [[ -f "$ROOTFS/tools/.glitchcore-chapter6-complete" ]] || fail "ARM64 Chapter 6 completion marker is missing."
 [[ -f "$ROOTFS/tools/.glitchcore-chroot-ready" ]] || fail "ARM64 Chapter 7 chroot-ready marker is missing."
@@ -38,7 +39,7 @@ case "$ARCHIVE/" in "$ROOTFS/"*) fail "Archive must be outside the target rootfs
 
 FILES=(
   LFS-VERSION
-  lfs/sources lfs/tools lfs/tools-aarch64
+  lfs/sources/wget-list lfs/sources/md5sums lfs/tools lfs/tools-aarch64
   lfs/usr lfs/bin lfs/lib lfs/sbin
   lfs/etc lfs/var lfs/home lfs/root lfs/tmp lfs/run lfs/dev lfs/proc lfs/sys
   lfs/boot lfs/mnt lfs/opt lfs/srv lfs/media

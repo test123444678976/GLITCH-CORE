@@ -124,6 +124,40 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y build-essential binutils curl xz-utils git pigz
 
+      - name: Exercise native dpkg install, query, remove and purge inside LFS
+        run: |
+          set -Eeuo pipefail
+          sudo chroot "$LFS" /usr/bin/env -i HOME=/root TERM=dumb PATH=/usr/bin:/usr/sbin /bin/bash -s <<'CHROOT'
+          set -Eeuo pipefail
+          pkg=glitch-core-dpkg-smoke
+          work=/tmp/glitch-core-dpkg-smoke
+          rm -rf "$work"
+          install -d -m 0755 "$work/package/DEBIAN" "$work/package/usr/share/glitch-core/dpkg-smoke"
+          arch="$(/usr/bin/dpkg --print-architecture)"
+          cat > "$work/package/DEBIAN/control" <<EOF
+          Package: $pkg
+          Version: 0.0.1
+          Architecture: $arch
+          Maintainer: GLITCH//CORE Build Validation
+          Description: Temporary native dpkg install/remove smoke test
+          EOF
+          printf 'GLITCH//CORE native dpkg smoke test\n' > "$work/package/usr/share/glitch-core/dpkg-smoke/installed.txt"
+          /usr/bin/dpkg-deb --build --root-owner-group "$work/package" "$work/$pkg.deb"
+          /usr/bin/dpkg --install "$work/$pkg.deb"
+          /usr/bin/dpkg-query -W -f='${Status}\n' "$pkg" | /usr/bin/grep -Fxq 'install ok installed'
+          test -s /usr/share/glitch-core/dpkg-smoke/installed.txt
+          /usr/bin/dpkg --remove "$pkg"
+          test ! -e /usr/share/glitch-core/dpkg-smoke/installed.txt
+          /usr/bin/dpkg --purge "$pkg"
+          if /usr/bin/dpkg-query -W "$pkg" >/dev/null 2>&1; then
+            echo "dpkg-query still reports the purged smoke package." >&2
+            exit 1
+          fi
+          /usr/bin/dpkg-query --admindir=/var/lib/dpkg -W >/dev/null
+          rm -rf "$work"
+          echo "Native dpkg install/query/remove/purge smoke test: PASSED ($arch)"
+          CHROOT
+
       - name: Download and verify pinned OpenSSL 3.5.10 source
         run: |
           set -Eeuo pipefail

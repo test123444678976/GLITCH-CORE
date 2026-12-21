@@ -15,3 +15,10 @@ The dpkg rootfs workflow now also installs xxHash 0.8.4 natively inside the targ
 ## Berkeley DB 5.3 native build and heredoc cleanup — 20 December 2026
 
 The common Berkeley DB 5.3.28 native builder now completes its GNU C17 compilation and pthread setup with one explicit target compiler. Its rootfs C test uses `DB_THREAD`, then verifies the database with `db_verify`. The x86_64 run proved those steps pass; its final shell failure was caused by a duplicate standalone `CHROOT` line after the host-side provenance block. The same duplicate line was present in the ARM64 copy and has now been removed here as well. The Berkeley DB test script checks for exactly one heredoc terminator, so both architecture branches detect this class of shell error before the expensive build.
+
+ 
+## Chapter 8 checkpoint selection and dpkg database validation — 21 December 2026
+
+Native ARM64 Chapter 8 run `50673389354` completed successfully, including final Glibc 2.44, native libmd 1.3.0, Zlib, Bzip2 and Xz, and published `glitch-core-lfs-chapter8-base-arm64` (about 5.15 GB). The first dpkg attempt stopped before download because its selector queried the Chapter 8 run list with a status filter that failed to select the available successful checkpoint. The selector now searches the completed results by exact workflow path, branch, conclusion and workflow name, and verifies the artifact before download; it also has the known-good Chapter 8 run as a fallback which is subjected to the same verification.
+
+A fresh dpkg database may have an empty `status` file before the first .deb is registered. ARM64 verification therefore checks that the file exists and is readable through the target `dpkg-query`, rather than requiring it to contain a fabricated package entry. This documentation update retriggers the native ARM64 dpkg workflow against the verified Chapter 8 rootfs.

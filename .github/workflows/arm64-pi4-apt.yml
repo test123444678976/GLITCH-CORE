@@ -112,7 +112,7 @@ jobs:
             lfs/sources/md5sums; do
             grep -Fxq "$entry" "$RUNNER_TEMP/arm64-apt-dpkg-checkpoint-list.txt"
           done
-          tar --use-compress-program="pigz -d" -xf "$archive" -C work-lfs-arm64
+          tar -xzf "$archive" -C work-lfs-arm64
           test -s "$LFS/usr/lib/ld-linux-aarch64.so.1"
           readelf -h "$LFS/usr/bin/dpkg" | grep -Eq 'Machine:.*AArch64'
           test -x "$LFS/usr/bin/dpkg"

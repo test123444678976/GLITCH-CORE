@@ -58,6 +58,10 @@ APT is not installed in the LFS target or usable yet. CI now compiles dpkg/APT f
 until dpkg, apt-get, apt-cache, signature verification, dependency resolution
 and package install/upgrade/remove tests pass in the target system.
 
+## Native dpkg target integration milestone
+
+Native dpkg 1.23.11 has now been compiled and installed inside the x86_64 LFS rootfs. The target dpkg executables and readable initial package database passed verification, and the checkpoint artifact `glitch-core-lfs-chapter8-dpkg-x86_64` has been published by native run 50875876685. The follow-on workflow `.github/workflows/lfs-extra-apt-x86_64.yml` is restoring that checkpoint and will exercise a real temporary .deb install/query/remove/purge before building OpenSSL, LZ4 and APT 3.0.4 inside LFS. **APT is not yet installed in the target**; signed repository integration remains a separate release gate.
+
 ## Native APT target integration milestone
 
 The native target-side APT 3.0.4 builder is now implemented in

@@ -149,9 +149,9 @@ jobs:
           for package in alsa-lib alsa-utils; do
             entry="$(awk -F'|' -v wanted="$package" '$1==wanted{print; n++} END{if(n!=1)exit 1}' config/lfs-extra-sources.lock)"
             IFS='|' read -r name version archive url checksum extra <<< "$entry"
-            [[ -z "\${extra:-}" ]]
+            [[ -z "${extra:-}" ]]
             curl --fail --location --retry 3 --retry-all-errors --connect-timeout 20 --max-time 180 --silent --show-error "$url" --output "$LFS/sources/$archive"
-            printf '%s  %s\\n' "$checksum" "$LFS/sources/$archive" | sha256sum --check --status
+            printf '%s  %s\n' "$checksum" "$LFS/sources/$archive" | sha256sum --check --status
           done
 
       - name: Run ALSA target-rootfs preflight tests

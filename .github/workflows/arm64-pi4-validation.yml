@@ -57,6 +57,7 @@ on:
       - '.github/workflows/arm64-pi4-chapter6.yml'
       - '.github/workflows/arm64-pi4-dpkg.yml'
       - '.github/workflows/arm64-pi4-validation.yml'
+      - '.github/workflows/arm64-pi4-audio.yml'
   pull_request:
     branches: [ feature/arm64-raspberry-pi-4b ]
     paths:
@@ -104,6 +105,23 @@ jobs:
           bash -n scripts/lfs/test-verify-audio-hardware.sh
           bash -n scripts/lfs/test-lfs-berkeleydb.sh
           bash -n scripts/lfs/test-arm64-toolchain-chapter6.sh
+      - name: Validate ARM64 audio workflow YAML structure
+        run: |
+          set -Eeuo pipefail
+          if ! command -v ruby >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y ruby
+          fi
+          ruby -r yaml -e '
+            path = ".github/workflows/arm64-pi4-audio.yml"
+            workflow = YAML.load_file(path)
+            abort "Missing jobs mapping" unless workflow.is_a?(Hash) && workflow["jobs"].is_a?(Hash)
+            job = workflow["jobs"]["build-audio"]
+            abort "Missing build-audio job/steps" unless job.is_a?(Hash) && job["steps"].is_a?(Array) && !job["steps"].empty?
+            abort "Missing APT checkpoint selector" unless job["steps"].any? { |step| step["id"] == "select-apt" }
+            abort "Missing Ncurses build stage" unless job["steps"].any? { |step| step["name"].to_s.include?("Ncurses 6.6") }
+            abort "Missing ALSA install stage" unless job["steps"].any? { |step| step["name"].to_s.include?("ALSA Library plus Utilities") }
+          '
       - name: Validate target manifest and safety gates
         run: |
           bash scripts/lfs/test-arm64-pi4-target.sh

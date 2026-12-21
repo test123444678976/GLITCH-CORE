@@ -44,5 +44,8 @@ if grep -q '^lfs/lib64' "$listing"; then fail "ARM64 checkpoint must not contain
 extract="$tmp/extract"
 mkdir -p "$extract"
 tar -xzf "$archive" -C "$extract"
+[[ "$(cat "$extract/lfs/sources/wget-list")" == "https://example.invalid/fixture.tar.xz" ]] || fail "Restored official wget-list content changed."
+[[ "$(cat "$extract/lfs/sources/md5sums")" == "0123456789abcdef0123456789abcdef  fixture.tar.xz" ]] || fail "Restored official md5sums content changed."
+[[ ! -e "$extract/lfs/sources/fixture.tar.xz" ]] || fail "Downloaded source archive was restored into the compact checkpoint."
 [[ "$(stat -c '%u:%g:%a' "$extract/lfs/var/log/btmp")" == 0:0:600 ]] || fail "Numeric ownership/mode was not preserved."
 echo "GLITCH//CORE ARM64 Chapter 7 checkpoint packager tests: OK"

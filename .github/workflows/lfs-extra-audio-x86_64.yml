@@ -48,7 +48,7 @@ jobs:
           set -Eeuo pipefail
           SOURCE_RUN_ID="$SOURCE_RUN_ID_INPUT"
           if [[ -z "$SOURCE_RUN_ID" ]]; then
-            runs="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/.github/workflows/lfs-extra-apt-x86_64.yml/runs?branch=feature/mate-desktop&per_page=100")"
+            runs="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/lfs-extra-apt-x86_64.yml/runs?branch=feature/mate-desktop&per_page=100")"
             SOURCE_RUN_ID="$(jq -er '
               [.workflow_runs[]
                 | select(
@@ -108,10 +108,10 @@ jobs:
           test -s "$LFS/usr/lib/ld-linux-x86-64.so.2"
           readelf -h "$LFS/usr/bin/apt-get" | grep -Eq 'Machine:.*X86-64'
 
-  - name: Install native LFS chroot orchestration dependencies
-    run: |
-      sudo apt-get update
-      sudo apt-get install -y build-essential binutils curl wget pigz
+      - name: Install native LFS chroot orchestration dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential binutils curl wget pigz
       - name: Download and verify official LFS Ncurses 6.6 source
         run: |
           set -Eeuo pipefail

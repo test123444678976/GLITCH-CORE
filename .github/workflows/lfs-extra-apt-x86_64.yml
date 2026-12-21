@@ -48,13 +48,14 @@ jobs:
           set -Eeuo pipefail
           SOURCE_RUN_ID="$SOURCE_RUN_ID_INPUT"
           if [[ -z "$SOURCE_RUN_ID" ]]; then
-            runs="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/lfs-extra-dpkg-x86_64.yml/runs?branch=feature/mate-desktop&status=success&per_page=50")"
+            runs="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/lfs-extra-dpkg-x86_64.yml/runs?branch=feature/mate-desktop&per_page=100")"
             SOURCE_RUN_ID="$(jq -er '
               [.workflow_runs[]
                 | select(
                     .status == "completed" and
                     .conclusion == "success" and
                     .head_branch == "feature/mate-desktop" and
+                    .path == ".github/workflows/lfs-extra-dpkg-x86_64.yml" and
                     .name == "GLITCH//CORE LFS — native x86_64 dpkg installation"
                   )
               ]
@@ -69,6 +70,7 @@ jobs:
             .status == "completed" and
             .conclusion == "success" and
             .head_branch == "feature/mate-desktop" and
+            .path == ".github/workflows/lfs-extra-dpkg-x86_64.yml" and
             .name == "GLITCH//CORE LFS — native x86_64 dpkg installation"
           ' <<< "$run_json" >/dev/null
           artifacts="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN_ID/artifacts")"

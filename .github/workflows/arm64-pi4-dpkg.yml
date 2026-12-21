@@ -212,7 +212,8 @@ jobs:
           test -x "$LFS/usr/bin/dpkg"
           test -x "$LFS/usr/bin/dpkg-deb"
           test -x "$LFS/usr/bin/dpkg-query"
-          test -s "$LFS/var/lib/dpkg/status"
+          test -f "$LFS/var/lib/dpkg/status"
+          sudo chroot "$LFS" /usr/bin/dpkg-query --admindir=/var/lib/dpkg -W >/dev/null
           test -f "$LFS/tools/.glitchcore-ch8-pkgconf-complete"
           test -x "$LFS/usr/bin/pkgconf"
           test -L "$LFS/usr/bin/pkg-config"

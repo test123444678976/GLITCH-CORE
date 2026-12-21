@@ -32,7 +32,7 @@ jobs:
             bash -n "$file"
           done
 
-      - name: Validate native audio workflow YAML structure
+      - name: Validate native APT and audio workflow YAML structure
         run: |
           set -Eeuo pipefail
           if ! command -v ruby >/dev/null 2>&1; then
@@ -40,20 +40,22 @@ jobs:
             sudo apt-get install -y ruby
           fi
           ruby -r yaml -e '
-            ARGV.each do |path|            apt_path = ".github/workflows/lfs-extra-apt-x86_64.yml"
-            apt_workflow = YAML.load_file(apt_path)
-            apt_job = apt_workflow.dig("jobs", "build-apt")
-            abort "Missing native dpkg install/remove smoke step in #{apt_path}" unless apt_job && apt_job["steps"].any? { |step| step["name"].to_s.include?("Exercise native dpkg install") }
+            audio_path, apt_path = ARGV
+            audio = YAML.load_file(audio_path)
+            abort "Missing audio jobs mapping" unless audio.is_a?(Hash) && audio["jobs"].is_a?(Hash)
+            audio_job = audio["jobs"]["build-audio"]
+            abort "Missing audio build job/steps" unless audio_job.is_a?(Hash) && audio_job["steps"].is_a?(Array) && !audio_job["steps"].empty?
+            abort "Missing APT selector in audio workflow" unless audio_job["steps"].any? { |step| step["id"] == "select-apt" }
+            abort "Missing Ncurses stage in audio workflow" unless audio_job["steps"].any? { |step| step["name"].to_s.include?("Ncurses 6.6") }
+            abort "Missing ALSA stage in audio workflow" unless audio_job["steps"].any? { |step| step["name"].to_s.include?("ALSA Library plus Utilities") }
 
-              workflow = YAML.load_file(path)
-              abort "Missing jobs mapping in #{path}" unless workflow.is_a?(Hash) && workflow["jobs"].is_a?(Hash)
-              job = workflow["jobs"]["build-audio"]
-              abort "Missing build-audio job/steps in #{path}" unless job.is_a?(Hash) && job["steps"].is_a?(Array) && !job["steps"].empty?
-              abort "Missing APT checkpoint selector in #{path}" unless job["steps"].any? { |step| step["id"] == "select-apt" }
-              abort "Missing Ncurses build stage in #{path}" unless job["steps"].any? { |step| step["name"].to_s.include?("Ncurses 6.6") }
-              abort "Missing ALSA install stage in #{path}" unless job["steps"].any? { |step| step["name"].to_s.include?("ALSA Library plus Utilities") }
-            end
-          ' .github/workflows/lfs-extra-audio-x86_64.yml
+            apt = YAML.load_file(apt_path)
+            abort "Missing APT jobs mapping" unless apt.is_a?(Hash) && apt["jobs"].is_a?(Hash)
+            apt_job = apt["jobs"]["build-apt"]
+            abort "Missing APT build job/steps" unless apt_job.is_a?(Hash) && apt_job["steps"].is_a?(Array) && !apt_job["steps"].empty?
+            abort "Missing native dpkg install/remove smoke step" unless apt_job["steps"].any? { |step| step["name"].to_s.include?("Exercise native dpkg install") }
+            abort "Missing target APT build step" unless apt_job["steps"].any? { |step| step["name"].to_s.include?("Build and install APT 3.0.4") }
+          ' .github/workflows/lfs-extra-audio-x86_64.yml .github/workflows/lfs-extra-apt-x86_64.yml
 
       - name: Validate MATE desktop configuration
         run: |
@@ -76,6 +78,7 @@ jobs:
           bash scripts/lfs/test-toolchain-chapter5.sh
           bash scripts/lfs/test-toolchain-chapter6.sh
           sudo bash scripts/lfs/test-chroot-rootfs.sh
+          sudo bash scripts/lfs/test-package-chapter8-checkpoint.sh
           bash scripts/lfs/test-lfs-source-mirror-rewrite.sh
           bash scripts/lfs/test-lfs-source-recovery.sh
           bash scripts/lfs/test-chapter8-xz.sh

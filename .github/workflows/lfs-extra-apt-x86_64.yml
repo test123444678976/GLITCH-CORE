@@ -238,6 +238,9 @@ jobs:
           grep -Fq 'APT::Architecture "amd64";' "$LFS/etc/apt/apt.conf"
           grep -Fq 'Acquire::AllowInsecureRepositories "false";' "$LFS/etc/apt/apt.conf"
           grep -Fq 'APT::Get::AllowUnauthenticated "false";' "$LFS/etc/apt/apt.conf"
+          grep -Fq 'Acquire::Check-Valid-Until "true";' "$LFS/etc/apt/apt.conf"
+          grep -Fq 'Acquire::https::Verify-Peer "true";' "$LFS/etc/apt/apt.conf"
+          grep -Fq 'Acquire::https::Verify-Host "true";' "$LFS/etc/apt/apt.conf"
           if grep -Eq '^[[:space:]]*deb(-src)?[[:space:]]' "$LFS/etc/apt/sources.list"; then
             echo "Unexpected enabled repository in the initial APT sources list." >&2
             exit 1

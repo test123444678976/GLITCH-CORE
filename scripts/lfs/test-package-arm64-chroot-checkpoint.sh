@@ -12,6 +12,9 @@ work="$tmp/work"
 root="$work/lfs"
 mkdir -p "$root"/{sources,tools,tools-aarch64,usr/bin,usr/lib,etc,var/log,home,root,tmp,run,dev,proc,sys,boot,mnt,opt,srv,media}
 printf 'LFS_BOOK=13.1-systemd\n' > "$work/LFS-VERSION"
+printf 'https://example.invalid/fixture.tar.xz\n' > "$root/sources/wget-list"
+printf '0123456789abcdef0123456789abcdef  fixture.tar.xz\n' > "$root/sources/md5sums"
+printf 'do not keep this downloaded source archive\n' > "$root/sources/fixture.tar.xz"
 touch "$root/tools/.glitchcore-chapter6-complete" "$root/tools/.glitchcore-chroot-ready"
 printf 'ARM64 Chapter 6 provenance\n' > "$root/CHAPTER-6-BUILD-INFO.txt"
 cat > "$root/CHAPTER-7-CHROOT-PREP-INFO.txt" <<'EOF'
@@ -33,6 +36,9 @@ bash "$PACKAGER" "$work" "$archive" 12345 12345
 listing="$tmp/listing.txt"
 tar -tzf "$archive" > "$listing"
 grep -Fxq 'lfs/tools-aarch64/README' "$listing" || fail "Archive omitted isolated ARM64 cross-toolchain."
+grep -Fxq 'lfs/sources/wget-list' "$listing" || fail "Archive omitted official LFS wget-list."
+grep -Fxq 'lfs/sources/md5sums' "$listing" || fail "Archive omitted official LFS md5sums."
+if grep -Fq 'lfs/sources/fixture.tar.xz' "$listing"; then fail "Archive unexpectedly included a downloaded source archive."; fi
 grep -Fxq 'lfs/var/log/btmp' "$listing" || fail "Archive omitted root-only log file."
 if grep -q '^lfs/lib64' "$listing"; then fail "ARM64 checkpoint must not contain x86_64 lib64."; fi
 extract="$tmp/extract"

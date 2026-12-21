@@ -202,8 +202,9 @@ jobs:
           check_exec "$LFS/usr/bin/dpkg"
           check_exec "$LFS/usr/bin/dpkg-deb"
           check_exec "$LFS/usr/bin/dpkg-query"
-          test -s "$LFS/var/lib/dpkg/status" || { echo "dpkg status database is empty." >&2; exit 1; }
-          echo "[OK] initialized dpkg status database"
+          test -f "$LFS/var/lib/dpkg/status" || { echo "dpkg status database file is missing." >&2; exit 1; }
+          sudo chroot "$LFS" /usr/bin/dpkg-query --admindir=/var/lib/dpkg -W >/dev/null
+          echo "[OK] initialized dpkg status database is readable (empty is valid before the first .deb is installed)"
           check_file "$LFS/tools/.glitchcore-ch8-pkgconf-complete"
           check_exec "$LFS/usr/bin/pkgconf"
           test -L "$LFS/usr/bin/pkg-config" || { echo "pkg-config compatibility symlink is missing." >&2; exit 1; }

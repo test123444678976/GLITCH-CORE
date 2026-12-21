@@ -57,6 +57,7 @@ on:
       - '.github/workflows/arm64-pi4-chapter6.yml'
       - '.github/workflows/arm64-pi4-dpkg.yml'
       - '.github/workflows/arm64-pi4-validation.yml'
+      - '.github/workflows/arm64-pi4-apt.yml'
       - '.github/workflows/arm64-pi4-audio.yml'
   pull_request:
     branches: [ feature/arm64-raspberry-pi-4b ]
@@ -121,6 +122,10 @@ jobs:
             abort "Missing APT checkpoint selector" unless job["steps"].any? { |step| step["id"] == "select-apt" }
             abort "Missing Ncurses build stage" unless job["steps"].any? { |step| step["name"].to_s.include?("Ncurses 6.6") }
             abort "Missing ALSA install stage" unless job["steps"].any? { |step| step["name"].to_s.include?("ALSA Library plus Utilities") }
+            apt_path = ".github/workflows/arm64-pi4-apt.yml"
+            apt_workflow = YAML.load_file(apt_path)
+            apt_job = apt_workflow.dig("jobs", "build-apt")
+            abort "Missing native dpkg install/remove smoke step" unless apt_job && apt_job["steps"].any? { |step| step["name"].to_s.include?("Exercise native dpkg install") }
           '
       - name: Validate target manifest and safety gates
         run: |

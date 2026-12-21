@@ -132,6 +132,28 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y build-essential binutils curl xz-utils pigz
 
+      - name: Download and verify official LFS Ninja, Meson and Pkgconf sources
+        run: |
+          set -Eeuo pipefail
+          for archive in ninja-1.13.2.tar.gz meson-1.12.0.tar.gz pkgconf-3.0.5.tar.xz; do
+            mapfile -t urls < <(
+              awk -v archive="$archive" '
+                {
+                  url=$0
+                  sub(/[?#].*$/, "", url)
+                  count=split(url, parts, "/")
+                  if (parts[count] == archive) print $0
+                }
+              ' "$LFS/sources/wget-list"
+            )
+            [[ "${#urls[@]}" -eq 1 ]] || {
+              echo "Expected exactly one official LFS URL for $archive; found ${#urls[@]}." >&2
+              exit 1
+            }
+            curl --fail --location --retry 3 --retry-all-errors --connect-timeout 20 --max-time 180 --silent --show-error "${urls[0]}" --output "$LFS/sources/$archive"
+            sudo bash scripts/lfs/verify-lfs-archive.sh "$LFS/sources" "$archive"
+          done
+
       - name: Build native ARM64 LFS Ninja 1.13.2 and Pkgconf 3.0.5
         run: |
           set -Eeuo pipefail

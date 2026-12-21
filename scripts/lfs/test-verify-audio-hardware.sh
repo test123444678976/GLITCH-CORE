@@ -15,10 +15,12 @@ printf ' 0: [ 0]   : control\n 16: [ 0- 0]: digital audio playback\n' > "$T/proc
 touch "$T/sys/class/sound/card0" "$T/dev/snd/controlC0"
 cat > "$T/bin/aplay" <<'EOF'
 #!/usr/bin/env bash
+if [[ "${GLITCH_AUDIO_NO_DEVICE_FIXTURE:-0}" == "1" ]]; then echo "no soundcards found"; exit 1; fi
 if [[ "$1" == "-l" ]]; then echo "card 0: HDMI [HDMI], device 0: HDMI 1"; else echo "aplay version fixture"; fi
 EOF
 cat > "$T/bin/arecord" <<'EOF'
 #!/usr/bin/env bash
+if [[ "${GLITCH_AUDIO_NO_DEVICE_FIXTURE:-0}" == "1" ]]; then echo "no soundcards found"; exit 1; fi
 if [[ "$1" == "-l" ]]; then echo "card 0: HDMI [HDMI], device 0: HDMI 1"; else echo "arecord version fixture"; fi
 EOF
 cat > "$T/bin/amixer" <<'EOF'
@@ -43,7 +45,7 @@ grep -Fq 'No playback or recording is started' "$T/report.txt" || fail "Diagnost
 
 mkdir -p "$T/empty/proc" "$T/empty/sys" "$T/empty/dev"
 set +e
-PATH="$T/bin:$PATH" GLITCH_AUDIO_PROC_ROOT="$T/empty/proc" GLITCH_AUDIO_SYS_ROOT="$T/empty/sys" GLITCH_AUDIO_DEV_ROOT="$T/empty/dev" bash "$SCRIPT" > "$T/no-device.txt"
+GLITCH_AUDIO_NO_DEVICE_FIXTURE=1 PATH="$T/bin:$PATH" GLITCH_AUDIO_PROC_ROOT="$T/empty/proc" GLITCH_AUDIO_SYS_ROOT="$T/empty/sys" GLITCH_AUDIO_DEV_ROOT="$T/empty/dev" bash "$SCRIPT" > "$T/no-device.txt"
 rc=$?
 set -e
 [[ "$rc" -eq 3 ]] || fail "No-device fixture returned $rc instead of 3."

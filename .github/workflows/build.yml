@@ -40,7 +40,11 @@ jobs:
             sudo apt-get install -y ruby
           fi
           ruby -r yaml -e '
-            ARGV.each do |path|
+            ARGV.each do |path|            apt_path = ".github/workflows/lfs-extra-apt-x86_64.yml"
+            apt_workflow = YAML.load_file(apt_path)
+            apt_job = apt_workflow.dig("jobs", "build-apt")
+            abort "Missing native dpkg install/remove smoke step in #{apt_path}" unless apt_job && apt_job["steps"].any? { |step| step["name"].to_s.include?("Exercise native dpkg install") }
+
               workflow = YAML.load_file(path)
               abort "Missing jobs mapping in #{path}" unless workflow.is_a?(Hash) && workflow["jobs"].is_a?(Hash)
               job = workflow["jobs"]["build-audio"]

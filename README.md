@@ -22,6 +22,10 @@ rootfs preparation, and native APT/dpkg readiness. The first hardware target
 is a reliable systemd console boot; LXQt can be installed manually later
 once APT/dpkg work inside the target rootfs.
 
+## Native Chapter 8 and package-manager progress
+
+The native ARM64 Chapter 8 base, including final Glibc 2.44, libmd, Zlib, Bzip2 and Xz, completed successfully and published the rootfs checkpoint used by the dpkg build. Native ARM64 dpkg prerequisites Ninja/Pkgconf and xxHash have passed in the current run. CMake 4.5.1 is being rebuilt with its bundled OpenSSL dependency disabled; Berkeley DB and dpkg follow. **dpkg and APT are not yet installed in the ARM64 target rootfs.** The next APT workflow includes a real temporary .deb install/query/remove/purge smoke test before compiling APT 3.0.4.
+
 ## Native APT target integration milestone
 
 The native target-side APT 3.0.4 builder is implemented in

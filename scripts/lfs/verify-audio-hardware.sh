@@ -76,7 +76,7 @@ echo "Playback device listed: $([[ $has_playback -eq 1 ]] && echo yes || echo no
 echo "Capture device listed: $([[ $has_capture -eq 1 ]] && echo yes || echo no)"
 
 hardware=0
-if [[ -r "$PROC_ROOT/asound/cards" ]] && grep -Eq '^[[:space:]]*[0-9]+[[:space:]]+\\[' "$PROC_ROOT/asound/cards" >/dev/null; then hardware=1; fi
+if [[ -r "$PROC_ROOT/asound/cards" ]] && grep -Eq '^[[:space:]]*[0-9]+[[:space:]]+\[' "$PROC_ROOT/asound/cards" >/dev/null; then hardware=1; fi
 if [[ -d "$SYS_ROOT/class/sound" ]]; then
   sound_entry="$(find "$SYS_ROOT/class/sound" -mindepth 1 -maxdepth 1 -print -quit)"
   if [[ -n "$sound_entry" ]]; then hardware=1; fi

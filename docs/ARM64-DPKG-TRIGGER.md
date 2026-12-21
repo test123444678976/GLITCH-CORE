@@ -27,3 +27,8 @@ A fresh dpkg database may have an empty `status` file before the first .deb is r
 ## ARM64 Ninja/Pkgconf bootstrap source archives — 21 December 2026
 
 The latest native ARM64 dpkg attempt selected and restored the successful Chapter 8 rootfs, then failed at the Ninja/Pkgconf prerequisite because the Chapter 8 artifact did not contain the three temporary build-tool source archives. The dpkg workflow now downloads Ninja 1.13.2, Meson 1.12.0 and Pkgconf 3.0.5 from the exact URLs in the rootfs's official LFS `wget-list`, requires exactly one URL per filename, and verifies each archive against the official LFS `md5sums` manifest using `verify-lfs-archive.sh` before entering the native target chroot. No target files are installed from the host. This documentation update triggers a fresh ARM64 dpkg run from the verified Chapter 8 base.
+
+
+## ARM64 CMake bootstrap OpenSSL dependency fix — 21 December 2026
+
+The latest native ARM64 dpkg run restored the verified Chapter 8 rootfs, built Ninja/Pkgconf and xxHash successfully, then reached CMake 4.5.1 and failed during its initial configure because CMake's bundled curl required OpenSSL headers/libraries that are intentionally not installed until the APT dependency stage. The x86_64 CMake build already succeeded with `-DCMAKE_USE_OPENSSL=OFF`; the ARM64 builder now uses the same explicit bootstrap option, and its regression test requires that option to be present. This keeps the build-tool stage independent of OpenSSL while the separate native APT workflow later builds OpenSSL 3.5.10 for HTTPS support. This documentation update triggers a fresh ARM64 dpkg attempt from the verified Chapter 8 base.

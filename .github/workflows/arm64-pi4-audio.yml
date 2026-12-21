@@ -104,7 +104,7 @@ jobs:
             lfs/sources/md5sums; do
             grep -Fxq "$entry" "$RUNNER_TEMP/audio-apt-list.txt"
           done
-          tar --use-compress-program="pigz -d" -xf "$archive" -C work-lfs-arm64
+          tar -xzf "$archive" -C work-lfs-arm64
           test -s "$LFS/usr/lib/ld-linux-aarch64.so.1"
           readelf -h "$LFS/usr/bin/apt-get" | grep -Eq 'Machine:.*AArch64'
 

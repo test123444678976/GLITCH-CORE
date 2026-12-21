@@ -23,7 +23,8 @@ alsa-topology-conf # Configuration data; source pin/build/install integration st
 [alsa-build-status]
 - Native target builder and preflight tests now exist for ALSA Library and ALSA Utilities.
 - The builder supports amd64 and arm64 native LFS rootfs targets, with source checksums, make check, a shared-library consumer and CLI checks.
-- No ALSA package is yet confirmed installed in either target rootfs; run the native workflows after the final Glibc/dpkg base is available.
+- Native installation workflows now exist: `.github/workflows/lfs-extra-audio-x86_64.yml` and `.github/workflows/arm64-pi4-audio.yml`. Each restores a successful native APT CLI checkpoint, installs Ncurses 6.6 and ALSA Library/Utilities inside the matching LFS chroot, then publishes an audio-enabled rootfs checkpoint.
+- These audio workflows have not yet been executed against a successful APT CLI rootfs artifact; no ALSA package is claimed installed until the target build and checkpoint verification succeed.
 - CI cannot prove audio output/capture. HDMI/analog playback and recording remain physical-device release tests.
 
 [desktop-audio-service]

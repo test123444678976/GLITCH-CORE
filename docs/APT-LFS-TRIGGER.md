@@ -5,3 +5,8 @@ This file starts the follow-on APT workflow on feature/mate-desktop. It restores
 The resulting checkpoint is an APT CLI milestone, not yet a signed-repository release. The workflow verifies apt-get, apt-cache, apt-config, HTTP method and dpkg architecture. It deliberately does not enable external Debian/Ubuntu sources or run apt-get update. APT Release signature verification and install/upgrade operations against a signed GLITCH//CORE archive remain blocked until a native OpenPGP verifier and signed repository metadata/key are implemented.
 
 Trigger by updating this document only after a successful native x86_64 dpkg artifact exists. The workflow selects the latest successful run automatically, or accepts an explicit dpkg run ID when manually dispatched.
+
+
+## Native x86_64 dpkg checkpoint published — 21 December 2026
+
+Native x86_64 dpkg run `50875876685` completed successfully. It restored the verified libmd LFS checkpoint, built Ninja/Pkgconf, xxHash, CMake 4.5.1 and Berkeley DB 5.3.28 inside the target LFS chroot, then compiled and installed dpkg 1.23.11. The target's own dpkg executables and readable initial package database passed verification. The artifact `glitch-core-lfs-chapter8-dpkg-x86_64` is published (6,124,309,646 bytes). This update starts the native x86_64 APT 3.0.4 workflow from that artifact; APT itself is not yet installed until the new run passes its dependency builds, target CLI smoke tests and checkpoint upload.

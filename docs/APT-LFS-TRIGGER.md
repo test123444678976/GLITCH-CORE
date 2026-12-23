@@ -20,3 +20,8 @@ Re-trigger the native x86_64 APT workflow using the verified, unexpired dpkg che
 ## OpenSSL native builder shell correction — 23 December 2026
 
 The APT workflow successfully restored the dpkg checkpoint and passed the real temporary .deb install/query/remove/purge smoke test. OpenSSL 3.5.10 compiled, passed its upstream test suite, and installed its headers, libraries, provider module and CLI. The post-install target SHA-256 smoke-test block then failed because a grep expression had an unterminated quote, and a duplicated trailing fragment remained after the first here-document terminator. Both shell defects are corrected in `scripts/lfs/build-lfs-openssl.sh`; the native builder regression test runs `bash -n` before expensive work. This update retriggers the APT workflow from the existing dpkg checkpoint.
+
+
+## OpenSSL SHA-256 smoke-test correction — 23 December 2026
+
+A final source inspection found that the previous OpenSSL shell correction had not fully separated the digest assertion from the cleanup command. The builder now requires the complete `SHA2-256(...) = <64 hex>` output line and removes the temporary probe files on the following command. This is committed as `8d921c7b3aaca30d0d68027c75fed0983c8b096d`; the push to this trigger document starts a fresh APT workflow so the corrected script is checked before the expensive native build.

@@ -16,7 +16,7 @@ The dpkg rootfs workflow now also installs xxHash 0.8.4 natively inside the targ
 
 The common Berkeley DB 5.3.28 native builder now completes its GNU C17 compilation and pthread setup with one explicit target compiler. Its rootfs C test uses `DB_THREAD`, then verifies the database with `db_verify`. The x86_64 run proved those steps pass; its final shell failure was caused by a duplicate standalone `CHROOT` line after the host-side provenance block. The same duplicate line was present in the ARM64 copy and has now been removed here as well. The Berkeley DB test script checks for exactly one heredoc terminator, so both architecture branches detect this class of shell error before the expensive build.
 
- 
+
 ## Chapter 8 checkpoint selection and dpkg database validation — 21 December 2026
 
 Native ARM64 Chapter 8 run `50673389354` completed successfully, including final Glibc 2.44, native libmd 1.3.0, Zlib, Bzip2 and Xz, and published `glitch-core-lfs-chapter8-base-arm64` (about 5.15 GB). The first dpkg attempt stopped before download because its selector queried the Chapter 8 run list with a status filter that failed to select the available successful checkpoint. The selector now searches the completed results by exact workflow path, branch, conclusion and workflow name, and verifies the artifact before download; it also has the known-good Chapter 8 run as a fallback which is subjected to the same verification.
@@ -32,3 +32,8 @@ The latest native ARM64 dpkg attempt selected and restored the successful Chapte
 ## ARM64 CMake bootstrap OpenSSL dependency fix — 21 December 2026
 
 The latest native ARM64 dpkg run restored the verified Chapter 8 rootfs, built Ninja/Pkgconf and xxHash successfully, then reached CMake 4.5.1 and failed during its initial configure because CMake's bundled curl required OpenSSL headers/libraries that are intentionally not installed until the APT dependency stage. The x86_64 CMake build already succeeded with `-DCMAKE_USE_OPENSSL=OFF`; the ARM64 builder now uses the same explicit bootstrap option, and its regression test requires that option to be present. This keeps the build-tool stage independent of OpenSSL while the separate native APT workflow later builds OpenSSL 3.5.10 for HTTPS support. This documentation update triggers a fresh ARM64 dpkg attempt from the verified Chapter 8 base.
+
+
+## Final pre-Christmas ARM64 dpkg retry — 23 December 2026
+
+Re-run native ARM64 dpkg installation from the verified and unexpired Chapter 8 base checkpoint `50673389354`. Require the native ARM64 runner assertion, all build prerequisite checks, dpkg architecture/database validation, the real temporary .deb install/query/remove/purge smoke test, and publication of `glitch-core-lfs-chapter8-dpkg-arm64`. Only after that checkpoint succeeds should `.github/workflows/arm64-pi4-apt.yml` be triggered.

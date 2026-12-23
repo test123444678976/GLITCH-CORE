@@ -37,3 +37,8 @@ The latest native ARM64 dpkg run restored the verified Chapter 8 rootfs, built N
 ## Final pre-Christmas ARM64 dpkg retry — 23 December 2026
 
 Re-run native ARM64 dpkg installation from the verified and unexpired Chapter 8 base checkpoint `50673389354`. Require the native ARM64 runner assertion, all build prerequisite checks, dpkg architecture/database validation, the real temporary .deb install/query/remove/purge smoke test, and publication of `glitch-core-lfs-chapter8-dpkg-arm64`. Only after that checkpoint succeeds should `.github/workflows/arm64-pi4-apt.yml` be triggered.
+
+
+## Berkeley DB ARM64 configure triplet correction — 23 December 2026
+
+The latest native ARM64 run restored Chapter 8 and successfully built Ninja/Pkgconf, xxHash and CMake. Berkeley DB 5.3.28 reached its upstream configure step but the release's bundled 2011 `config.guess` could not identify the modern hosted Linux kernel, so configure stopped before compilation. The builder now passes the verified target triplet from `native-lfs-architecture.sh` explicitly as `--build="$BUILD_TRIPLET"` inside the target chroot, and the regression test requires this argument. This avoids relying on the obsolete bundled guess script and preserves native AArch64 compilation. This update retriggers ARM64 dpkg from the existing Chapter 8 checkpoint.

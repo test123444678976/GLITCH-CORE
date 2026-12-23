@@ -10,3 +10,8 @@ Trigger by updating this document only after a successful native x86_64 dpkg art
 ## Native x86_64 dpkg checkpoint published — 21 December 2026
 
 Native x86_64 dpkg run `50875876685` completed successfully. It restored the verified libmd LFS checkpoint, built Ninja/Pkgconf, xxHash, CMake 4.5.1 and Berkeley DB 5.3.28 inside the target LFS chroot, then compiled and installed dpkg 1.23.11. The target's own dpkg executables and readable initial package database passed verification. The artifact `glitch-core-lfs-chapter8-dpkg-x86_64` is published (6,124,309,646 bytes). This update starts the native x86_64 APT 3.0.4 workflow from that artifact; APT itself is not yet installed until the new run passes its dependency builds, target CLI smoke tests and checkpoint upload.
+
+
+## Final pre-Christmas APT run — 23 December 2026
+
+Re-trigger the native x86_64 APT workflow using the verified, unexpired dpkg checkpoint from run `50875876685`. The workflow must pass its real temporary .deb install/query/remove/purge test, native OpenSSL and LZ4 builds, APT 3.0.4 compilation, CLI/TLS checks, and checkpoint packaging before this milestone is called complete.

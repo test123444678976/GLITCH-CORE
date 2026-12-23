@@ -47,3 +47,8 @@ The latest native ARM64 run restored Chapter 8 and successfully built Ninja/Pkgc
 ## Berkeley DB regression-test grep correction — 23 December 2026
 
 The ARM64 target validation caught a test-harness issue before any expensive compilation: GNU grep interpreted the configure option beginning with `--` as its own command-line option. The regression test now uses grep's explicit end-of-options marker (`--`) before the literal pattern. The Berkeley DB builder itself already passes the explicit target triplet. This documentation update starts another native ARM64 dpkg run.
+
+
+## Berkeley DB regression assertion cleanup — 23 December 2026
+
+The ARM64 Berkeley DB regression test now checks the native `--build` triplet and the explicit `/usr/bin/gcc` selection as two independent assertions. This removes a duplicated unreachable failure clause and makes a compiler-selection regression fail with the correct diagnostic. The change is committed as `54296303e259619a925d768a955833425a1057a8`; this document update starts a fresh native ARM64 dpkg run.

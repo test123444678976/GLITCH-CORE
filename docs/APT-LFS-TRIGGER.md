@@ -15,3 +15,8 @@ Native x86_64 dpkg run `50875876685` completed successfully. It restored the ver
 ## Final pre-Christmas APT run — 23 December 2026
 
 Re-trigger the native x86_64 APT workflow using the verified, unexpired dpkg checkpoint from run `50875876685`. The workflow must pass its real temporary .deb install/query/remove/purge test, native OpenSSL and LZ4 builds, APT 3.0.4 compilation, CLI/TLS checks, and checkpoint packaging before this milestone is called complete.
+
+
+## OpenSSL native builder shell correction — 23 December 2026
+
+The APT workflow successfully restored the dpkg checkpoint and passed the real temporary .deb install/query/remove/purge smoke test. OpenSSL 3.5.10 compiled, passed its upstream test suite, and installed its headers, libraries, provider module and CLI. The post-install target SHA-256 smoke-test block then failed because a grep expression had an unterminated quote, and a duplicated trailing fragment remained after the first here-document terminator. Both shell defects are corrected in `scripts/lfs/build-lfs-openssl.sh`; the native builder regression test runs `bash -n` before expensive work. This update retriggers the APT workflow from the existing dpkg checkpoint.

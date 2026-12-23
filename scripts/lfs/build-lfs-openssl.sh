@@ -113,26 +113,7 @@ test -s /usr/include/openssl/ssl.h
 
 printf 'GLITCH//CORE OpenSSL native runtime probe\n' > /sources/.glitchcore-openssl-smoke.txt
 /usr/bin/openssl dgst -sha256 /sources/.glitchcore-openssl-smoke.txt > /sources/.glitchcore-openssl-smoke.digest
-grep -Eq '^SHA2-256[(].+[)]= [0-9a-f]{64}
-rm -f /sources/.glitchcore-openssl-smoke.txt /sources/.glitchcore-openssl-smoke.digest
-echo "GLITCH//CORE LFS OpenSSL 3.5.10: PASSED"
-CHROOT
-
-cleanup_mounts || fail "Could not unmount all LFS virtual filesystems."
-trap - EXIT INT TERM
-install -d -m 0755 "$TARGET/usr/share/glitch-core/build-info"
-{
-  echo "GLITCH//CORE LFS APT HTTPS dependency — OpenSSL $version"
-  echo "Target: $TARGET_TRIPLET"
-  echo "Architecture: $TARGET_ARCH"
-  echo "Source SHA-256: $checksum"
-  echo "Status: compiled, make test passed, installed in native LFS chroot; default provider and SHA-256 runtime probe passed"
-} > "$TARGET/usr/share/glitch-core/build-info/openssl-$version.txt"
-touch "$TARGET/tools/$MARKER"
-echo "LFS OpenSSL $version: PASSED (target=$TARGET_ARCH)"
-CHROOT
- /sources/.glitchcore-openssl-smoke.digest
-rm -f /sources/.glitchcore-openssl-smoke.txt /sources/.glitchcore-openssl-smoke.digest
+grep -Eq '^SHA2-256[(].+[)]= [0-9a-f]{64}rm -f /sources/.glitchcore-openssl-smoke.txt /sources/.glitchcore-openssl-smoke.digest
 echo "GLITCH//CORE LFS OpenSSL 3.5.10: PASSED"
 CHROOT
 

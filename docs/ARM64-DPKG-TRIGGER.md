@@ -42,3 +42,8 @@ Re-run native ARM64 dpkg installation from the verified and unexpired Chapter 8 
 ## Berkeley DB ARM64 configure triplet correction — 23 December 2026
 
 The latest native ARM64 run restored Chapter 8 and successfully built Ninja/Pkgconf, xxHash and CMake. Berkeley DB 5.3.28 reached its upstream configure step but the release's bundled 2011 `config.guess` could not identify the modern hosted Linux kernel, so configure stopped before compilation. The builder now passes the verified target triplet from `native-lfs-architecture.sh` explicitly as `--build="$BUILD_TRIPLET"` inside the target chroot, and the regression test requires this argument. This avoids relying on the obsolete bundled guess script and preserves native AArch64 compilation. This update retriggers ARM64 dpkg from the existing Chapter 8 checkpoint.
+
+
+## Berkeley DB regression-test grep correction — 23 December 2026
+
+The ARM64 target validation caught a test-harness issue before any expensive compilation: GNU grep interpreted the configure option beginning with `--` as its own command-line option. The regression test now uses grep's explicit end-of-options marker (`--`) before the literal pattern. The Berkeley DB builder itself already passes the explicit target triplet. This documentation update starts another native ARM64 dpkg run.

@@ -90,7 +90,7 @@ mount -t proc proc "$TARGET/proc"; MOUNT_PROC=1
 mount -t sysfs sysfs "$TARGET/sys"; MOUNT_SYS=1
 mount -t tmpfs tmpfs "$TARGET/run"; MOUNT_RUN=1
 
-chroot "$TARGET" /usr/bin/env -i HOME=/root TERM=dumb PATH=/usr/bin:/usr/sbin LC_ALL=POSIX JOBS="$JOBS" /bin/bash --login -s <<'CHROOT'
+chroot "$TARGET" /usr/bin/env -i HOME=/root TERM=dumb PATH=/usr/bin:/usr/sbin LC_ALL=POSIX JOBS="$JOBS" BUILD_TRIPLET="$TARGET_TRIPLET" /bin/bash --login -s <<'CHROOT'
 set -Eeuo pipefail
 cd /sources
 [[ -s db-5.3.28.tar.gz && ! -L db-5.3.28.tar.gz ]] || { echo "Missing Berkeley DB source archive." >&2; exit 1; }
@@ -149,7 +149,7 @@ test -x /sources/.glitchcore-bdb-compiler-smoke
 rm -f /sources/.glitchcore-bdb-compiler-smoke.c /sources/.glitchcore-bdb-compiler-smoke
 
 if ! CC=/usr/bin/gcc CFLAGS="${CFLAGS:-} -std=gnu17 -pthread" LDFLAGS="${LDFLAGS:-} -pthread" LIBS="${LIBS:-} -lpthread" \
-  ../dist/configure --prefix=/usr --libdir=/usr/lib \
+  ../dist/configure --build="$BUILD_TRIPLET" --prefix=/usr --libdir=/usr/lib \
     --enable-shared --disable-static --enable-compat185 --enable-dbm --enable-cxx \
     --enable-posixmutexes --with-mutex=POSIX/pthreads/private; then
   echo "Berkeley DB configure failed; complete config.log follows:" >&2

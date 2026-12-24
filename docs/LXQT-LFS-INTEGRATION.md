@@ -50,6 +50,29 @@ repository once APT/dpkg work in the target. Packages must be built for
 AArch64 and the GLITCH//CORE filesystem/dependency model. Do not install
 amd64 packages or use Debian as the base system.
 
+## Raspberry Pi Mesa build helper
+
+The ARM64 branch now includes
+`scripts/lfs/build-mesa-target-arm64-pi4.sh`. It is a native-AArch64
+chroot builder for the pinned Mesa source, selecting VC4/V3D/KMSRO plus
+the software rasterizer fallback. It requires the target rootfs to already
+contain GCC, Meson, Ninja, Python, pkg-config, libdrm development files and
+ldconfig, and verifies that the target compiler reports an AArch64 triplet.
+
+Example after those prerequisites and a checksum-verified source archive
+are available:
+
+```bash
+sudo JOBS=2 bash scripts/lfs/build-mesa-target-arm64-pi4.sh \
+  /absolute/path/to/arm64-rootfs \
+  /absolute/path/to/verified-graphics-sources
+```
+
+The builder's regression test checks architecture and safety gates but does
+not compile Mesa. A successful build still does not prove that the physical
+Pi loads VC4/V3D or that hardware acceleration works; that requires testing
+on the Raspberry Pi 4B itself.
+
 ## Memory discipline
 The board has 2 GiB RAM. Keep the first desktop profile small:
 - LXQt core, panel, session, terminal and PCManFM-Qt first.

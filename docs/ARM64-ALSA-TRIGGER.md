@@ -29,3 +29,5 @@ and LXQt session integration. The 2 GiB memory budget must be measured before
 enabling optional audio services.
 
 24 December 2026: start the native Raspberry Pi 4B ARM64 audio stage from the verified APT CLI checkpoint. Successful source APT workflow: 51567394846 (glitch-core-lfs-chapter8-apt-cli-arm64). This stage builds Ncurses 6.6, ALSA Library and ALSA Utilities inside the ARM64 LFS rootfs; real hardware playback remains a later Pi test.
+
+24 December 2026 follow-up: the first Ncurses run exposed a missing compatibility include prefix (`/usr/include/ncursesw`). The builder now creates relative header links under that prefix after staging Ncurses, and its regression test checks this behavior. The ARM64 audio workflow is retriggered from this fix; ALSA still awaits a successful Ncurses stage.

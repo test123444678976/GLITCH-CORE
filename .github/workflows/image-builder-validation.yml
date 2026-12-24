@@ -1,0 +1,25 @@
+name: GLITCH//CORE Raspberry Pi 4B image-builder validation
+on:
+  push:
+    branches: [ feature/arm64-raspberry-pi-4b ]
+    paths:
+      - '.github/workflows/image-builder-validation.yml'
+      - 'scripts/image/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate-rpi4-image-builder:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feature/arm64-raspberry-pi-4b
+      - name: Install static validation dependencies
+        run: sudo apt-get update && sudo apt-get install -y shellcheck
+      - name: Validate Raspberry Pi image builder
+        run: |
+          bash -n scripts/image/build-rpi4-arm64-image.sh
+          bash -n scripts/image/test-rpi4-image-builder.sh
+          bash scripts/image/test-rpi4-image-builder.sh
+          shellcheck -x scripts/image/build-rpi4-arm64-image.sh scripts/image/test-rpi4-image-builder.sh

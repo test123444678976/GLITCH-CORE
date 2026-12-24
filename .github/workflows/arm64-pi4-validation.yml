@@ -13,6 +13,7 @@ on:
       - 'config/graphics-build-order.txt'
       - 'config/lxqt-stack.txt'
       - 'config/lxqt-build-order.txt'
+      - 'config/xinitrc/lxqt.xinitrc'
       - 'README.md'
       - 'docs/LXQT-LFS-INTEGRATION.md'
       - 'scripts/lfs/*arm64*pi4*.sh'
@@ -53,6 +54,8 @@ on:
       - 'scripts/lfs/check-graphics-target.sh'
       - 'scripts/lfs/validate-graphics-stack.sh'
       - 'scripts/lfs/*lxqt-stack.sh'
+      - 'scripts/lfs/install-lxqt-config.sh'
+      - 'scripts/lfs/test-lxqt-config.sh'
       - '.github/workflows/arm64-pi4-chapter5.yml'
       - '.github/workflows/arm64-pi4-chapter6.yml'
       - '.github/workflows/arm64-pi4-dpkg.yml'
@@ -106,6 +109,8 @@ jobs:
           bash -n scripts/lfs/test-verify-audio-hardware.sh
           bash -n scripts/lfs/test-lfs-berkeleydb.sh
           bash -n scripts/lfs/test-arm64-toolchain-chapter6.sh
+          bash -n scripts/lfs/install-lxqt-config.sh
+          bash -n scripts/lfs/test-lxqt-config.sh
       - name: Validate ARM64 APT and audio workflow YAML structure
         run: |
           set -Eeuo pipefail
@@ -152,3 +157,4 @@ jobs:
           bash scripts/lfs/test-graphics-stack.sh
           bash scripts/lfs/test-graphics-target.sh
           bash scripts/lfs/test-lxqt-stack.sh
+          sudo bash scripts/lfs/test-lxqt-config.sh

@@ -28,3 +28,5 @@ working.
 The workflow deliberately does not install PipeWire or WirePlumber yet.
 Those services should follow successful ALSA device tests and desktop-session
 integration.
+
+24 December 2026: start the native x86_64 audio stage from the verified APT CLI checkpoint. Successful source APT workflow: 51564643822 (glitch-core-lfs-chapter8-apt-cli-x86_64). This stage builds Ncurses 6.6, ALSA Library and ALSA Utilities inside the LFS rootfs; real hardware playback remains a later Pi/PC test.

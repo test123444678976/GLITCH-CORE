@@ -90,8 +90,16 @@ mount -t proc proc "$TARGET/proc"; MOUNT_PROC=1
 mount -t sysfs sysfs "$TARGET/sys"; MOUNT_SYS=1
 mount -t tmpfs tmpfs "$TARGET/run"; MOUNT_RUN=1
 
-chroot "$TARGET" /usr/bin/env -i HOME=/root TERM=dumb PATH=/usr/bin:/usr/sbin LC_ALL=POSIX JOBS="$JOBS" BUILD_TRIPLET="$TARGET_TRIPLET" /bin/bash --login -s <<'CHROOT'
+chroot "$TARGET" /usr/bin/env -i HOME=/root TERM=dumb PATH=/usr/bin:/usr/sbin LC_ALL=POSIX JOBS="$JOBS" /bin/bash --login -s <<'CHROOT'
 set -Eeuo pipefail
+# --build describes the native build machine, not the LFS target vendor
+# triplet. Berkeley DB 5.3 ships an old config.sub that rejects the custom
+# aarch64-lfs vendor component, so use canonical GNU host triplets here.
+case "$(uname -m)" in
+  x86_64) BUILD_TRIPLET=x86_64-pc-linux-gnu ;;
+  aarch64) BUILD_TRIPLET=aarch64-unknown-linux-gnu ;;
+  *) echo "Unsupported native build machine: $(uname -m)" >&2; exit 1 ;;
+esac
 cd /sources
 [[ -s db-5.3.28.tar.gz && ! -L db-5.3.28.tar.gz ]] || { echo "Missing Berkeley DB source archive." >&2; exit 1; }
 rm -rf db-5.3.28

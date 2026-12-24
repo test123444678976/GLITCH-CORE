@@ -32,3 +32,6 @@ A final source inspection found that the previous OpenSSL shell correction had n
 ## LZ4 chroot terminator regression fix — 24 December 2026
 
 The latest APT attempt restored dpkg and passed its native dpkg smoke test; OpenSSL and LZ4 compiled and installed successfully. The workflow then exposed a stray duplicate `CHROOT` token after the LZ4 chroot here-document, which caused Bash to try executing `CHROOT` as a command. The LZ4 builder now has exactly one here-document terminator, and its regression test explicitly checks that count. This update retriggers the native x86_64 APT build from the successful dpkg checkpoint.
+
+
+<!-- CI retrigger 2026-12-24: Run native APT again after LZ4 builder and regression-test repair -->

@@ -11,6 +11,8 @@ grep -Fq -- '--with-mutex=POSIX/pthreads/private' "$BUILDER" || fail "Berkeley D
 grep -Fq -- '-std=gnu17' "$BUILDER" || fail "Berkeley DB 5.3 must be compiled in GNU C17 mode to preserve the legacy callback prototypes."
 grep -Fq 'CC=/usr/bin/gcc' "$BUILDER"
 grep -Fq -- '--build="$BUILD_TRIPLET"' "$BUILDER" || fail "Berkeley DB configure must receive the explicit native LFS build triplet."
+grep -Fq "aarch64-unknown-linux-gnu" "$BUILDER" || fail "ARM64 configure must use a canonical build-machine triplet, not the custom LFS target triplet."
+grep -Fq "x86_64-pc-linux-gnu" "$BUILDER" || fail "x86_64 configure must use a canonical build-machine triplet."
 grep -Fq 'CC=/usr/bin/gcc' "$BUILDER" || fail "Berkeley DB configure must use the native LFS GCC explicitly."
 grep -Fq '.glitchcore-bdb-compiler-smoke.c' "$BUILDER" || fail "Builder must run a target C compiler/linker smoke test before configure."
 grep -Fq 'complete config.log follows' "$BUILDER" || fail "Builder must print config.log when configure fails."

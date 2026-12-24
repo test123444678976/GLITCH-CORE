@@ -6,6 +6,7 @@ set -Eeuo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 ROOTFS="${ROOTFS:-}"
 BOOT_FILES_DIR="${BOOT_FILES_DIR:-}"
+KERNEL_MODULES_DIR="${KERNEL_MODULES_DIR:-}"
 OUT="${OUT:-$ROOT/dist/GLITCH-CORE-RPi4-arm64.img}"
 IMAGE_SIZE_MIB="${IMAGE_SIZE_MIB:-4096}"
 WORK="${WORK:-$ROOT/work/rpi4-image}"
@@ -16,6 +17,7 @@ need(){ command -v "$1" >/dev/null 2>&1 || die "Missing host tool: $1"; }
 [[ $EUID -eq 0 ]] || die "Run as root (for loop devices and filesystem creation)."
 [[ -n "$ROOTFS" && -d "$ROOTFS" ]] || die "Set ROOTFS to the completed ARM64 LFS root filesystem directory."
 [[ -n "$BOOT_FILES_DIR" && -d "$BOOT_FILES_DIR" ]] || die "Set BOOT_FILES_DIR to Raspberry Pi 4 boot firmware and kernel files."
+[[ -n "$KERNEL_MODULES_DIR" && -d "$KERNEL_MODULES_DIR" ]] || die "Set KERNEL_MODULES_DIR to the matching kernel modules directory."
 if [[ ! "$IMAGE_SIZE_MIB" =~ ^[0-9]+$ ]] || (( IMAGE_SIZE_MIB < 2048 )); then
   die "IMAGE_SIZE_MIB must be an integer >= 2048."
 fi
@@ -25,7 +27,12 @@ INIT="$ROOTFS/usr/lib/systemd/systemd"
 [[ -x "$INIT" ]] || INIT="$ROOTFS/lib/systemd/systemd"
 [[ -x "$INIT" ]] || die "Rootfs is not a complete systemd installation."
 [[ -x "$ROOTFS/sbin/init" ]] || die "Rootfs must provide /sbin/init."
-[[ -x "$ROOTFS/usr/bin/dpkg" ]] || die "Rootfs does not contain dpkg."
+[[ -x "$ROOTFS/usr/bin/dpkg" && -x "$ROOTFS/usr/bin/apt-get" ]] || die "Rootfs must contain native APT and dpkg."
+[[ -x "$ROOTFS/usr/bin/lxqt-session" ]] || die "Rootfs must contain the LXQt session."
+[[ -x "$ROOTFS/usr/bin/aplay" ]] || die "Rootfs must contain ALSA userspace (aplay)."
+[[ -e "$ROOTFS/usr/lib/libEGL.so.1" ]] || die "Rootfs must contain the Mesa EGL runtime."
+readelf -h "$ROOTFS/usr/bin/dpkg" | grep -Eq 'Machine:.*AArch64' || die "dpkg is not AArch64 ELF."
+readelf -h "$ROOTFS/usr/bin/apt-get" | grep -Eq 'Machine:.*AArch64' || die "apt-get is not AArch64 ELF."
 readelf -h "$ROOTFS/usr/bin/dpkg" | grep -Eq 'Machine:.*AArch64' || die "dpkg is not AArch64 ELF."
 
 for f in kernel8.img bcm2711-rpi-4-b.dtb start4.elf fixup4.dat; do
@@ -66,6 +73,8 @@ mount "${LOOP}p1" "$BOOT_MNT"
 mount "${LOOP}p2" "$ROOT_MNT"
 
 rsync -aHAX --numeric-ids "$ROOTFS/" "$ROOT_MNT/"
+mkdir -p "$ROOT_MNT/lib/modules"
+rsync -aHAX "$KERNEL_MODULES_DIR/" "$ROOT_MNT/lib/modules/"
 install -m 0644 "$BOOT_FILES_DIR/kernel8.img" "$BOOT_MNT/kernel8.img"
 install -m 0644 "$BOOT_FILES_DIR/bcm2711-rpi-4-b.dtb" "$BOOT_MNT/bcm2711-rpi-4-b.dtb"
 install -m 0644 "$BOOT_FILES_DIR/start4.elf" "$BOOT_MNT/start4.elf"

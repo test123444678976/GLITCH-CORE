@@ -42,3 +42,5 @@ The latest APT attempt restored dpkg and passed its native dpkg smoke test; Open
 24 December 2026: rerun native x86_64 APT after repairing the LZ4 preflight regression test. The test now counts the single CHROOT terminator using a separate variable and no longer contains a duplicated test body.
 
 24 December 2026 follow-up: LZ4 preflight test repaired. CHROOT delimiter count now uses a plain grep count without nested test parsing; duplicate trailing test body removed. Rerun after this commit validates the corrected test.
+
+Final LZ4 regression assertion: the builder has one here-document, represented by two literal CHROOT markers (opening and closing). The preflight now expects exactly two matches.

@@ -6,7 +6,8 @@ LOCK="$ROOT/config/lfs-extra-sources.lock"
 fail(){ echo "ERROR: $*" >&2; exit 1; }
 
 bash -n "$BUILDER" || fail "LZ4 native LFS builder has invalid Bash syntax."
-terminators="$(grep -c '^CHROOT
+terminators="$(grep -c '^CHROOT$' "$BUILDER" || true)"
+[[ "$terminators" == 1 ]] || fail "LZ4 builder must contain exactly one CHROOT terminator."
 entry="$(awk -F'|' '$1=="lz4"{print; n++} END{if(n!=1)exit 1}' "$LOCK")" || fail "LZ4 source pin missing or duplicated."
 IFS='|' read -r name version archive url checksum extra <<< "$entry"
 [[ "$version" == 1.11.1 && "$archive" == lz4-1.11.1.tar.gz && -z "${extra:-}" ]] || fail "Unexpected LZ4 source pin."

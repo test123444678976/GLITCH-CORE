@@ -1,0 +1,26 @@
+name: GLITCH//CORE x86_64 image-builder validation
+on:
+  push:
+    branches: [ feature/mate-desktop ]
+    paths:
+      - '.github/workflows/image-builder-validation.yml'
+      - 'scripts/image/**'
+      - 'config/kernel.config'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate-image-builder:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feature/mate-desktop
+      - name: Install static validation dependencies
+        run: sudo apt-get update && sudo apt-get install -y shellcheck
+      - name: Validate builder syntax and kernel contract
+        run: |
+          bash -n scripts/image/build-x86_64-iso.sh
+          bash -n scripts/image/test-x86_64-image-builder.sh
+          bash scripts/image/test-x86_64-image-builder.sh
+          shellcheck -x scripts/image/build-x86_64-iso.sh scripts/image/test-x86_64-image-builder.sh

@@ -84,9 +84,11 @@ CMDLINE
 
 mkdir -p "$ROOT_MNT/boot/firmware"
 # Keep the firmware partition mounted at /boot/firmware on first boot.
-cat > "$ROOT_MNT/etc/fstab" <<'FSTAB'
-/dev/mmcblk0p1  /boot/firmware  vfat  defaults  0  2
-FSTAB
+mkdir -p "$ROOT_MNT/etc"
+touch "$ROOT_MNT/etc/fstab"
+if ! grep -Eq '^[[:space:]]*/dev/mmcblk0p1[[:space:]]+/boot/firmware[[:space:]]' "$ROOT_MNT/etc/fstab"; then
+  printf '%s\n' '/dev/mmcblk0p1  /boot/firmware  vfat  defaults  0  2' >> "$ROOT_MNT/etc/fstab"
+fi
 sync
 cleanup
 trap - EXIT

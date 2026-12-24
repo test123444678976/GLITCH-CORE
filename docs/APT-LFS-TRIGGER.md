@@ -25,3 +25,5 @@ The APT workflow successfully restored the dpkg checkpoint and passed the real t
 ## OpenSSL SHA-256 smoke-test correction — 23 December 2026
 
 A final source inspection found that the previous OpenSSL shell correction had not fully separated the digest assertion from the cleanup command. The builder now requires the complete `SHA2-256(...) = <64 hex>` output line and removes the temporary probe files on the following command. This is committed as `8d921c7b3aaca30d0d68027c75fed0983c8b096d`; the push to this trigger document starts a fresh APT workflow so the corrected script is checked before the expensive native build.
+
+<!-- CI retrigger 2026-12-24: Re-run native x86_64 APT after repairing OpenSSL smoke test -->

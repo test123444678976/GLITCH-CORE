@@ -16,7 +16,9 @@ need(){ command -v "$1" >/dev/null 2>&1 || die "Missing host tool: $1"; }
 [[ $EUID -eq 0 ]] || die "Run as root (for loop devices and filesystem creation)."
 [[ -n "$ROOTFS" && -d "$ROOTFS" ]] || die "Set ROOTFS to the completed ARM64 LFS root filesystem directory."
 [[ -n "$BOOT_FILES_DIR" && -d "$BOOT_FILES_DIR" ]] || die "Set BOOT_FILES_DIR to Raspberry Pi 4 boot firmware and kernel files."
-[[ "$IMAGE_SIZE_MIB" =~ ^[0-9]+$ ]] && (( IMAGE_SIZE_MIB >= 2048 )) || die "IMAGE_SIZE_MIB must be an integer >= 2048."
+if [[ ! "$IMAGE_SIZE_MIB" =~ ^[0-9]+$ ]] || (( IMAGE_SIZE_MIB < 2048 )); then
+  die "IMAGE_SIZE_MIB must be an integer >= 2048."
+fi
 
 for tool in sfdisk losetup mkfs.vfat mkfs.ext4 mount mountpoint umount rsync readelf; do need "$tool"; done
 INIT="$ROOTFS/usr/lib/systemd/systemd"
@@ -52,9 +54,9 @@ BOOT_MNT="$WORK/boot"
 ROOT_MNT="$WORK/root"
 mkdir -p "$BOOT_MNT" "$ROOT_MNT"
 cleanup(){
-  mountpoint -q "$BOOT_MNT" && umount "$BOOT_MNT" || true
-  mountpoint -q "$ROOT_MNT" && umount "$ROOT_MNT" || true
-  [[ -n "${LOOP:-}" ]] && losetup -d "$LOOP" || true
+  if mountpoint -q "$BOOT_MNT"; then umount "$BOOT_MNT" || true; fi
+  if mountpoint -q "$ROOT_MNT"; then umount "$ROOT_MNT" || true; fi
+  if [[ -n "${LOOP:-}" ]]; then losetup -d "$LOOP" || true; fi
 }
 trap cleanup EXIT
 

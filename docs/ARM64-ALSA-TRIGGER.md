@@ -27,3 +27,5 @@ audio is marked working.
 PipeWire and WirePlumber remain a later step after ALSA hardware validation
 and LXQt session integration. The 2 GiB memory budget must be measured before
 enabling optional audio services.
+
+24 December 2026: start the native Raspberry Pi 4B ARM64 audio stage from the verified APT CLI checkpoint. Successful source APT workflow: 51567394846 (glitch-core-lfs-chapter8-apt-cli-arm64). This stage builds Ncurses 6.6, ALSA Library and ALSA Utilities inside the ARM64 LFS rootfs; real hardware playback remains a later Pi test.

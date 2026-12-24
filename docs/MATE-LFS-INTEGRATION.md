@@ -6,11 +6,12 @@ MATE is the planned primary desktop for GLITCH//CORE. The target component
 list lives in `config/mate-stack.txt`. It is an integration manifest, not
 an APT package list and not a build script.
 
-The initial graphical stack is Xorg + LightDM + MATE, with Marco as the
-window manager and Caja as the file manager. NetworkManager supplies network
-management. This keeps the first graphical milestone on X11 while upstream
-Wayland support and the required compositor/session pieces are evaluated
-separately.
+The first graphical milestone is a manual Xorg + MATE session launched with
+`startx`, with Marco as the window manager and Caja as the file manager.
+LightDM and its greeter are deliberately deferred until the manual session
+is proven. NetworkManager supplies network management. This keeps the first
+graphical milestone on X11 while upstream Wayland support and the required
+compositor/session pieces are evaluated separately.
 
 ## Build gate
 
@@ -42,10 +43,11 @@ and checksums before each source download:
 5. **Control and utilities:** mate-control-center, mate-notification-daemon,
    mate-polkit, mate-terminal, mate-system-monitor, mate-screenshot,
    mate-calc, Atril, Engrampa, Eye of MATE and Pluma.
-6. **Login and networking:** LightDM with a GTK greeter and NetworkManager.
-7. **System integration:** enable the display-manager service, provide a
-   MATE session entry, set up D-Bus and polkit activation, and verify
-   suspend/reboot, audio, removable media, user switching and networking.
+6. **First-session configuration:** install the `startx` profile and enable
+   D-Bus/NetworkManager without changing the default systemd target.
+7. **Later login milestone:** add LightDM with a GTK greeter only after the
+   manual MATE session works; then verify suspend/reboot, audio, removable
+   media, user switching and networking.
 
 The order is a project plan. Exact dependency edges must be resolved against
 the selected upstream release tarballs and build-system checks before a
@@ -77,3 +79,29 @@ bash scripts/lfs/validate-mate-stack.sh
 
 This checks manifest structure, duplicate entries and required targets. It
 does not claim that MATE has been compiled, installed or booted.
+
+
+## First manual-session configuration
+
+After the target rootfs contains MATE, X.Org, Mesa and D-Bus, run:
+
+```bash
+sudo bash scripts/lfs/install-mate-startx-config.sh /absolute/path/to/x86_64-rootfs
+```
+
+The installer preflights the MATE runtime and X.Org + Mesa filesystem gate
+before changing the target. It creates `/etc/skel/.xinitrc` and
+`/root/.xinitrc` only when absent, preserving existing user configuration.
+It enables D-Bus and NetworkManager only when the corresponding unit exists.
+It does not install or enable LightDM and does not change the default
+systemd target.
+
+After booting the target and logging in on a local console, run `startx`.
+This helper configures an existing rootfs; it does not compile MATE, X.Org,
+Mesa or the kernel, and it does not prove that a graphical session works.
+
+Run the fixture regression test with:
+
+```bash
+sudo bash scripts/lfs/test-mate-startx-config.sh
+```

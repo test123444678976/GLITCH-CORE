@@ -26,3 +26,5 @@ Inspection of the ARM64 OpenSSL builder found a malformed SHA-256 smoke-test com
 <!-- CI retrigger 2026-12-24: rerun native ARM64 APT after OpenSSL builder repair -->
 
 24 December 2026: rerun native ARM64 APT after synchronizing the LZ4 preflight regression test with x86_64. This is a verification rerun; the previous ARM64 APT 3.0.4 installation completed successfully.
+
+24 December 2026 follow-up: LZ4 preflight test repaired. CHROOT delimiter count now uses a plain grep count without nested test parsing; duplicate trailing test body removed. Rerun after this commit validates the corrected test.

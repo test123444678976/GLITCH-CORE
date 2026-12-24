@@ -12,3 +12,6 @@ Trigger by updating this document only after a successful native ARM64 dpkg arti
 ## LZ4 chroot terminator regression fix — 24 December 2026
 
 The native ARM64 dpkg checkpoint is published and verified. Inspection found the same stray duplicate `CHROOT` token after the LZ4 chroot here-document in the shared native builder. The builder now has exactly one here-document terminator, and its regression test checks that count. This update retriggers the native ARM64 APT build from the successful dpkg checkpoint.
+
+
+<!-- CI retrigger 2026-12-24: Run native APT again after LZ4 builder and regression-test repair -->

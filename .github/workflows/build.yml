@@ -149,7 +149,7 @@ jobs:
       - name: Build GLITCH//CORE rescue ISO
         run: |
           chmod +x scripts/*.sh
-          ./scripts/build.sh
+          ./scripts/build-rescue.sh
 
       - name: Upload rescue ISO
         if: success()

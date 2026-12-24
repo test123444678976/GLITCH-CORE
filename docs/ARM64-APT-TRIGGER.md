@@ -15,3 +15,6 @@ The native ARM64 dpkg checkpoint is published and verified. Inspection found the
 
 
 <!-- CI retrigger 2026-12-24: Run native APT again after LZ4 builder and regression-test repair -->
+
+
+<!-- CI retrigger 2026-12-24: final rerun after fixing stray LZ4 regression-test fragment -->

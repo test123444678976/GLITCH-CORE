@@ -158,6 +158,6 @@ jobs:
           bash scripts/lfs/test-package-manager-config.sh
           bash scripts/lfs/test-graphics-stack.sh
           bash scripts/lfs/test-graphics-target.sh
-          bash scripts/lfs/test-mesa-target-builder-arm64-pi4.sh
+          sudo bash scripts/lfs/test-mesa-target-builder-arm64-pi4.sh
           bash scripts/lfs/test-lxqt-stack.sh
           sudo bash scripts/lfs/test-lxqt-config.sh

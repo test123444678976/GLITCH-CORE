@@ -24,3 +24,5 @@ The native ARM64 dpkg checkpoint is published and verified. Inspection found the
 Inspection of the ARM64 OpenSSL builder found a malformed SHA-256 smoke-test command and duplicated chroot here-document tail. The ARM64 builder has been aligned with the already validated native multi-architecture implementation, and the regression test now checks the digest pattern, digest file, and single here-document.
 
 <!-- CI retrigger 2026-12-24: rerun native ARM64 APT after OpenSSL builder repair -->
+
+24 December 2026: rerun native ARM64 APT after synchronizing the LZ4 preflight regression test with x86_64. This is a verification rerun; the previous ARM64 APT 3.0.4 installation completed successfully.

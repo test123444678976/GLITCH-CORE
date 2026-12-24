@@ -38,3 +38,5 @@ The latest APT attempt restored dpkg and passed its native dpkg smoke test; Open
 
 
 <!-- CI retrigger 2026-12-24: final rerun after fixing stray LZ4 regression-test fragment -->
+
+24 December 2026: rerun native x86_64 APT after repairing the LZ4 preflight regression test. The test now counts the single CHROOT terminator using a separate variable and no longer contains a duplicated test body.

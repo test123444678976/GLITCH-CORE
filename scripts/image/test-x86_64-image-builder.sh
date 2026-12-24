@@ -8,6 +8,9 @@ for option in CONFIG_BLK_DEV_LOOP CONFIG_BLK_DEV_SR CONFIG_ISO9660_FS CONFIG_SQU
 done
 grep -Fq 'Rootfs is not a complete systemd installation' "$BUILDER"
 grep -Fq 'apt-get' "$BUILDER"
+grep -Fq 'mate-session' "$BUILDER"
+grep -Fq 'aplay' "$BUILDER"
+grep -Fq 'libGL.so.1' "$BUILDER"
 grep -Fq 'Machine:.*(X86-64|Advanced Micro Devices X86-64)' "$BUILDER"
 grep -Fq 'mksquashfs' "$BUILDER"
 grep -Fq 'grub-mkrescue' "$BUILDER"

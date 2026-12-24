@@ -42,6 +42,11 @@ start=1050624, type=83
 PARTITIONS
 
 LOOP="$(losetup --find --show --partscan "$OUT")"
+udevadm settle || true
+for part in "${LOOP}p1" "${LOOP}p2"; do
+  for _ in {1..20}; do [[ -b "$part" ]] && break; sleep 0.25; done
+  [[ -b "$part" ]] || die "Partition device did not appear: $part"
+done
 BOOT_MNT="$WORK/boot"
 ROOT_MNT="$WORK/root"
 mkdir -p "$BOOT_MNT" "$ROOT_MNT"
@@ -85,7 +90,6 @@ FSTAB
 sync
 cleanup
 trap - EXIT
-losetup -d "$LOOP"
 LOOP=""
 [[ -s "$OUT" ]] || die "Image output was not created."
 echo "Created: $OUT"

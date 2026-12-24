@@ -7,3 +7,8 @@ The workflow initializes APT with architecture arm64, an empty sources.list and 
 This is an APT CLI milestone, not a signed-repository release. Release-signature verification and package install/upgrade against a signed GLITCH//CORE archive remain pending until a native OpenPGP verifier and signed repository metadata/key are implemented.
 
 Trigger by updating this document only after a successful native ARM64 dpkg artifact exists. The workflow selects the latest successful ARM64 dpkg run automatically, or accepts an explicit dpkg run ID when manually dispatched.
+
+
+## LZ4 chroot terminator regression fix — 24 December 2026
+
+The native ARM64 dpkg checkpoint is published and verified. Inspection found the same stray duplicate `CHROOT` token after the LZ4 chroot here-document in the shared native builder. The builder now has exactly one here-document terminator, and its regression test checks that count. This update retriggers the native ARM64 APT build from the successful dpkg checkpoint.

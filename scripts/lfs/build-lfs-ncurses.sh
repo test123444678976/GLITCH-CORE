@@ -117,6 +117,14 @@ sed -e 's/^#if.*XOPEN.*$/#if 1/' -i "$DEST/usr/include/curses.h"
 # Replace installed libraries only after the staging tree is complete, avoiding
 # in-place truncation of a library that may be mapped by the running shell.
 cp --remove-destination -a "$DEST"/* /
+# Ncurses installs its public headers in /usr/include. Provide the conventional
+# ncursesw/ include prefix used by pkg-config consumers without duplicating files.
+install -d -m 0755 /usr/include/ncursesw
+for header in curses.h unctrl.h ncurses_dll.h term.h termcap.h term_entry.h eti.h menu.h panel.h cursesapp.h cursesf.h cursesm.h cursesp.h cursesw.h cursslk.h; do
+  if [[ -s "/usr/include/$header" ]]; then
+    ln -sfn "../$header" "/usr/include/ncursesw/$header"
+  fi
+done
 if [[ -e /usr/lib/libncurses.so && ! -L /usr/lib/libncurses.so ]]; then
   echo "Refusing to replace non-symlink /usr/lib/libncurses.so" >&2
   exit 1

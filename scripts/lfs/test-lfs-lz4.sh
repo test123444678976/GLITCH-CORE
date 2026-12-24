@@ -6,7 +6,7 @@ LOCK="$ROOT/config/lfs-extra-sources.lock"
 fail(){ echo "ERROR: $*" >&2; exit 1; }
 
 bash -n "$BUILDER" || fail "LZ4 native LFS builder has invalid Bash syntax."
-grep -cx CHROOT "$BUILDER" | grep -qx 1 || fail "LZ4 builder must contain exactly one CHROOT terminator."
+[[ $(grep -cx CHROOT "$BUILDER") -eq 1 ]] || fail "LZ4 builder must contain exactly one CHROOT terminator."
 entry="$(awk -F'|' '$1=="lz4"{print; n++} END{if(n!=1)exit 1}' "$LOCK")" || fail "LZ4 source pin missing or duplicated."
 IFS='|' read -r name version archive url checksum extra <<< "$entry"
 [[ "$version" == 1.11.1 && "$archive" == lz4-1.11.1.tar.gz && -z "${extra:-}" ]] || fail "Unexpected LZ4 source pin."
@@ -51,7 +51,6 @@ ln -s /tmp "$UNSAFE/usr/lib"
 if bash "$BUILDER" --check-only "$UNSAFE" >/dev/null 2>&1; then fail "Symlinked /usr/lib was accepted."; fi
 if bash "$BUILDER" --check-only / >/dev/null 2>&1; then fail "Host root was accepted."; fi
 echo "Native LFS LZ4 1.11.1 preflight tests (amd64 + arm64): OK"
- "$BUILDER")" == 1 ]] || fail "LZ4 builder has an unexpected command after its chroot here-document."
 entry="$(awk -F'|' '$1=="lz4"{print; n++} END{if(n!=1)exit 1}' "$LOCK")" || fail "LZ4 source pin missing or duplicated."
 IFS='|' read -r name version archive url checksum extra <<< "$entry"
 [[ "$version" == 1.11.1 && "$archive" == lz4-1.11.1.tar.gz && -z "${extra:-}" ]] || fail "Unexpected LZ4 source pin."

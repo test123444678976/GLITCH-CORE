@@ -18,10 +18,11 @@ need(){ command -v "$1" >/dev/null 2>&1 || die "Missing host tool: $1"; }
 [[ -n "$BOOT_FILES_DIR" && -d "$BOOT_FILES_DIR" ]] || die "Set BOOT_FILES_DIR to Raspberry Pi 4 boot firmware and kernel files."
 [[ "$IMAGE_SIZE_MIB" =~ ^[0-9]+$ ]] && (( IMAGE_SIZE_MIB >= 2048 )) || die "IMAGE_SIZE_MIB must be an integer >= 2048."
 
-for tool in sfdisk losetup mkfs.vfat mkfs.ext4 mount umount rsync readelf; do need "$tool"; done
+for tool in sfdisk losetup mkfs.vfat mkfs.ext4 mount mountpoint umount rsync readelf; do need "$tool"; done
 INIT="$ROOTFS/usr/lib/systemd/systemd"
 [[ -x "$INIT" ]] || INIT="$ROOTFS/lib/systemd/systemd"
 [[ -x "$INIT" ]] || die "Rootfs is not a complete systemd installation."
+[[ -x "$ROOTFS/sbin/init" ]] || die "Rootfs must provide /sbin/init."
 [[ -x "$ROOTFS/usr/bin/dpkg" ]] || die "Rootfs does not contain dpkg."
 readelf -h "$ROOTFS/usr/bin/dpkg" | grep -Eq 'Machine:.*AArch64' || die "dpkg is not AArch64 ELF."
 

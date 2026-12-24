@@ -11,6 +11,7 @@ on:
       - "config/graphics-sources.lock"
       - "config/lightdm/**"
       - "config/xsessions/**"
+      - "config/xinitrc/**"
       - "scripts/lfs/**"
   pull_request:
     paths:
@@ -50,6 +51,7 @@ jobs:
       - name: Validate MATE, Xorg and Mesa integration
         run: |
           bash scripts/lfs/test-mate-config.sh
+          sudo bash scripts/lfs/test-mate-startx-config.sh
           bash scripts/lfs/test-graphics-stack.sh
           bash scripts/lfs/test-graphics-target.sh
           bash scripts/lfs/test-mesa-target-builder.sh

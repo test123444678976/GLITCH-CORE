@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+BUILDER="$ROOT/scripts/image/build-x86_64-iso.sh"
+bash -n "$BUILDER"
+for option in CONFIG_BLK_DEV_LOOP CONFIG_BLK_DEV_SR CONFIG_ISO9660_FS CONFIG_SQUASHFS CONFIG_SQUASHFS_XZ CONFIG_OVERLAY_FS; do
+  grep -Eq "^$option=y$" "$ROOT/config/kernel.config" || { echo "Missing kernel option: $option" >&2; exit 1; }
+done
+grep -Fq 'Rootfs is not a complete systemd installation' "$BUILDER"
+grep -Fq 'apt-get' "$BUILDER"
+grep -Fq 'Machine:.*(X86-64|Advanced Micro Devices X86-64)' "$BUILDER"
+grep -Fq 'mksquashfs' "$BUILDER"
+grep -Fq 'grub-mkrescue' "$BUILDER"
+echo "x86_64 image-builder static checks: PASS"

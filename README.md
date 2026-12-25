@@ -16,12 +16,12 @@ This branch is the active **GLITCH//CORE ARM64 hardware target for Raspberry Pi 
 - Board: Raspberry Pi 5, 4 GiB RAM.
 - SoC/CPU: BCM2712 / Cortex-A76.
 - Device Tree: `bcm2712-rpi-5-b.dtb`.
-- Initial kernel image: `kernel8.img`, explicitly selected in `config.txt`.
+- Initial kernel image: `kernel_2712.img`, explicitly selected in `config.txt`.
 - Initial kernel page-size target: 4 KiB, avoiding an unverified 16 KiB userspace assumption.
 - Boot firmware: held in the Pi 5 EEPROM. Pi 4 `start4.elf` and `fixup4.dat` files must not be copied to the Pi 5 boot partition.
 - A non-empty `config.txt` is required.
 
-The Pi 5-optimised `kernel_2712.img` path uses a 16 KiB page size. It remains a later optimisation after the LFS userspace has passed a 16 KiB page-size compatibility audit. The generic 64-bit `kernel8.img` path is the conservative first hardware test.
+The kernel starts from Raspberry Pi's `bcm2712_defconfig`, with `config/kernel-arm64-pi5.fragment` overriding the default page-size selection to 4 KiB for the initial LFS userspace compatibility target. The build must verify the final `.config` before packaging `kernel_2712.img`.
 
 ## Verified package-manager progress — 24 December 2026
 
@@ -60,6 +60,7 @@ A passing validation workflow proves only that its checks pass. It does not mean
 ## Raspberry Pi 5 image builder
 
 - Target manifest: `config/arm64-raspberry-pi-5.txt`.
+- Kernel fragment: `config/kernel-arm64-pi5.fragment` (BCM2712 defconfig, 4 KiB initial userspace page-size target).
 - Target validator: `scripts/lfs/validate-arm64-pi5-target.sh`.
 - Manifest regression test: `scripts/lfs/test-arm64-pi5-target.sh`.
 - Image builder: `scripts/image/build-rpi5-arm64-image.sh`.

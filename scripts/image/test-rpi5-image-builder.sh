@@ -14,6 +14,8 @@ grep -Fq 'usr/bin/lxqt-session' "$BUILDER"
 grep -Fq 'usr/bin/aplay' "$BUILDER"
 grep -Fq 'libEGL.so.1' "$BUILDER"
 grep -Fq 'PARTUUID=' "$BUILDER"
+grep -Fq 'cat > "$BOOT_MNT/cmdline.txt" <<CMDLINE' "$BUILDER"
+if grep -Fq 'cat > "$BOOT_MNT/cmdline.txt" <<\'CMDLINE\'' "$BUILDER"; then echo "cmdline heredoc must expand the generated PARTUUID" >&2; exit 1; fi
 grep -Fq 'KERNEL_MODULES_DIR' "$BUILDER"
 grep -Fq 'losetup --find --show --partscan' "$BUILDER"
 grep -Fq 'rsync -aHAX --numeric-ids' "$BUILDER"

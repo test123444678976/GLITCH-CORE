@@ -54,25 +54,23 @@ This does **not** make GLITCH//CORE Debian-based. Debian/Ubuntu binary
 packages and repositories must not be used as the system base or default
 package source. See `config/package-manager.txt`.
 
-APT is not installed in the LFS target or usable yet. CI now compiles dpkg/APT from the pinned source archives into isolated artifacts on an Ubuntu build runner; those artifacts are not target packages and must not be advertised as available
-until dpkg, apt-get, apt-cache, signature verification, dependency resolution
-and package install/upgrade/remove tests pass in the target system.
+Native APT 3.0.4 and dpkg have now both been installed inside the x86_64 LFS target rootfs by the successful 24 December workflow. The target CLI and security-safe repository defaults passed their CI checks. This is not yet a signed, network-backed package repository: signed Release metadata, OpenPGP verification, apt update, and full install/upgrade/remove tests against the GLITCH//CORE repository remain release gates.
 
 ## Native dpkg target integration milestone
 
-Native dpkg 1.23.11 has now been compiled and installed inside the x86_64 LFS rootfs. The target dpkg executables and readable initial package database passed verification, and the checkpoint artifact `glitch-core-lfs-chapter8-dpkg-x86_64` has been published by native run 50875876685. The follow-on workflow `.github/workflows/lfs-extra-apt-x86_64.yml` is restoring that checkpoint and will exercise a real temporary .deb install/query/remove/purge before building OpenSSL, LZ4 and APT 3.0.4 inside LFS. **APT is not yet installed in the target**; signed repository integration remains a separate release gate.
+Native dpkg 1.23.11 was compiled and installed inside the x86_64 LFS rootfs. The 24 December APT workflow restored the dpkg checkpoint and successfully exercised a temporary .deb install/query/remove/purge inside LFS before building OpenSSL, LZ4 and APT 3.0.4. The resulting APT CLI checkpoint was uploaded.
 
 ## Native APT target integration milestone
 
-The native target-side APT 3.0.4 builder is now implemented in
+The native target-side APT 3.0.4 builder is implemented in
 `scripts/lfs/build-lfs-apt.sh`, with fixture/source preflight tests in
-`scripts/lfs/test-lfs-apt.sh`. Native OpenSSL 3.5.10 and LZ4 1.11.1 build
-recipes are also present. The x86_64 workflow restores a successful native
-dpkg checkpoint before compiling these dependencies and APT inside the LFS
-chroot. **APT is not yet installed or usable in the target until that workflow
-succeeds.** The first target milestone is CLI validation with an empty source
-list; signed repository verification and package install/upgrade tests remain
-separate release gates.
+`scripts/lfs/test-lfs-apt.sh`. Native OpenSSL 3.5.10 and LZ4 1.11.1 were
+built and installed inside the LFS chroot. The 24 December workflow completed
+successfully, verified the native APT CLI and safe defaults, and uploaded the
+x86_64 APT checkpoint:
+[run #51575146574](https://github.com/test123444678976/GLITCH-CORE/actions/runs/51575146574).
+Signed repository verification and full package install/upgrade tests against
+a signed GLITCH//CORE repository remain separate release gates.
 
 ## LFS milestones
 
@@ -190,3 +188,17 @@ are not persisted or applied to system settings.
 It requires GTK 3 and PyGObject, which are not part of the current BusyBox
 rescue ISO. The CI validation compiles its Python source, validates its app
 manifest, packages it with the SDK and inspects the resulting archive.
+
+
+## 24 December 2026 — verified package-manager milestone
+
+The native x86_64 APT 3.0.4 installation workflow passed on 24 December 2026.
+The temporary dpkg package lifecycle smoke test, OpenSSL/LZ4 builds, APT
+installation, CLI checks and safe repository defaults all completed
+successfully. The workflow uploaded a target-native APT checkpoint:
+[Actions run #51575146574](https://github.com/test123444678976/GLITCH-CORE/actions/runs/51575146574).
+
+The follow-on audio workflow did not complete: it failed while downloading
+the Ncurses 6.6 source, before ALSA build steps. Audio therefore remains an
+open target milestone:
+[Actions run #51578115271](https://github.com/test123444678976/GLITCH-CORE/actions/runs/51578115271).

@@ -24,7 +24,7 @@ kernel_mode=arm_64bit
 device_tree=bcm2712-rpi-5-b.dtb
 boot_config=config.txt
 config_txt_required=non-empty
-root_mount=UUID
+root_mount=PARTUUID
 root_filesystem=ext4
 
 [required_hardware]

@@ -186,14 +186,18 @@ if [[ "$STAGE" == utils || "$STAGE" == all ]]; then
     cd /sources
 
     install -d -m 0755 /var/lib/alsa
+    # Verify the key non-interactive CLI entry points. Interactive tools such
+    # as alsamixer are checked for installation only; CI has no sound device or TTY.
     for app in aplay arecord amixer alsamixer speaker-test aconnect amidi; do
       test -x "/usr/bin/$app" || { echo "Missing ALSA utility: /usr/bin/$app" >&2; exit 1; }
-      "/usr/bin/$app" --version >/dev/null 2>&1 || "/usr/bin/$app" --help >/dev/null 2>&1
+    done
+    for app in aplay arecord amixer; do
+      "/usr/bin/$app" --version >/dev/null
     done
     if [[ -x /usr/sbin/alsactl ]]; then
-      /usr/sbin/alsactl --version >/dev/null 2>&1 || /usr/sbin/alsactl --help >/dev/null 2>&1
+      /usr/sbin/alsactl --version >/dev/null
     elif [[ -x /usr/bin/alsactl ]]; then
-      /usr/bin/alsactl --version >/dev/null 2>&1 || /usr/bin/alsactl --help >/dev/null 2>&1
+      /usr/bin/alsactl --version >/dev/null
     else
       echo "Missing ALSA utility: alsactl" >&2
       exit 1

@@ -1,6 +1,10 @@
 name: GLITCH//CORE Raspberry Pi 5 ARM64 LFS — native audio stack
 
 on:
+  push:
+    branches: [ feature/arm64-raspberry-pi-5 ]
+    paths:
+      - 'docs/ARM64-PI5-AUDIO-TRIGGER.md'
   workflow_dispatch:
     inputs:
       apt_run_id:

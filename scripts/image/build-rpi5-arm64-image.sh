@@ -103,7 +103,7 @@ device_tree=bcm2712-rpi-5-b.dtb
 disable_overscan=1
 CONFIG
 
-cat > "$BOOT_MNT/cmdline.txt" <<'CMDLINE'
+cat > "$BOOT_MNT/cmdline.txt" <<CMDLINE
 console=serial0,115200 console=tty1 root=PARTUUID=${ROOT_PARTUUID} rootfstype=ext4 fsck.repair=yes rootwait rw
 CMDLINE
 

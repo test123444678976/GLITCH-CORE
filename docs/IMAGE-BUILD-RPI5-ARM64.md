@@ -46,9 +46,12 @@ sudo env \
   bash scripts/image/build-rpi5-arm64-image.sh
 ```
 
-The builder refuses incomplete rootfs inputs. It does not download firmware,
-compile a kernel, install APT/LXQt, or make an incomplete checkpoint bootable.
-A successful image build still requires a physical Pi 5 boot and hardware test.
+The default image is console-first: it requires systemd, native APT/dpkg and a
+matching Pi 5 kernel/boot tree, but does not require LXQt, ALSA or Mesa yet.
+Set `REQUIRE_DESKTOP=1` only for a later desktop image after LXQt, ALSA and
+Mesa are integrated. The builder uses partition UUIDs (PARTUUID) for root and
+boot mounts. It does not download firmware or compile a kernel. A successful
+image build still requires a physical Pi 5 boot and hardware test.
 
 ## Validation
 

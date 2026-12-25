@@ -1,0 +1,212 @@
+name: GLITCH//CORE Raspberry Pi 5 ARM64 LFS — native audio stack
+
+on:
+  workflow_dispatch:
+    inputs:
+      apt_run_id:
+        description: "Successful native ARM64 APT CLI run (blank = latest successful run)"
+        required: false
+        type: string
+      jobs:
+        description: "Parallel jobs inside LFS chroot"
+        required: true
+        default: "2"
+        type: string
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: glitchcore-lfs-audio-pi5-arm64
+  cancel-in-progress: false
+
+jobs:
+  build-audio:
+    name: Restore native ARM64 APT rootfs and install Ncurses plus ALSA
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 240
+    env:
+      LFS: ${{ github.workspace }}/work-lfs-arm64/lfs
+      JOBS: ${{ inputs.jobs || '2' }}
+
+    steps:
+      - name: Checkout Raspberry Pi 5 ARM64 development branch
+        uses: actions/checkout@v4
+        with:
+          ref: feature/arm64-raspberry-pi-5
+
+      - name: Select and verify successful native ARM64 APT CLI checkpoint
+        id: select-apt
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RUN_ID_INPUT: ${{ inputs.apt_run_id }}
+        run: |
+          set -Eeuo pipefail
+          SOURCE_RUN_ID="$SOURCE_RUN_ID_INPUT"
+          if [[ -z "$SOURCE_RUN_ID" ]]; then
+            runs="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/arm64-pi5-apt.yml/runs?branch=feature/arm64-raspberry-pi-5&per_page=100")"
+            SOURCE_RUN_ID="$(jq -er '
+              [.workflow_runs[]
+                | select(
+                    .status == "completed" and
+                    .conclusion == "success" and
+                    .head_branch == "feature/arm64-raspberry-pi-5" and
+                    .path == ".github/workflows/arm64-pi5-apt.yml" and
+                    .name == "GLITCH//CORE Raspberry Pi 5 ARM64 LFS — native APT installation"
+                  )
+              ]
+              | max_by(.created_at)
+              | .id
+            ' <<< "$runs")"
+          fi
+          [[ "$SOURCE_RUN_ID" =~ ^[0-9]+$ ]]
+          run_json="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN_ID")"
+          jq -e --arg run_id "$SOURCE_RUN_ID" '
+            .id == ($run_id|tonumber) and
+            .status == "completed" and
+            .conclusion == "success" and
+            .head_branch == "feature/arm64-raspberry-pi-5" and
+            .path == ".github/workflows/arm64-pi5-apt.yml" and
+            .name == "GLITCH//CORE Raspberry Pi 5 ARM64 LFS — native APT installation"
+          ' <<< "$run_json" >/dev/null
+          artifacts="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN_ID/artifacts")"
+          jq -e 'any(.artifacts[]; .name == "glitch-core-lfs-chapter8-apt-cli-arm64" and .expired == false)' <<< "$artifacts" >/dev/null
+          echo "Selected successful native ARM64 APT CLI run: $SOURCE_RUN_ID"
+          echo "run_id=$SOURCE_RUN_ID" >> "$GITHUB_OUTPUT"
+
+      - name: Download verified native ARM64 APT CLI checkpoint
+        uses: actions/download-artifact@v4
+        with:
+          name: glitch-core-lfs-chapter8-apt-cli-arm64
+          path: work-lfs-arm64
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: ${{ steps.select-apt.outputs.run_id }}
+
+      - name: Restore and verify native ARM64 APT rootfs
+        run: |
+          set -Eeuo pipefail
+          archive=work-lfs-arm64/glitch-core-lfs-chapter8-apt-cli-arm64.tar.gz
+          test -s "$archive"
+          tar -tzf "$archive" > "$RUNNER_TEMP/audio-apt-list.txt"
+          for entry in \
+            lfs/tools/.glitchcore-ch8-apt-cli-complete \
+            lfs/tools/.glitchcore-ch8-dpkg-complete \
+            lfs/tools/.glitchcore-extra-openssl-complete \
+            lfs/tools/.glitchcore-extra-lz4-complete \
+            lfs/usr/bin/apt-get \
+            lfs/usr/bin/pkgconf \
+            lfs/sources/wget-list \
+            lfs/sources/md5sums; do
+            grep -Fxq "$entry" "$RUNNER_TEMP/audio-apt-list.txt"
+          done
+          tar -xzf "$archive" -C work-lfs-arm64
+          test -s "$LFS/usr/lib/ld-linux-aarch64.so.1"
+          readelf -h "$LFS/usr/bin/apt-get" | grep -Eq 'Machine:.*AArch64'
+
+      - name: Install native ARM64 LFS chroot orchestration dependencies
+        run: |
+          sudo bash -c 'for f in /etc/apt/sources.list.d/*; do
+            [ -f "$f" ] || continue
+            if grep -q "packages\\.microsoft\\.com" "$f"; then mv "$f" "$f.disabled"; fi
+          done'
+          sudo apt-get update
+          sudo apt-get install -y build-essential binutils curl wget pigz
+      - name: Download and verify official LFS Ncurses 6.6 source
+        run: |
+          set -Eeuo pipefail
+          mapfile -t urls < <(
+            awk '
+              {
+                url=$0
+                sub(/[?#].*$/, "", url)
+                if (url ~ /\/ncurses-6[.]6[.]tar[.]gz$/) print $0
+              }
+            ' "$LFS/sources/wget-list"
+          )
+          [[ "${#urls[@]}" -eq 1 ]] || {
+            echo "Expected exactly one official LFS URL for ncurses-6.6.tar.gz; found ${#urls[@]}." >&2
+            exit 1
+          }
+          curl --fail --location --retry 3 --retry-all-errors --connect-timeout 20 --max-time 180 --silent --show-error "${urls[0]}" --output "$LFS/sources/ncurses-6.6.tar.gz"
+          expected="$(awk '$2=="ncurses-6.6.tar.gz"{print $1; n++} END{if(n!=1)exit 1}' "$LFS/sources/md5sums")"
+          printf '%s  %s\n' "$expected" "$LFS/sources/ncurses-6.6.tar.gz" | md5sum --check --status
+          sudo bash scripts/lfs/build-lfs-ncurses.sh --check-only "$LFS"
+
+      - name: Build, test and install Ncurses 6.6 inside native LFS chroot
+        run: |
+          set -Eeuo pipefail
+          bash scripts/lfs/test-lfs-ncurses.sh
+          sudo --preserve-env=JOBS bash scripts/lfs/build-lfs-ncurses.sh "$LFS"
+
+      - name: Download and verify pinned ALSA Library and Utilities sources
+        run: |
+          set -Eeuo pipefail
+          for package in alsa-lib alsa-utils; do
+            entry="$(awk -F'|' -v wanted="$package" '$1==wanted{print; n++} END{if(n!=1)exit 1}' config/lfs-extra-sources.lock)"
+            IFS='|' read -r name version archive url checksum extra <<< "$entry"
+            [[ -z "${extra:-}" ]]
+            curl --fail --location --retry 3 --retry-all-errors --connect-timeout 20 --max-time 180 --silent --show-error "$url" --output "$LFS/sources/$archive"
+            printf '%s  %s\n' "$checksum" "$LFS/sources/$archive" | sha256sum --check --status
+          done
+
+      - name: Run ALSA target-rootfs preflight tests
+        env:
+          ALSA_LIB_SOURCE_ARCHIVE: ${{ github.workspace }}/work-lfs-arm64/lfs/sources/alsa-lib-1.2.16.1.tar.bz2
+          ALSA_UTILS_SOURCE_ARCHIVE: ${{ github.workspace }}/work-lfs-arm64/lfs/sources/alsa-utils-1.2.16.tar.bz2
+        run: |
+          set -Eeuo pipefail
+          bash scripts/lfs/test-lfs-alsa.sh
+          sudo bash scripts/lfs/build-lfs-alsa.sh --check-only "$LFS"
+
+      - name: Build and install ALSA Library plus Utilities natively inside LFS
+        env:
+          ALSA_LIB_SOURCE_ARCHIVE: ${{ github.workspace }}/work-lfs-arm64/lfs/sources/alsa-lib-1.2.16.1.tar.bz2
+          ALSA_UTILS_SOURCE_ARCHIVE: ${{ github.workspace }}/work-lfs-arm64/lfs/sources/alsa-utils-1.2.16.tar.bz2
+        run: sudo --preserve-env=JOBS bash scripts/lfs/build-lfs-alsa.sh "$LFS"
+
+      - name: Verify native ARM64 Ncurses and ALSA installation
+        run: |
+          set -Eeuo pipefail
+          for marker in \
+            .glitchcore-ch8-apt-cli-complete \
+            .glitchcore-extra-ncurses-complete \
+            .glitchcore-extra-alsa-lib-complete \
+            .glitchcore-extra-alsa-utils-complete; do
+            test -f "$LFS/tools/$marker"
+          done
+          for binary in tic infocmp tput aplay arecord amixer alsamixer speaker-test; do
+            test -x "$LFS/usr/bin/$binary"
+          done
+          test -e "$LFS/usr/lib/libncursesw.so"
+          test -e "$LFS/usr/lib/libasound.so"
+          test -e "$LFS/usr/lib/libatopology.so"
+          test -s "$LFS/usr/share/alsa/alsa.conf"
+          test -s "$LFS/usr/share/glitch-core/build-info/ncurses-6.6.txt"
+          test -s "$LFS/usr/share/glitch-core/build-info/alsa-lib-1.2.16.1.txt"
+          test -s "$LFS/usr/share/glitch-core/build-info/alsa-utils-1.2.16.txt"
+          readelf -h "$LFS/usr/bin/aplay" | grep -Eq 'Machine:.*AArch64'
+          sudo chroot "$LFS" /usr/bin/env -i PATH=/usr/bin:/usr/sbin /usr/bin/tput -T xterm-256color cols | grep -Fxq 80
+          sudo chroot "$LFS" /usr/bin/env -i PATH=/usr/bin:/usr/sbin /usr/bin/aplay --version
+          sudo chroot "$LFS" /usr/bin/env -i PATH=/usr/bin:/usr/sbin /usr/bin/arecord --version
+          echo "ALSA userspace is installed. Physical playback/capture remain separate hardware release tests."
+
+      - name: Package native ARM64 audio-enabled LFS checkpoint
+        run: |
+          set -Eeuo pipefail
+          archive="$GITHUB_WORKSPACE/work-lfs-arm64/glitch-core-lfs-chapter8-audio-arm64.tar.gz"
+          sudo --preserve-env=JOBS bash scripts/lfs/package-arm64-chroot-checkpoint.sh "$GITHUB_WORKSPACE/work-lfs-arm64" "$archive" "$(id -u)" "$(id -g)"
+          test -s "$archive"
+          tar -tzf "$archive" > "$RUNNER_TEMP/arm64-audio-checkpoint-list.txt"
+          grep -Fxq 'lfs/tools/.glitchcore-extra-ncurses-complete' "$RUNNER_TEMP/arm64-audio-checkpoint-list.txt"
+          grep -Fxq 'lfs/tools/.glitchcore-extra-alsa-utils-complete' "$RUNNER_TEMP/arm64-audio-checkpoint-list.txt"
+          grep -Fxq 'lfs/usr/bin/aplay' "$RUNNER_TEMP/arm64-audio-checkpoint-list.txt"
+
+      - name: Upload native ARM64 audio-enabled LFS checkpoint
+        uses: actions/upload-artifact@v4
+        with:
+          name: glitch-core-lfs-chapter8-audio-arm64
+          path: $GITHUB_WORKSPACE/work-lfs-arm64/glitch-core-lfs-chapter8-audio-arm64.tar.gz
+          if-no-files-found: error
+          retention-days: 14

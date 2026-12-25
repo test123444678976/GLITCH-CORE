@@ -24,3 +24,5 @@ Official references:
 Kernel workflow definition is now present; this commit triggers the pinned BCM2712 kernel build.
 
 Kernel workflow now stores its source checkout under the workspace so the runner path is valid at job scope.
+
+Kernel config follow-up: VC4 and V3D remain loadable modules (`=m`) as in the Raspberry Pi BCM2712 defconfig; the kernel workflow now checks these exact module settings.

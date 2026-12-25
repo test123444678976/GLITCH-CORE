@@ -92,7 +92,12 @@ jobs:
           archive="$(find apt-artifact -type f -name 'glitch-core-lfs-chapter8-apt-cli-arm64.tar.gz' -print -quit)"
           [[ -n "$archive" && -s "$archive" ]]
           mkdir -p rootfs
-          tar --numeric-owner -xzf "$archive" -C rootfs
+          # Stream only the installed system out of the CI checkpoint. The
+          # temporary toolchain and source archives are build-only and are
+          # deliberately excluded to conserve runner disk space.
+          tar --numeric-owner --exclude='lfs/tools' --exclude='lfs/sources' -xzf "$archive" -C rootfs
+          test ! -e rootfs/lfs/tools
+          test ! -e rootfs/lfs/sources
           test -x rootfs/lfs/usr/bin/apt-get
           test -x rootfs/lfs/usr/bin/dpkg
           test -x rootfs/lfs/usr/lib/systemd/systemd || test -x rootfs/lfs/lib/systemd/systemd
@@ -100,15 +105,7 @@ jobs:
           test -s kernel-artifact/boot/bcm2712-rpi-5-b.dtb
           test -d kernel-artifact/modules/lib/modules
           test -s kernel-artifact/boot/overlays/README
-          # Chapter 8 CI checkpoints retain temporary tools and source archives.
-          # Exclude those build-only trees from the installed OS image.
-          mkdir -p rootfs-clean
-          rsync -aHAX --numeric-ids --exclude='/tools/***' --exclude='/sources/***' rootfs/lfs/ rootfs-clean/
-          test ! -e rootfs-clean/tools
-          test ! -e rootfs-clean/sources
-          test -x rootfs-clean/usr/bin/apt-get
-          test -x rootfs-clean/usr/bin/dpkg
-          du -sh rootfs-clean
+          du -sh rootfs/lfs
 
       - name: Run image-builder static checks
         run: |
@@ -122,7 +119,7 @@ jobs:
           mkdir -p dist
           sudo chown "$USER:$USER" dist
           sudo env \
-            ROOTFS="$GITHUB_WORKSPACE/rootfs-clean" \
+            ROOTFS="$GITHUB_WORKSPACE/rootfs/lfs" \
             BOOT_FILES_DIR="$GITHUB_WORKSPACE/kernel-artifact/boot" \
             KERNEL_MODULES_DIR="$GITHUB_WORKSPACE/kernel-artifact/modules/lib/modules" \
             OUT="$GITHUB_WORKSPACE/dist/GLITCH-CORE-RPi5-arm64-console.img" \

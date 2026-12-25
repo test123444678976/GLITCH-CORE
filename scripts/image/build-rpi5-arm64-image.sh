@@ -2,7 +2,7 @@
 set -Eeuo pipefail
 
 # Create a Raspberry Pi 5 SD-card image from a COMPLETE ARM64 LFS rootfs.
-# The initial kernel contract is kernel_2712.img (4 KiB pages), not kernel_2712.img.
+# The Pi 5 bcm2712_defconfig kernel is built with a verified 4 KiB page-size override.
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 ROOTFS="${ROOTFS:-}"
 BOOT_FILES_DIR="${BOOT_FILES_DIR:-}"

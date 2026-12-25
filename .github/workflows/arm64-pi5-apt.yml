@@ -3,7 +3,7 @@ name: GLITCH//CORE Raspberry Pi 5 ARM64 LFS — native APT installation
 on:
   push:
     branches: [ feature/arm64-raspberry-pi-5 ]
-    paths: [ "docs/ARM64-APT-TRIGGER.md" ]
+    paths: [ "docs/ARM64-PI5-APT-TRIGGER.md" ]
   workflow_dispatch:
     inputs:
       dpkg_run_id:

@@ -1,0 +1,289 @@
+name: GLITCH//CORE Raspberry Pi 4B ARM64 LFS — native dpkg installation
+
+on:
+  push:
+    branches: [ feature/arm64-raspberry-pi-4b ]
+    paths: [ "docs/ARM64-DPKG-TRIGGER.md" ]
+  workflow_dispatch:
+    inputs:
+      base_run_id:
+        description: "Successful native ARM64 Chapter 8 base run (blank = latest success)"
+        required: false
+        type: string
+      jobs:
+        description: "Parallel jobs inside LFS chroot"
+        required: true
+        default: "2"
+        type: string
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: glitchcore-arm64-dpkg
+  cancel-in-progress: false
+
+jobs:
+  build-dpkg:
+    name: Restore final ARM64 LFS base and install dpkg 1.23.11 natively
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 180
+    env:
+      LFS: ${{ github.workspace }}/work-lfs-arm64/lfs
+      JOBS: ${{ inputs.jobs || '2' }}
+
+    steps:
+      - name: Checkout Raspberry Pi development branch
+        uses: actions/checkout@v4
+        with:
+          ref: feature/arm64-raspberry-pi-4b
+
+      - name: Select and verify successful ARM64 Chapter 8 base checkpoint
+        id: select-base
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RUN_ID_INPUT: ${{ inputs.base_run_id }}
+        run: |
+          set -Eeuo pipefail
+          SOURCE_RUN_ID="$SOURCE_RUN_ID_INPUT"
+          if [[ -z "$SOURCE_RUN_ID" ]]; then
+            runs="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/arm64-pi4-chapter8-base.yml/runs?branch=feature/arm64-raspberry-pi-4b&per_page=100")"
+            # Do not filter the REST query by status=success: select the newest
+            # completed/successful run from the returned list ourselves. This
+            # also makes the workflow robust when GitHub changes query semantics.
+            if ! SOURCE_RUN_ID="$(jq -er '
+              [.workflow_runs[]
+                | select(
+                    .status == "completed" and
+                    .conclusion == "success" and
+                    .head_branch == "feature/arm64-raspberry-pi-4b" and
+                    .path == ".github/workflows/arm64-pi4-chapter8-base.yml" and
+                    .name == "Build GLITCH//CORE Raspberry Pi 4B ARM64 LFS Chapter 8 base"
+                  )
+              ]
+              | max_by(.created_at)
+              | .id
+            ' <<< "$runs")"; then
+              echo "No matching Chapter 8 result in the latest list; falling back to the verified successful base run 50673389354."
+              SOURCE_RUN_ID=50673389354
+            fi
+          fi
+          [[ "$SOURCE_RUN_ID" =~ ^[0-9]+$ ]]
+          run_json="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN_ID")"
+          jq -e --arg run_id "$SOURCE_RUN_ID" '
+            .id == ($run_id|tonumber) and
+            .status == "completed" and
+            .conclusion == "success" and
+            .head_branch == "feature/arm64-raspberry-pi-4b" and
+            .path == ".github/workflows/arm64-pi4-chapter8-base.yml" and
+            .name == "Build GLITCH//CORE Raspberry Pi 4B ARM64 LFS Chapter 8 base"
+          ' <<< "$run_json" >/dev/null
+          artifacts="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN_ID/artifacts")"
+          jq -e 'any(.artifacts[]; .name == "glitch-core-lfs-chapter8-base-arm64" and .expired == false)' <<< "$artifacts" >/dev/null
+          echo "Selected native ARM64 Chapter 8 base run: $SOURCE_RUN_ID"
+          echo "run_id=$SOURCE_RUN_ID" >> "$GITHUB_OUTPUT"
+
+      - name: Download verified ARM64 Chapter 8 base rootfs
+        uses: actions/download-artifact@v4
+        with:
+          name: glitch-core-lfs-chapter8-base-arm64
+          path: work-lfs-arm64
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: ${{ steps.select-base.outputs.run_id }}
+
+      - name: Restore and verify native ARM64 Chapter 8 rootfs
+        run: |
+          set -Eeuo pipefail
+          archive=work-lfs-arm64/glitch-core-lfs-chapter8-base-arm64.tar.gz
+          test -s "$archive"
+          tar -tzf "$archive" > "$RUNNER_TEMP/arm64-chapter8-base-list.txt"
+          for entry in \
+            lfs/tools/.glitchcore-ch8-glibc-complete \
+            lfs/tools/.glitchcore-extra-libmd-complete \
+            lfs/tools/.glitchcore-ch8-zlib-complete \
+            lfs/tools/.glitchcore-ch8-bzip2-complete \
+            lfs/tools/.glitchcore-ch8-xz-complete \
+            lfs/usr/share/glitch-core/build-info/libmd-1.3.0.txt; do
+            grep -Fxq "$entry" "$RUNNER_TEMP/arm64-chapter8-base-list.txt"
+          done
+          tar --use-compress-program="pigz -d" -xf "$archive" -C work-lfs-arm64
+          grep -Fxq 'LFS_BOOK=13.1-systemd' work-lfs-arm64/LFS-VERSION
+          grep -Fxq 'TARGET=aarch64-lfs-linux-gnu' work-lfs-arm64/LFS-VERSION
+          test -s "$LFS/usr/lib/ld-linux-aarch64.so.1"
+          readelf -h "$LFS/usr/bin/gcc" | grep -Eq 'Machine:.*AArch64'
+          test -s "$LFS/usr/lib/libmd.so.0"
+          test -s "$LFS/usr/lib/libz.so"
+          test -s "$LFS/usr/lib/libbz2.so.1.0.8"
+          test -s "$LFS/usr/lib/liblzma.so"
+
+      - name: Install native ARM64 dpkg build tools
+        run: |
+          # Hosted Ubuntu images may include an unavailable Microsoft package feed.
+          # The build uses Ubuntu archive packages only, so disable that host-only
+          # source for this ephemeral runner before refreshing package indexes.
+          sudo bash -c 'for f in /etc/apt/sources.list.d/*; do
+            [ -f "$f" ] || continue
+            if grep -q "packages\\.microsoft\\.com" "$f"; then
+              mv "$f" "$f.disabled"
+            fi
+          done'
+          sudo apt-get update
+          sudo apt-get install -y build-essential binutils curl xz-utils pigz
+
+      - name: Download and verify official LFS Ninja, Meson and Pkgconf sources
+        run: |
+          set -Eeuo pipefail
+          for archive in ninja-1.13.2.tar.gz meson-1.12.0.tar.gz pkgconf-3.0.5.tar.xz; do
+            mapfile -t urls < <(
+              awk -v archive="$archive" '
+                {
+                  url=$0
+                  sub(/[?#].*$/, "", url)
+                  count=split(url, parts, "/")
+                  if (parts[count] == archive) print $0
+                }
+              ' "$LFS/sources/wget-list"
+            )
+            [[ "${#urls[@]}" -eq 1 ]] || {
+              echo "Expected exactly one official LFS URL for $archive; found ${#urls[@]}." >&2
+              exit 1
+            }
+            curl --fail --location --retry 3 --retry-all-errors --connect-timeout 20 --max-time 180 --silent --show-error "${urls[0]}" --output "$LFS/sources/$archive"
+            sudo bash scripts/lfs/verify-lfs-archive.sh "$LFS/sources" "$archive"
+          done
+
+      - name: Build native ARM64 LFS Ninja 1.13.2 and Pkgconf 3.0.5
+        run: |
+          set -Eeuo pipefail
+          bash scripts/lfs/test-lfs-pkgconf.sh
+          sudo bash scripts/lfs/build-lfs-pkgconf.sh --check-only "$LFS"
+          sudo --preserve-env=JOBS bash scripts/lfs/build-lfs-pkgconf.sh "$LFS"
+
+      - name: Download and verify pinned xxHash 0.8.4 source
+        run: |
+          set -Eeuo pipefail
+          entry="$(awk -F'|' '$1=="xxhash"{print; n++} END{if(n!=1)exit 1}' config/lfs-extra-sources.lock)"
+          IFS='|' read -r name version archive url checksum <<< "$entry"
+          curl --fail --location --retry 3 --retry-all-errors --connect-timeout 20 --max-time 180 --silent --show-error "$url" --output "$LFS/sources/$archive"
+          printf '%s  %s\n' "$checksum" "$LFS/sources/$archive" | sha256sum --check --status
+
+      - name: Build native ARM64 LFS xxHash 0.8.4
+        env:
+          XXHASH_SOURCE_ARCHIVE: ${{ github.workspace }}/work-lfs-arm64/lfs/sources/xxhash-0.8.4.tar.gz
+        run: |
+          set -Eeuo pipefail
+          bash scripts/lfs/test-lfs-xxhash.sh
+          sudo bash scripts/lfs/build-lfs-xxhash.sh --check-only "$LFS"
+          sudo --preserve-env=JOBS bash scripts/lfs/build-lfs-xxhash.sh "$LFS"
+
+      - name: Download and verify pinned CMake 4.5.1 source
+        run: |
+          set -Eeuo pipefail
+          entry="$(awk -F'|' '$1=="cmake"{print; n++} END{if(n!=1)exit 1}' config/lfs-extra-sources.lock)"
+          IFS='|' read -r name version archive url checksum extra <<< "$entry"
+          test "$version" = 4.5.1
+          test "$archive" = cmake-4.5.1.tar.gz
+          curl --fail --location --retry 3 --retry-all-errors --connect-timeout 20 --max-time 240 --silent --show-error "$url" --output "$LFS/sources/$archive"
+          printf '%s  %s\n' "$checksum" "$LFS/sources/$archive" | sha256sum --check --status
+
+      - name: Build native ARM64 LFS CMake 4.5.1
+        env:
+          CMAKE_SOURCE_ARCHIVE: ${{ github.workspace }}/work-lfs-arm64/lfs/sources/cmake-4.5.1.tar.gz
+        run: |
+          set -Eeuo pipefail
+          bash scripts/lfs/test-lfs-cmake.sh
+          sudo bash scripts/lfs/build-lfs-cmake.sh --check-only "$LFS"
+          sudo --preserve-env=JOBS bash scripts/lfs/build-lfs-cmake.sh "$LFS"
+
+      - name: Download and verify pinned Berkeley DB 5.3.28 source
+        run: |
+          set -Eeuo pipefail
+          entry="$(awk -F'|' '$1=="berkeley-db"{print; n++} END{if(n!=1)exit 1}' config/lfs-extra-sources.lock)"
+          IFS='|' read -r name version archive url checksum extra <<< "$entry"
+          test "$version" = 5.3.28
+          test "$archive" = db-5.3.28.tar.gz
+          curl --fail --location --retry 3 --retry-all-errors --connect-timeout 20 --max-time 240 --silent --show-error "$url" --output "$LFS/sources/$archive"
+          printf '%s  %s\n' "$checksum" "$LFS/sources/$archive" | sha256sum --check --status
+
+      - name: Build native ARM64 LFS Berkeley DB 5.3.28
+        env:
+          BERKELEY_DB_SOURCE_ARCHIVE: ${{ github.workspace }}/work-lfs-arm64/lfs/sources/db-5.3.28.tar.gz
+        run: |
+          set -Eeuo pipefail
+          bash scripts/lfs/test-lfs-berkeleydb.sh
+          sudo bash scripts/lfs/build-lfs-berkeleydb.sh --check-only "$LFS"
+          sudo --preserve-env=JOBS bash scripts/lfs/build-lfs-berkeleydb.sh "$LFS"
+
+      - name: Download and verify pinned dpkg 1.23.11 source
+        run: |
+          set -Eeuo pipefail
+          entry="$(awk -F'|' '$1=="dpkg"{print; n++} END{if(n!=1)exit 1}' config/package-manager-sources.lock)"
+          IFS='|' read -r name version archive url checksum <<< "$entry"
+          curl --fail --location --retry 3 --retry-all-errors --connect-timeout 20 --max-time 240 --silent --show-error "$url" --output "$LFS/sources/$archive"
+          printf '%s  %s\n' "$checksum" "$LFS/sources/$archive" | sha256sum --check --status
+
+      - name: Run dpkg regression suite and target-rootfs preflight
+        env:
+          DPKG_SOURCE_ARCHIVE: ${{ github.workspace }}/work-lfs-arm64/lfs/sources/dpkg_1.23.11.tar.xz
+        run: |
+          set -Eeuo pipefail
+          bash scripts/lfs/test-lfs-dpkg.sh
+          sudo bash scripts/lfs/build-lfs-dpkg.sh --check-only "$LFS"
+
+      - name: Build, test and install dpkg inside native ARM64 LFS chroot
+        run: sudo --preserve-env=JOBS bash scripts/lfs/build-lfs-dpkg.sh "$LFS"
+
+      - name: Verify native ARM64 dpkg and initialized database
+        run: |
+          set -Eeuo pipefail
+          test -f "$LFS/tools/.glitchcore-ch8-dpkg-complete"
+          test -x "$LFS/usr/bin/dpkg"
+          test -x "$LFS/usr/bin/dpkg-deb"
+          test -x "$LFS/usr/bin/dpkg-query"
+          test -f "$LFS/var/lib/dpkg/status"
+          sudo chroot "$LFS" /usr/bin/dpkg-query --admindir=/var/lib/dpkg -W >/dev/null
+          test -f "$LFS/tools/.glitchcore-ch8-pkgconf-complete"
+          test -x "$LFS/usr/bin/pkgconf"
+          test -L "$LFS/usr/bin/pkg-config"
+          test -f "$LFS/tools/.glitchcore-extra-xxhash-complete"
+          test -x "$LFS/usr/bin/xxhsum"
+          test -s "$LFS/usr/include/xxhash.h"
+          test -e "$LFS/usr/lib/libxxhash.so"
+          test -f "$LFS/tools/.glitchcore-extra-cmake-complete"
+          test -f "$LFS/tools/.glitchcore-extra-berkeleydb-complete"
+          test -s "$LFS/usr/include/db.h"
+          test -e "$LFS/usr/lib/libdb-5.3.so"
+          test -e "$LFS/usr/lib/libdb.so"
+          test -x "$LFS/usr/bin/db_verify"
+          test -s "$LFS/usr/share/glitch-core/build-info/berkeley-db-5.3.28.txt"
+          test -x "$LFS/usr/bin/cmake"
+          test -x "$LFS/usr/bin/ctest"
+          test -x "$LFS/usr/bin/cpack"
+          sudo chroot "$LFS" /usr/bin/cmake --version | grep -Fxq 'cmake version 4.5.1'
+          test -s "$LFS/usr/share/glitch-core/build-info/dpkg-1.23.11.txt"
+          arch="$(sudo chroot "$LFS" /usr/bin/env -i PATH=/usr/bin:/usr/sbin /usr/bin/dpkg --print-architecture)"
+          test "$arch" = arm64
+          grep -Fq 'Target: aarch64-lfs-linux-gnu' "$LFS/usr/share/glitch-core/build-info/dpkg-1.23.11.txt"
+
+      - name: Package native ARM64 LFS checkpoint with dpkg
+        run: |
+          set -Eeuo pipefail
+          archive="$GITHUB_WORKSPACE/work-lfs-arm64/glitch-core-lfs-chapter8-dpkg-arm64.tar.gz"
+          sudo bash scripts/lfs/package-arm64-chroot-checkpoint.sh "$GITHUB_WORKSPACE/work-lfs-arm64" "$archive" "$(id -u)" "$(id -g)"
+          test -s "$archive"
+          tar -tzf "$archive" > "$RUNNER_TEMP/arm64-dpkg-checkpoint-list.txt"
+          grep -Fxq 'lfs/tools/.glitchcore-ch8-dpkg-complete' "$RUNNER_TEMP/arm64-dpkg-checkpoint-list.txt"
+          grep -Fxq 'lfs/var/lib/dpkg/status' "$RUNNER_TEMP/arm64-dpkg-checkpoint-list.txt"
+          grep -Fxq 'lfs/usr/share/glitch-core/build-info/dpkg-1.23.11.txt' "$RUNNER_TEMP/arm64-dpkg-checkpoint-list.txt"
+          grep -Fxq 'lfs/tools/.glitchcore-extra-cmake-complete' "$RUNNER_TEMP/arm64-dpkg-checkpoint-list.txt"
+          grep -Fxq 'lfs/usr/share/glitch-core/build-info/cmake-4.5.1.txt' "$RUNNER_TEMP/arm64-dpkg-checkpoint-list.txt"
+
+      - name: Upload native ARM64 dpkg LFS checkpoint
+        uses: actions/upload-artifact@v4
+        with:
+          name: glitch-core-lfs-chapter8-dpkg-arm64
+          path: work-lfs-arm64/glitch-core-lfs-chapter8-dpkg-arm64.tar.gz
+          if-no-files-found: error
+          retention-days: 14

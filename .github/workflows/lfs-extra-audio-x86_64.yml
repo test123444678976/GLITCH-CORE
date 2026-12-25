@@ -122,7 +122,7 @@ jobs:
               {
                 url=$0
                 sub(/[?#].*$/, "", url)
-                if (url ~ /\\/ncurses-6[.]6[.]tar[.]gz$/) print $0
+                if (url ~ /\/ncurses-6[.]6[.]tar[.]gz$/) print $0
               }
             ' "$LFS/sources/wget-list"
           )

@@ -8,7 +8,7 @@ rootfs, matching kernel modules, and Raspberry Pi 5 boot files.
 
 - Board: Raspberry Pi 5 / BCM2712.
 - Device Tree: `bcm2712-rpi-5-b.dtb`.
-- Initial kernel: `kernel8.img`, explicitly selected in `config.txt`.
+- Initial kernel: `kernel_2712.img`, explicitly selected in `config.txt`.
 - Kernel page-size target: 4 KiB, matching the initial compatibility target
   for the existing AArch64 LFS userspace.
 - Boot firmware: held in the Pi 5 EEPROM. Do not copy Pi 4
@@ -18,7 +18,7 @@ rootfs, matching kernel modules, and Raspberry Pi 5 boot files.
 The Pi 5 optimised `kernel_2712.img` uses the BCM2712 kernel configuration
 and a 16 KiB page-size path. It is intentionally not selected by this first
 image builder until the LFS userspace has passed a 16 KiB page-size audit.
-The generic 64-bit `kernel8.img` is supported on BCM2712 and provides the
+The generic 64-bit `kernel_2712.img` is supported on BCM2712 and provides the
 conservative first-hardware-test path.
 
 ## Required inputs
@@ -27,10 +27,10 @@ Set these environment variables before running the builder:
 
 - `ROOTFS`: complete target rootfs containing systemd, native AArch64 APT
   and dpkg, LXQt session, ALSA utilities and Mesa EGL.
-- `BOOT_FILES_DIR`: directory containing `kernel8.img`,
+- `BOOT_FILES_DIR`: directory containing `kernel_2712.img`,
   `bcm2712-rpi-5-b.dtb`, and the matching `overlays/` directory.
 - `KERNEL_MODULES_DIR`: modules installed by the exact kernel build used
-  for `kernel8.img`.
+  for `kernel_2712.img`.
 - Optional: `OUT`, `IMAGE_SIZE_MIB`, and `WORK`.
 
 Run as root on a Linux build host with sfdisk, losetup, mkfs.vfat, mkfs.ext4,

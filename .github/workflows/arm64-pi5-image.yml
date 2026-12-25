@@ -1,0 +1,145 @@
+name: Assemble GLITCH//CORE Raspberry Pi 5 console SD image
+
+on:
+  push:
+    branches: [ feature/arm64-raspberry-pi-5 ]
+    paths:
+      - 'docs/ARM64-PI5-IMAGE-TRIGGER.md'
+  workflow_dispatch:
+    inputs:
+      image_size_mib:
+        description: "SD image size in MiB"
+        required: true
+        default: "4096"
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: glitchcore-arm64-pi5-image
+  cancel-in-progress: false
+
+jobs:
+  assemble-console-image:
+    name: Assemble console-first Raspberry Pi 5 SD image
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 90
+    env:
+      IMAGE_SIZE_MIB: ${{ inputs.image_size_mib || '4096' }}
+
+    steps:
+      - name: Checkout Raspberry Pi 5 branch
+        uses: actions/checkout@v4
+        with:
+          ref: feature/arm64-raspberry-pi-5
+
+      - name: Confirm native ARM64 runner and install image tools
+        run: |
+          set -Eeuo pipefail
+          test "$(uname -m)" = aarch64
+          [[ "$IMAGE_SIZE_MIB" =~ ^[0-9]+$ ]] && (( IMAGE_SIZE_MIB >= 2048 ))
+          sudo apt-get update
+          sudo apt-get install -y dosfstools e2fsprogs util-linux rsync
+
+      - name: Select latest successful Pi 5 APT and kernel checkpoints
+        id: select
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -Eeuo pipefail
+          API="$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/workflows"
+          headers=(-H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" -H "X-GitHub-Api-Version: 2022-11-28")
+
+          apt_runs="$(curl -fsSL "${headers[@]}" "$API/arm64-pi5-apt.yml/runs?branch=feature%2Farm64-raspberry-pi-5&status=success&per_page=30")"
+          kernel_runs="$(curl -fsSL "${headers[@]}" "$API/arm64-pi5-kernel.yml/runs?branch=feature%2Farm64-raspberry-pi-5&status=success&per_page=30")"
+
+          apt_run_id="$(jq -r '.workflow_runs | map(select(.conclusion == "success")) | sort_by(.created_at) | last | .id // empty' <<< "$apt_runs")"
+          kernel_run_id="$(jq -r '.workflow_runs | map(select(.conclusion == "success")) | sort_by(.created_at) | last | .id // empty' <<< "$kernel_runs")"
+          [[ -n "$apt_run_id" ]] || { echo "No successful Pi 5 APT workflow run exists yet." >&2; exit 1; }
+          [[ -n "$kernel_run_id" ]] || { echo "No successful Pi 5 kernel workflow run exists yet." >&2; exit 1; }
+
+          apt_artifacts="$(curl -fsSL "${headers[@]}" "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/runs/$apt_run_id/artifacts")"
+          kernel_artifacts="$(curl -fsSL "${headers[@]}" "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/runs/$kernel_run_id/artifacts")"
+          jq -e 'any(.artifacts[]; .name == "glitch-core-lfs-chapter8-apt-cli-arm64" and .expired == false)' <<< "$apt_artifacts" >/dev/null
+          jq -e 'any(.artifacts[]; .name == "glitch-core-rpi5-kernel-4k-arm64" and .expired == false)' <<< "$kernel_artifacts" >/dev/null
+
+          echo "apt_run_id=$apt_run_id" >> "$GITHUB_OUTPUT"
+          echo "kernel_run_id=$kernel_run_id" >> "$GITHUB_OUTPUT"
+          echo "APT checkpoint run: $apt_run_id"
+          echo "Pi 5 kernel checkpoint run: $kernel_run_id"
+
+      - name: Download native ARM64 APT rootfs checkpoint
+        uses: actions/download-artifact@v4
+        with:
+          name: glitch-core-lfs-chapter8-apt-cli-arm64
+          path: apt-artifact
+          run-id: ${{ steps.select.outputs.apt_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Download BCM2712 kernel, Device Tree and modules
+        uses: actions/download-artifact@v4
+        with:
+          name: glitch-core-rpi5-kernel-4k-arm64
+          path: kernel-artifact
+          run-id: ${{ steps.select.outputs.kernel_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Restore complete LFS rootfs checkpoint
+        run: |
+          set -Eeuo pipefail
+          archive="$(find apt-artifact -type f -name 'glitch-core-lfs-chapter8-apt-cli-arm64.tar.gz' -print -quit)"
+          [[ -n "$archive" && -s "$archive" ]]
+          mkdir -p rootfs
+          tar --numeric-owner -xzf "$archive" -C rootfs
+          test -x rootfs/lfs/usr/bin/apt-get
+          test -x rootfs/lfs/usr/bin/dpkg
+          test -x rootfs/lfs/usr/lib/systemd/systemd || test -x rootfs/lfs/lib/systemd/systemd
+          test -s kernel-artifact/boot/kernel_2712.img
+          test -s kernel-artifact/boot/bcm2712-rpi-5-b.dtb
+          test -d kernel-artifact/modules/lib/modules
+          test -s kernel-artifact/boot/overlays/README
+
+      - name: Run image-builder static checks
+        run: |
+          set -Eeuo pipefail
+          bash -n scripts/image/build-rpi5-arm64-image.sh
+          bash scripts/image/test-rpi5-image-builder.sh
+
+      - name: Build console-first Raspberry Pi 5 SD image
+        run: |
+          set -Eeuo pipefail
+          sudo env \
+            ROOTFS="$GITHUB_WORKSPACE/rootfs/lfs" \
+            BOOT_FILES_DIR="$GITHUB_WORKSPACE/kernel-artifact/boot" \
+            KERNEL_MODULES_DIR="$GITHUB_WORKSPACE/kernel-artifact/modules/lib/modules" \
+            OUT="$GITHUB_WORKSPACE/dist/GLITCH-CORE-RPi5-arm64-console.img" \
+            IMAGE_SIZE_MIB="$IMAGE_SIZE_MIB" \
+            bash scripts/image/build-rpi5-arm64-image.sh
+          sha256sum dist/GLITCH-CORE-RPi5-arm64-console.img > dist/GLITCH-CORE-RPi5-arm64-console.img.sha256
+          sfdisk --dump dist/GLITCH-CORE-RPi5-arm64-console.img > dist/partition-table.txt
+          cat > dist/BUILD-INFO.txt <<EOF
+          GLITCH//CORE Raspberry Pi 5 console-first SD image
+          Board: Raspberry Pi 5 / BCM2712 / 4 GiB
+          Architecture: AArch64
+          APT checkpoint run: ${{ steps.select.outputs.apt_run_id }}
+          Kernel checkpoint run: ${{ steps.select.outputs.kernel_run_id }}
+          Kernel: kernel_2712.img
+          Kernel page size: 4 KiB
+          Desktop: not included in this console-first milestone
+          Physical Pi 5 boot: still requires user hardware validation
+          EOF
+          test -s dist/GLITCH-CORE-RPi5-arm64-console.img
+
+      - name: Upload console-first Raspberry Pi 5 SD image
+        uses: actions/upload-artifact@v4
+        with:
+          name: glitch-core-rpi5-sd-image-console-arm64
+          path: |
+            dist/GLITCH-CORE-RPi5-arm64-console.img
+            dist/GLITCH-CORE-RPi5-arm64-console.img.sha256
+            dist/partition-table.txt
+            dist/BUILD-INFO.txt
+          if-no-files-found: error
+          retention-days: 14

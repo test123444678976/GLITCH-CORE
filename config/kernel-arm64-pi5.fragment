@@ -1,0 +1,65 @@
+# GLITCH//CORE Raspberry Pi 5 / BCM2712 ARM64 kernel fragment
+#
+# Start from Raspberry Pi downstream kernel bcm2712_defconfig.
+# That defconfig normally selects 16 KiB pages for kernel_2712.img.
+# GLITCH//CORE initially requests 4 KiB pages so the existing AArch64 LFS
+# userspace can be validated without silently changing its page-size ABI.
+# Apply with scripts/kconfig/merge_config.sh, then run olddefconfig and verify
+# every required symbol in the final .config before building.
+#
+# Upstream reference:
+# https://github.com/raspberrypi/linux/blob/rpi-6.18.y/arch/arm64/configs/bcm2712_defconfig
+
+CONFIG_ARM64_4K_PAGES=y
+# CONFIG_ARM64_16K_PAGES is not set
+
+# systemd runtime and device nodes
+CONFIG_CGROUPS=y
+CONFIG_CGROUP_SCHED=y
+CONFIG_CGROUP_FREEZER=y
+CONFIG_CGROUP_DEVICE=y
+CONFIG_CGROUP_PIDS=y
+CONFIG_NAMESPACES=y
+CONFIG_DEVTMPFS=y
+CONFIG_DEVTMPFS_MOUNT=y
+CONFIG_TMPFS=y
+CONFIG_FHANDLE=y
+CONFIG_AUTOFS4_FS=y
+CONFIG_INOTIFY_USER=y
+CONFIG_SIGNALFD=y
+CONFIG_TIMERFD=y
+CONFIG_EPOLL=y
+CONFIG_UNIX=y
+CONFIG_PROC_FS=y
+CONFIG_SYSFS=y
+
+# Raspberry Pi 5 BCM2712 / RP1 platform drivers. These are also present in
+# the upstream bcm2712_defconfig; keep them explicit in the merge fragment.
+CONFIG_PINCTRL_RP1=y
+CONFIG_PINCTRL_BCM2712=y
+CONFIG_MFD_RP1=y
+CONFIG_FIRMWARE_RP1=m
+CONFIG_RP1_PIO=m
+CONFIG_SERIAL_RP1_PIO_UART=m
+
+# Display and 3D acceleration
+CONFIG_DRM=y
+CONFIG_DRM_VC4=y
+CONFIG_DRM_V3D=y
+
+# Storage and common I/O
+CONFIG_EXT4_FS=y
+CONFIG_VFAT_FS=y
+CONFIG_MMC=y
+CONFIG_USB=y
+CONFIG_USB_XHCI_HCD=y
+CONFIG_USB_STORAGE=y
+CONFIG_USB_HID=y
+CONFIG_HID_GENERIC=y
+
+# Network and Bluetooth firmware support
+CONFIG_CFG80211=m
+CONFIG_BRCMFMAC=m
+CONFIG_BT=m
+CONFIG_BT_HCIUART=m
+CONFIG_BT_HCIUART_BCM=y

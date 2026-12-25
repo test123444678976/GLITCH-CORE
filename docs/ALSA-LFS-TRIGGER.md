@@ -39,3 +39,5 @@ integration.
 25 December 2026: corrected an over-escaped slash in the workflow's awk URL matcher; the source-selection step now matches the official ncurses-6.6 URL and will report checksum failures explicitly.
 
 Checksum diagnostic follow-up: corrected the checksum input line to emit a real newline, rather than a literal backslash-n in the filename field.
+
+25 December 2026: the ALSA Utilities build now smoke-tests only non-interactive version commands and checks the interactive mixer executable is present without requiring a TTY or sound device. This avoids treating a headless CI environment as a hardware playback failure.

@@ -115,22 +115,34 @@ jobs:
       - name: Download and verify official LFS Ncurses 6.6 source
         run: |
           set -Eeuo pipefail
+          test -s "$LFS/sources/wget-list"
+          test -s "$LFS/sources/md5sums"
           mapfile -t urls < <(
             awk '
               {
                 url=$0
                 sub(/[?#].*$/, "", url)
-                if (url ~ /\/ncurses-6[.]6[.]tar[.]gz$/) print $0
+                if (url ~ /\\/ncurses-6[.]6[.]tar[.]gz$/) print $0
               }
             ' "$LFS/sources/wget-list"
           )
           [[ "${#urls[@]}" -eq 1 ]] || {
             echo "Expected exactly one official LFS URL for ncurses-6.6.tar.gz; found ${#urls[@]}." >&2
+            grep -n 'ncurses' "$LFS/sources/wget-list" || true
             exit 1
           }
+          echo "Downloading official LFS source: ${urls[0]}"
           curl --fail --location --retry 3 --retry-all-errors --connect-timeout 20 --max-time 180 --silent --show-error "${urls[0]}" --output "$LFS/sources/ncurses-6.6.tar.gz"
-          expected="$(awk '$2=="ncurses-6.6.tar.gz"{print $1; n++} END{if(n!=1)exit 1}' "$LFS/sources/md5sums")"
-          printf '%s  %s\n' "$expected" "$LFS/sources/ncurses-6.6.tar.gz" | md5sum --check --status
+          mapfile -t sums < <(awk '$2=="ncurses-6.6.tar.gz"{print $1}' "$LFS/sources/md5sums")
+          [[ "${#sums[@]}" -eq 1 && "${sums[0]}" =~ ^[[:xdigit:]]{32}$ ]] || {
+            echo "Expected exactly one valid official MD5 entry for ncurses-6.6.tar.gz; found ${#sums[@]}." >&2
+            grep -n 'ncurses-6.6.tar.gz' "$LFS/sources/md5sums" || true
+            exit 1
+          }
+          printf '%s  %s\\n' "${sums[0]}" "$LFS/sources/ncurses-6.6.tar.gz" | md5sum --check || {
+            echo "Ncurses archive failed the official LFS MD5 check." >&2
+            exit 1
+          }
           sudo bash scripts/lfs/build-lfs-ncurses.sh --check-only "$LFS"
 
       - name: Build, test and install Ncurses 6.6 inside native LFS chroot

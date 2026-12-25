@@ -98,6 +98,7 @@ rsync -a "$BOOT_FILES_DIR/overlays/" "$BOOT_MNT/overlays/"
 cat > "$BOOT_MNT/config.txt" <<'CONFIG'
 # GLITCH//CORE Raspberry Pi 5 (BCM2712)
 arm_64bit=1
+enable_uart=1
 kernel=kernel_2712.img
 device_tree=bcm2712-rpi-5-b.dtb
 disable_overscan=1

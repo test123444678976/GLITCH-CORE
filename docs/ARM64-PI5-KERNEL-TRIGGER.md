@@ -20,3 +20,5 @@ complete AArch64 LFS rootfs containing systemd and native APT/dpkg.
 Official references:
 - https://www.raspberrypi.com/documentation/computers/config_txt.html
 - https://www.raspberrypi.com/documentation/computers/linux_kernel.html
+
+Kernel workflow definition is now present; this commit triggers the pinned BCM2712 kernel build.

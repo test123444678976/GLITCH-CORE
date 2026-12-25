@@ -1,0 +1,22 @@
+# GLITCH//CORE Raspberry Pi 5 kernel build
+
+Workflow: `.github/workflows/arm64-pi5-kernel.yml`.
+
+The workflow builds the Raspberry Pi downstream kernel from pinned commit
+`ba32401d1a428be5a16e4900d03ec8334f8e5a42`, using
+`bcm2712_defconfig` plus `config/kernel-arm64-pi5.fragment`.
+
+The BCM2712 upstream defconfig defaults to 16 KiB pages. The GLITCH//CORE
+fragment deliberately selects 4 KiB pages for the first LFS userspace
+compatibility target, and CI verifies the final kernel `.config` after
+`olddefconfig`. The output is named `kernel_2712.img`, contains the Pi 5
+Device Tree, and includes modules built from the same kernel source.
+
+The initial artifact includes only the base Device Tree; optional overlays
+are deferred until display/audio use-cases are validated. This is a kernel
+artifact, not a complete bootable OS image. The SD image builder still needs a
+complete AArch64 LFS rootfs containing systemd and native APT/dpkg.
+
+Official references:
+- https://www.raspberrypi.com/documentation/computers/config_txt.html
+- https://www.raspberrypi.com/documentation/computers/linux_kernel.html

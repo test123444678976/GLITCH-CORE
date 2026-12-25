@@ -67,7 +67,7 @@ A passing validation workflow proves only that its checks pass. It does not mean
 - Build and boot requirements: `docs/IMAGE-BUILD-RPI5-ARM64.md`.
 - CI validation: `.github/workflows/arm64-pi5-validation.yml`.
 
-The image builder intentionally refuses incomplete inputs. It requires a complete target rootfs containing systemd, native APT/dpkg, LXQt, ALSA utilities and Mesa EGL, plus the matching Pi 5 kernel, Device Tree, overlays and kernel modules. It does not turn a partial checkpoint into a bootable system.
+The image builder intentionally refuses incomplete base inputs. Its default is a console-first image requiring systemd, native APT/dpkg and matching Pi 5 kernel, Device Tree, overlays and kernel modules. LXQt, ALSA and Mesa are optional until `REQUIRE_DESKTOP=1` is selected for a later graphical image. The builder uses PARTUUID mounts and does not turn a partial toolchain checkpoint into a bootable system.
 
 ## APT, dpkg and LXQt
 

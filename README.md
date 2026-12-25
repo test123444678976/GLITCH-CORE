@@ -74,6 +74,8 @@ The generic LFS helpers retained for ARM64 include
 - Image-builder test: `scripts/image/test-rpi5-image-builder.sh`.
 - Build and boot requirements: `docs/IMAGE-BUILD-RPI5-ARM64.md`.
 - CI validation: `.github/workflows/arm64-pi5-validation.yml`.
+- Pinned kernel build: `.github/workflows/arm64-pi5-kernel.yml`.
+- End-to-end console SD image assembly: `.github/workflows/arm64-pi5-image.yml` (artifact: `glitch-core-rpi5-sd-image-console-arm64`).
 
 The image builder intentionally refuses incomplete base inputs. Its default is a console-first image requiring systemd, native APT/dpkg and matching Pi 5 kernel, Device Tree, overlays and kernel modules. LXQt, ALSA and Mesa are optional until `REQUIRE_DESKTOP=1` is selected for a later graphical image. The builder uses PARTUUID mounts and does not turn a partial toolchain checkpoint into a bootable system.
 
@@ -87,7 +89,8 @@ LXQt inventories and build order are in `config/lxqt-stack.txt` and `config/lxqt
 
 1. Reproduce the successful native ARM64 APT checkpoint from a clean workflow run.
 2. Fix Ncurses 6.6 and complete ALSA userspace; validate audio on the physical Pi 5.
-3. Build and validate the Pi 5 kernel, modules, Device Tree and boot configuration. The pinned BCM2712 kernel workflow is now running against Raspberry Pi Linux commit `ba32401d1a428be5a16e4900d03ec8334f8e5a42`.
+3. Build and validate the Pi 5 kernel, modules, Device Tree and boot configuration. The pinned BCM2712 kernel workflow uses Raspberry Pi Linux commit `ba32401d1a428be5a16e4900d03ec8334f8e5a42`.
+4. Assemble a console-first SD image from the successful native APT and kernel artifacts using `.github/workflows/arm64-pi5-image.yml`.
 4. Produce the first SD image and reach a systemd console login on the physical Pi 5.
 5. Validate USB, Ethernet, Wi-Fi, Bluetooth, HDMI/display and RP1 paths on hardware.
 6. Complete signed repository metadata and APT update/install/upgrade/remove tests.

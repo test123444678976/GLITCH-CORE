@@ -1,99 +1,91 @@
-# GLITCH//CORE — Raspberry Pi 4B ARM64 development branch
+# GLITCH//CORE — Raspberry Pi 5 ARM64 development branch
 
-This branch is dedicated to **GLITCH//CORE ARM64 for Raspberry Pi 4 Model B**.
-The board target is BCM2711 / Cortex-A72 with 2 GiB RAM.
+This branch is the active **GLITCH//CORE ARM64 hardware target for Raspberry Pi 5 (4 GiB RAM)**. It was created from the previous Pi 4B ARM64 development branch so that the original work remains available without being overwritten.
 
 ## System identity
 
 - Independent Linux From Scratch 13.1-systemd userspace.
 - AArch64 LP64 target: `aarch64-lfs-linux-gnu`.
-- Native package management goal: APT + dpkg built for ARM64.
-- Desktop goal: LXQt, selected for the Pi's 2 GiB memory budget.
-- Display stack goal: X.Org + Mesa with Raspberry Pi VC4/V3D support.
-- This is not a Debian-based distribution. Debian source archives may be used
-  as upstream source inputs, but Debian/Ubuntu binary packages are not the base.
+- Native package management: APT 3.0.4 + dpkg built for ARM64.
+- Desktop goal: LXQt.
+- Display stack goal: X.Org + Mesa with Pi 5 BCM2712/RP1 support.
+- This is not a Debian-based distribution. Debian source archives may be used as upstream source inputs, but Debian/Ubuntu binary packages are not the base.
 
-## Priority and hardware milestone
+## Hardware target and boot strategy
 
-ARM64 is the primary GLITCH//CORE development priority through 1 January 2027.
-The Raspberry Pi 4B is expected on 25 December 2026. Before that date the
-priority is to advance the native AArch64 toolchain, LFS temporary tools,
-rootfs preparation, and native APT/dpkg readiness. The first hardware target
-is a reliable systemd console boot; LXQt can be installed manually later
-once APT/dpkg work inside the target rootfs.
+- Board: Raspberry Pi 5, 4 GiB RAM.
+- SoC/CPU: BCM2712 / Cortex-A76.
+- Device Tree: `bcm2712-rpi-5-b.dtb`.
+- Initial kernel image: `kernel8.img`, explicitly selected in `config.txt`.
+- Initial kernel page-size target: 4 KiB, avoiding an unverified 16 KiB userspace assumption.
+- Boot firmware: held in the Pi 5 EEPROM. Pi 4 `start4.elf` and `fixup4.dat` files must not be copied to the Pi 5 boot partition.
+- A non-empty `config.txt` is required.
 
-## Native Chapter 8 and package-manager progress
+The Pi 5-optimised `kernel_2712.img` path uses a 16 KiB page size. It remains a later optimisation after the LFS userspace has passed a 16 KiB page-size compatibility audit. The generic 64-bit `kernel8.img` path is the conservative first hardware test.
 
-The native ARM64 Chapter 8 base, including final Glibc 2.44, libmd, Zlib, Bzip2 and Xz, completed successfully and published the rootfs checkpoint used by the dpkg build. Native ARM64 dpkg prerequisites Ninja/Pkgconf and xxHash have passed in the current run. CMake 4.5.1 is being rebuilt with its bundled OpenSSL dependency disabled; Berkeley DB and dpkg follow. **dpkg and APT are not yet installed in the ARM64 target rootfs.** The next APT workflow includes a real temporary .deb install/query/remove/purge smoke test before compiling APT 3.0.4.
+## Verified package-manager progress — 24 December 2026
 
-## Native APT target integration milestone
+The native ARM64 APT workflow completed successfully in GitHub Actions:
 
-The native target-side APT 3.0.4 builder is implemented in
-`scripts/lfs/build-lfs-apt.sh`, with fixture/source preflight tests in
-`scripts/lfs/test-lfs-apt.sh`. Native OpenSSL 3.5.10 and LZ4 1.11.1 build
-recipes are available for AArch64. The ARM64 workflow will restore a successful
-native dpkg checkpoint and compile these dependencies and APT inside the LFS
-chroot. **APT is not yet installed or usable in the target until that workflow
-succeeds.** The initial milestone is CLI validation with an empty source list;
-signed repository verification and package install/upgrade tests remain
-separate release gates.
+- Native ARM64 dpkg checkpoint restored and verified.
+- A temporary native `.deb` was installed, queried, removed and purged inside the LFS chroot.
+- OpenSSL 3.5.10 and LZ4 1.11.1 were built and installed natively.
+- APT 3.0.4 was built and installed inside the native ARM64 LFS chroot.
+- APT CLI and security-safe repository defaults were checked.
+- The resulting native ARM64 APT CLI checkpoint was uploaded.
 
-## ARM64 build pipeline
+Run: [#51575152696](https://github.com/test123444678976/GLITCH-CORE/actions/runs/51575152696).
 
-- `.github/workflows/arm64-pi4-chapter5.yml` — AArch64 cross-toolchain,
-  including Glibc and Libstdc++.
-- `.github/workflows/arm64-pi4-chapter6.yml` — Chapter 6 temporary AArch64
-  tools.
-- `.github/workflows/arm64-pi4-chapter7.yml` — native AArch64 Chapter 7
-  temporary tools and chroot checkpoint.
-- `.github/workflows/arm64-pi4-validation.yml` and
-  `.github/workflows/arm64-pi4-chapter7-validation.yml` — regression tests.
+This is a major milestone, but it does **not** yet prove signed repository metadata, `apt update`, installation/upgrading from a live GLITCH//CORE repository, or a complete bootable target image. Keep repositories disabled until the project signing key and signed Release metadata are ready.
+
+## Audio progress
+
+The 24 December ARM64 audio workflow restored the successful APT checkpoint but failed while building Ncurses 6.6. ALSA stages were therefore skipped. Audio is not yet a completed target feature; inspect and fix the Ncurses build before retrying ALSA.
+
+Run: [#51578124768](https://github.com/test123444678976/GLITCH-CORE/actions/runs/51578124768).
+
+## ARM64 build pipeline inherited from the Pi 4 work
+
+The following LFS workflows and scripts were inherited from the earlier ARM64 branch. Their native AArch64 toolchain and userspace work can be reused, but Pi 4 boot firmware and BCM2711 board configuration are not Pi 5 boot support:
+
+- `.github/workflows/arm64-pi4-chapter5.yml` — AArch64 cross-toolchain.
+- `.github/workflows/arm64-pi4-chapter6.yml` — Chapter 6 temporary AArch64 tools.
+- `.github/workflows/arm64-pi4-chapter7.yml` — native AArch64 Chapter 7 temporary tools and chroot checkpoint.
+- `.github/workflows/arm64-pi4-validation.yml` and `.github/workflows/arm64-pi4-chapter7-validation.yml` — inherited regression tests.
 - `scripts/lfs/prepare-arm64-chroot-rootfs.sh` — prepares the ARM64 chroot.
-- `scripts/lfs/build-arm64-toolchain-chapter5.sh`,
-  `build-arm64-toolchain-chapter6.sh`, and
-  `build-arm64-toolchain-chapter7.sh` — target-specific LFS builders.
+- `scripts/lfs/build-arm64-toolchain-chapter5.sh`, `build-arm64-toolchain-chapter6.sh`, and `build-arm64-toolchain-chapter7.sh` — target-specific LFS builders.
 
-A passing validation workflow proves only that its checks pass. It does not
-mean a complete ARM64 rootfs, bootable SD image, or graphical desktop exists.
+A passing validation workflow proves only that its checks pass. It does not mean a complete ARM64 rootfs, bootable SD image, or graphical desktop exists.
 
-## APT and dpkg
+## Raspberry Pi 5 image builder
 
-The source pins are in `config/package-manager-sources.lock`. The build
-scripts `scripts/lfs/build-apt.sh` and `build-dpkg.sh` now accept native
-Linux x86_64 or AArch64 build hosts and record the resulting package
-architecture. On an ARM64 runner they stage ARM64 executables; on an x86_64
-runner they stage amd64 executables.
+- Target manifest: `config/arm64-raspberry-pi-5.txt`.
+- Target validator: `scripts/lfs/validate-arm64-pi5-target.sh`.
+- Manifest regression test: `scripts/lfs/test-arm64-pi5-target.sh`.
+- Image builder: `scripts/image/build-rpi5-arm64-image.sh`.
+- Image-builder test: `scripts/image/test-rpi5-image-builder.sh`.
+- Build and boot requirements: `docs/IMAGE-BUILD-RPI5-ARM64.md`.
+- CI validation: `.github/workflows/arm64-pi5-validation.yml`.
 
-These scripts currently create isolated DESTDIR staging trees. That is not
-the same as installing and testing APT/dpkg inside the ARM64 LFS rootfs.
-The ARM64 target is configured as `arm64` in `config/package-manager.txt`
-and `config/apt/apt.conf`. Do not advertise APT as usable until native
-ARM64 dpkg and APT have been installed in the target and package operations
-have passed there.
+The image builder intentionally refuses incomplete inputs. It requires a complete target rootfs containing systemd, native APT/dpkg, LXQt, ALSA utilities and Mesa EGL, plus the matching Pi 5 kernel, Device Tree, overlays and kernel modules. It does not turn a partial checkpoint into a bootable system.
 
-## LXQt
+## APT, dpkg and LXQt
 
-- Target inventory: `config/lxqt-stack.txt`
-- Proposed build order: `config/lxqt-build-order.txt`
-- Integration and release gates: `docs/LXQT-LFS-INTEGRATION.md`
+The source pins are in `config/package-manager-sources.lock`. The APT 3.0.4 and dpkg ARM64 build path has passed the native CI installation checkpoint described above. Signed repository verification and full package lifecycle tests against a signed repository remain release gates.
 
-These are planning manifests, not completed package builds. Build the
-graphics stack and Qt dependencies only after the target base and package
-manager are ready. Keep the first session minimal and measure memory on the
-physical 2 GiB board.
+LXQt inventories and build order are in `config/lxqt-stack.txt` and `config/lxqt-build-order.txt`. These are planning manifests, not proof that the desktop is installed. Build the Qt/X.Org/Mesa dependency closure only after the base system and package manager are stable.
 
-## Raspberry Pi boot requirements
+## Release gates still open
 
-The target configuration is in `config/arm64-raspberry-pi-4b.txt`.
-The Pi 4 uses its on-board EEPROM bootloader, a FAT32 boot partition, a
-matching kernel image and BCM2711 Device Tree, and an ext4 root partition.
-Firmware, kernel, overlays, Wi-Fi firmware and boot configuration must be
-validated against the selected Raspberry Pi firmware/kernel revisions.
+1. Reproduce the successful native ARM64 APT checkpoint from a clean workflow run.
+2. Fix Ncurses 6.6 and complete ALSA userspace; validate audio on the physical Pi 5.
+3. Build and validate the Pi 5 kernel, modules, Device Tree and boot configuration.
+4. Produce the first SD image and reach a systemd console login on the physical Pi 5.
+5. Validate USB, Ethernet, Wi-Fi, Bluetooth, HDMI/display and RP1 paths on hardware.
+6. Complete signed repository metadata and APT update/install/upgrade/remove tests.
+7. Integrate X.Org/Mesa and LXQt, then test a graphical session.
+8. Add Calamares only after the live/install environment, partitioning and recovery paths are independently tested.
 
 ## Archive policy
 
-Files that are specific to the x86_64/MATE delivery track have been moved
-under `trash-can/` on this branch rather than deleted. They remain available
-for reference but are not part of the ARM64 build path. The x86_64 branch
-remains the place for active MATE development. The repository `main`
-branch is not modified by this ARM64 cleanup.
+Pi 4-specific material remains available in the inherited history and legacy branch. Files specific to x86_64/MATE remain under `trash-can/` on this ARM64 branch rather than being deleted. The x86_64 branch remains the place for active MATE development. The repository `main` branch is not modified by this work.

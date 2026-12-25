@@ -142,7 +142,11 @@ test -x /usr/bin/tic
 test -x /usr/bin/infocmp
 test -s /usr/share/terminfo/x/xterm-256color
 test -s /usr/lib/pkgconfig/ncursesw.pc
-/usr/bin/pkgconf --modversion ncursesw | grep -Fxq "6.6"
+ncurses_version="$(/usr/bin/pkgconf --modversion ncursesw)"
+case "$ncurses_version" in
+  6.6|6.6.*) ;;
+  *) echo "Unexpected Ncurses version from pkg-config: $ncurses_version" >&2; exit 1 ;;
+esac
 
 # Exercise the installed terminfo database and wide-character shared library
 # through a small native consumer. No terminal hardware is required for this test.

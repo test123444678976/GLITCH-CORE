@@ -77,6 +77,12 @@ jobs:
             CONFIG_FIRMWARE_RP1=m \
             CONFIG_RP1_PIO=m \
             CONFIG_SERIAL_RP1_PIO_UART=m \
+            CONFIG_MMC_BCM2835_MMC=y \
+            CONFIG_MMC_SDHCI_IPROC=y \
+            CONFIG_MMC_BCM2835=y \
+            CONFIG_MSDOS_PARTITION=y \
+            CONFIG_EXT4_FS=y \
+            CONFIG_MACB=y \
             CONFIG_DRM_VC4=m \
             CONFIG_DRM_V3D=m; do
             grep -Fxq "$symbol" .config || {

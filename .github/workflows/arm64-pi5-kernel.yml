@@ -77,8 +77,8 @@ jobs:
             CONFIG_FIRMWARE_RP1=m \
             CONFIG_RP1_PIO=m \
             CONFIG_SERIAL_RP1_PIO_UART=m \
-            CONFIG_DRM_VC4=y \
-            CONFIG_DRM_V3D=y; do
+            CONFIG_DRM_VC4=m \
+            CONFIG_DRM_V3D=m; do
             grep -Fxq "$symbol" .config || {
               echo "Required BCM2712 kernel setting missing after olddefconfig: $symbol" >&2
               exit 1

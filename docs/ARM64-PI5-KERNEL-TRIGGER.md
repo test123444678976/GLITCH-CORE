@@ -22,3 +22,5 @@ Official references:
 - https://www.raspberrypi.com/documentation/computers/linux_kernel.html
 
 Kernel workflow definition is now present; this commit triggers the pinned BCM2712 kernel build.
+
+Kernel workflow now stores its source checkout under the workspace so the runner path is valid at job scope.

@@ -25,7 +25,7 @@ The kernel starts from Raspberry Pi's `bcm2712_defconfig`, with `config/kernel-a
 
 ## Verified package-manager progress — 24 December 2026
 
-The native ARM64 APT workflow completed successfully in GitHub Actions:
+The native ARM64 APT workflow completed successfully on the Pi 5 development branch in GitHub Actions:
 
 - Native ARM64 dpkg checkpoint restored and verified.
 - A temporary native `.deb` was installed, queried, removed and purged inside the LFS chroot.
@@ -34,7 +34,7 @@ The native ARM64 APT workflow completed successfully in GitHub Actions:
 - APT CLI and security-safe repository defaults were checked.
 - The resulting native ARM64 APT CLI checkpoint was uploaded.
 
-Run: [#51575152696](https://github.com/test123444678976/GLITCH-CORE/actions/runs/51575152696).
+Pi 5 branch run: [#51773209053](https://github.com/test123444678976/GLITCH-CORE/actions/runs/51773209053). The resulting artifact `glitch-core-lfs-chapter8-apt-cli-arm64` is available for the Pi 5 audio and image workflows. The original generic ARM64 bootstrap run is [#51575152696](https://github.com/test123444678976/GLITCH-CORE/actions/runs/51575152696).
 
 This is a major milestone, but it does **not** yet prove signed repository metadata, `apt update`, installation/upgrading from a live GLITCH//CORE repository, or a complete bootable target image. Keep repositories disabled until the project signing key and signed Release metadata are ready.
 

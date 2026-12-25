@@ -5,6 +5,7 @@ on:
     branches: [ feature/arm64-raspberry-pi-5 ]
     paths:
       - 'config/arm64-raspberry-pi-5.txt'
+      - 'config/kernel-arm64-pi5.fragment'
       - 'scripts/lfs/*pi5*.sh'
       - 'scripts/image/*rpi5*.sh'
       - 'docs/IMAGE-BUILD-RPI5-ARM64.md'
@@ -41,6 +42,8 @@ jobs:
           set -Eeuo pipefail
           bash -n scripts/lfs/validate-arm64-pi5-target.sh
           bash -n scripts/lfs/test-arm64-pi5-target.sh
+          bash -n scripts/lfs/build-mesa-target-arm64-pi5.sh
+          bash -n scripts/lfs/test-mesa-target-builder-arm64-pi5.sh
           bash -n scripts/image/build-rpi5-arm64-image.sh
           bash -n scripts/image/test-rpi5-image-builder.sh
 
@@ -50,6 +53,7 @@ jobs:
           bash scripts/lfs/validate-arm64-pi5-target.sh
           bash scripts/lfs/test-arm64-pi5-target.sh
           bash scripts/image/test-rpi5-image-builder.sh
+          sudo bash scripts/lfs/test-mesa-target-builder-arm64-pi5.sh
 
       - name: Check whitespace errors
         run: git diff --check

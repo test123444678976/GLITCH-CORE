@@ -2,7 +2,7 @@
 set -Eeuo pipefail
 
 # Create a Raspberry Pi 5 SD-card image from a COMPLETE ARM64 LFS rootfs.
-# The initial kernel contract is kernel8.img (4 KiB pages), not kernel_2712.img.
+# The initial kernel contract is kernel_2712.img (4 KiB pages), not kernel_2712.img.
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 ROOTFS="${ROOTFS:-}"
 BOOT_FILES_DIR="${BOOT_FILES_DIR:-}"
@@ -42,7 +42,7 @@ case "$REQUIRE_DESKTOP" in
   *) die "REQUIRE_DESKTOP must be 0 or 1." ;;
 esac
 
-for f in kernel8.img bcm2712-rpi-5-b.dtb; do
+for f in kernel_2712.img bcm2712-rpi-5-b.dtb; do
   [[ -s "$BOOT_FILES_DIR/$f" ]] || die "Missing Pi 5 boot file: $BOOT_FILES_DIR/$f"
 done
 [[ -d "$BOOT_FILES_DIR/overlays" ]] || die "Missing Raspberry Pi 5 device-tree overlays directory."
@@ -89,7 +89,7 @@ mount "${LOOP}p2" "$ROOT_MNT"
 rsync -aHAX --numeric-ids "$ROOTFS/" "$ROOT_MNT/"
 mkdir -p "$ROOT_MNT/lib/modules"
 rsync -aHAX "$KERNEL_MODULES_DIR/" "$ROOT_MNT/lib/modules/"
-install -m 0644 "$BOOT_FILES_DIR/kernel8.img" "$BOOT_MNT/kernel8.img"
+install -m 0644 "$BOOT_FILES_DIR/kernel_2712.img" "$BOOT_MNT/kernel_2712.img"
 install -m 0644 "$BOOT_FILES_DIR/bcm2712-rpi-5-b.dtb" "$BOOT_MNT/bcm2712-rpi-5-b.dtb"
 rsync -a "$BOOT_FILES_DIR/overlays/" "$BOOT_MNT/overlays/"
 
@@ -97,7 +97,7 @@ rsync -a "$BOOT_FILES_DIR/overlays/" "$BOOT_MNT/overlays/"
 cat > "$BOOT_MNT/config.txt" <<'CONFIG'
 # GLITCH//CORE Raspberry Pi 5 (BCM2712)
 arm_64bit=1
-kernel=kernel8.img
+kernel=kernel_2712.img
 device_tree=bcm2712-rpi-5-b.dtb
 disable_overscan=1
 CONFIG

@@ -100,6 +100,15 @@ jobs:
           test -s kernel-artifact/boot/bcm2712-rpi-5-b.dtb
           test -d kernel-artifact/modules/lib/modules
           test -s kernel-artifact/boot/overlays/README
+          # Chapter 8 CI checkpoints retain temporary tools and source archives.
+          # Exclude those build-only trees from the installed OS image.
+          mkdir -p rootfs-clean
+          rsync -aHAX --numeric-ids --exclude='/tools/***' --exclude='/sources/***' rootfs/lfs/ rootfs-clean/
+          test ! -e rootfs-clean/tools
+          test ! -e rootfs-clean/sources
+          test -x rootfs-clean/usr/bin/apt-get
+          test -x rootfs-clean/usr/bin/dpkg
+          du -sh rootfs-clean
 
       - name: Run image-builder static checks
         run: |
@@ -113,7 +122,7 @@ jobs:
           mkdir -p dist
           sudo chown "$USER:$USER" dist
           sudo env \
-            ROOTFS="$GITHUB_WORKSPACE/rootfs/lfs" \
+            ROOTFS="$GITHUB_WORKSPACE/rootfs-clean" \
             BOOT_FILES_DIR="$GITHUB_WORKSPACE/kernel-artifact/boot" \
             KERNEL_MODULES_DIR="$GITHUB_WORKSPACE/kernel-artifact/modules/lib/modules" \
             OUT="$GITHUB_WORKSPACE/dist/GLITCH-CORE-RPi5-arm64-console.img" \

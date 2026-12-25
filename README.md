@@ -76,6 +76,7 @@ The generic LFS helpers retained for ARM64 include
 - CI validation: `.github/workflows/arm64-pi5-validation.yml`.
 - Pinned kernel build: `.github/workflows/arm64-pi5-kernel.yml`.
 - End-to-end console SD image assembly: `.github/workflows/arm64-pi5-image.yml` (artifact: `glitch-core-rpi5-sd-image-console-arm64`).
+- Physical boot checklist: `docs/RPI5-FIRST-BOOT-CHECKLIST.md`.
 
 The image builder intentionally refuses incomplete base inputs. Its default is a console-first image requiring systemd, native APT/dpkg and matching Pi 5 kernel, Device Tree, overlays and kernel modules. LXQt, ALSA and Mesa are optional until `REQUIRE_DESKTOP=1` is selected for a later graphical image. The builder uses PARTUUID mounts and does not turn a partial toolchain checkpoint into a bootable system.
 

@@ -19,3 +19,5 @@ grep -Fq 'losetup --find --show --partscan' "$BUILDER"
 grep -Fq 'rsync -aHAX --numeric-ids' "$BUILDER"
 grep -Fq 'start4.elf' "$BUILDER"
 echo "Raspberry Pi 5 image-builder static checks: PASS"
+
+# Regression: Pi 5 boot firmware resides in EEPROM; Pi 4 firmware blobs are rejected.

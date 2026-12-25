@@ -104,6 +104,10 @@ jobs:
           test -s kernel-artifact/boot/kernel_2712.img
           test -s kernel-artifact/boot/bcm2712-rpi-5-b.dtb
           test -d kernel-artifact/modules/lib/modules
+          test -s kernel-artifact/KERNEL-BUILD-INFO.txt
+          kernel_release="$(sed -n 's/^Kernel release: //p' kernel-artifact/KERNEL-BUILD-INFO.txt)"
+          [[ -n "$kernel_release" ]]
+          test -d "kernel-artifact/modules/lib/modules/$kernel_release"
           test -s kernel-artifact/boot/overlays/README
           du -sh rootfs/lfs
 
@@ -135,6 +139,7 @@ jobs:
           Kernel checkpoint run: ${{ steps.select.outputs.kernel_run_id }}
           Kernel: kernel_2712.img
           Kernel page size: 4 KiB
+          Kernel release: $(sed -n 's/^Kernel release: //p' kernel-artifact/KERNEL-BUILD-INFO.txt)
           Desktop: not included in this console-first milestone
           Physical Pi 5 boot: still requires user hardware validation
           EOF

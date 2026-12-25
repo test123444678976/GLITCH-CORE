@@ -32,3 +32,6 @@ integration.
 24 December 2026: start the native x86_64 audio stage from the verified APT CLI checkpoint. Successful source APT workflow: 51564643822 (glitch-core-lfs-chapter8-apt-cli-x86_64). This stage builds Ncurses 6.6, ALSA Library and ALSA Utilities inside the LFS rootfs; real hardware playback remains a later Pi/PC test.
 
 24 December 2026 follow-up: the first Ncurses run exposed a missing compatibility include prefix (`/usr/include/ncursesw`). The builder now creates relative header links under that prefix after staging Ncurses, and its regression test checks this behavior. The audio workflow is retriggered from this fix; ALSA still awaits a successful Ncurses stage.
+
+
+25 December 2026 diagnostic update: the latest x86_64 audio workflow reached the Ncurses source-verification step and exited before compilation. The workflow now prints the exact LFS source URL, number of matching checksum entries, and a visible checksum result so the next run identifies whether the restored checkpoint has a missing or mismatched Ncurses checksum. The Ncurses 6.6 version check now accepts upstream patch-level version strings such as 6.6.20251230.

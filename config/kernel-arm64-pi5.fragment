@@ -44,8 +44,8 @@ CONFIG_SERIAL_RP1_PIO_UART=m
 
 # Display and 3D acceleration
 CONFIG_DRM=y
-CONFIG_DRM_VC4=y
-CONFIG_DRM_V3D=y
+CONFIG_DRM_VC4=m
+CONFIG_DRM_V3D=m
 
 # Storage and common I/O
 CONFIG_EXT4_FS=y

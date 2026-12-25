@@ -28,3 +28,5 @@ Kernel workflow now stores its source checkout under the workspace so the runner
 Kernel config follow-up: VC4 and V3D remain loadable modules (`=m`) as in the Raspberry Pi BCM2712 defconfig; the kernel workflow now checks these exact module settings.
 
 The kernel fragment now explicitly enables the Pi 5 microSD/SDHCI path, ext4/MBR root partition support, and the RP1 MACB Ethernet driver. These are checked after `olddefconfig` so the first boot can mount the root filesystem without an initramfs.
+
+Kernel workflow staging fix: create the workspace parent directory and output directory before cloning the pinned source or writing build provenance.

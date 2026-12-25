@@ -110,6 +110,8 @@ jobs:
       - name: Build console-first Raspberry Pi 5 SD image
         run: |
           set -Eeuo pipefail
+          mkdir -p dist
+          sudo chown "$USER:$USER" dist
           sudo env \
             ROOTFS="$GITHUB_WORKSPACE/rootfs/lfs" \
             BOOT_FILES_DIR="$GITHUB_WORKSPACE/kernel-artifact/boot" \

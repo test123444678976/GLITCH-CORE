@@ -30,7 +30,7 @@ jobs:
     env:
       JOBS: ${{ inputs.jobs || '4' }}
       KERNEL_COMMIT: ba32401d1a428be5a16e4900d03ec8334f8e5a42
-      KERNEL_SRC: ${{ runner.temp }}/raspberrypi-linux
+      KERNEL_SRC: ${{ github.workspace }}/work-kernel/raspberrypi-linux
       OUTPUT: ${{ github.workspace }}/pi5-kernel-output
 
     steps:

@@ -1,0 +1,163 @@
+name: Validate GLITCH//CORE Raspberry Pi 4B ARM64 target and Chapter 6
+
+on:
+  push:
+    branches: [ feature/arm64-raspberry-pi-4b ]
+    paths:
+      - 'config/arm64-raspberry-pi-4b.txt'
+      - 'config/package-manager.txt'
+      - 'config/package-manager-sources.lock'
+      - 'config/lfs-extra-sources.lock'
+      - 'config/apt/**'
+      - 'config/graphics-stack.txt'
+      - 'config/graphics-build-order.txt'
+      - 'config/lxqt-stack.txt'
+      - 'config/lxqt-build-order.txt'
+      - 'config/xinitrc/lxqt.xinitrc'
+      - 'README.md'
+      - 'docs/LXQT-LFS-INTEGRATION.md'
+      - 'scripts/lfs/*arm64*pi4*.sh'
+      - 'scripts/lfs/build-arm64-toolchain-chapter5.sh'
+      - 'scripts/lfs/test-arm64-toolchain-chapter5.sh'
+      - 'scripts/lfs/normalize-arm64-libstdcxx-libdir.sh'
+      - 'scripts/lfs/test-normalize-arm64-libstdcxx-libdir.sh'
+      - 'scripts/lfs/build-arm64-toolchain-chapter6.sh'
+      - 'scripts/lfs/test-arm64-toolchain-chapter6.sh'
+      - 'scripts/lfs/build-apt.sh'
+      - 'scripts/lfs/build-dpkg.sh'
+      - 'scripts/lfs/build-lfs-dpkg.sh'
+      - 'scripts/lfs/test-lfs-dpkg.sh'
+      - 'scripts/lfs/fix-dpkg-1.23.11-gcc16.sh'
+      - 'scripts/lfs/test-dpkg-1.23.11-gcc16-fix.sh'
+      - 'scripts/lfs/build-lfs-berkeleydb.sh'
+      - 'scripts/lfs/test-lfs-berkeleydb.sh'
+      - 'scripts/lfs/build-lfs-openssl.sh'
+      - 'scripts/lfs/test-lfs-openssl.sh'
+      - 'scripts/lfs/build-lfs-lz4.sh'
+      - 'scripts/lfs/test-lfs-lz4.sh'
+      - 'scripts/lfs/build-lfs-apt.sh'
+      - 'scripts/lfs/test-lfs-apt.sh'
+      - 'scripts/lfs/build-lfs-alsa.sh'
+      - 'scripts/lfs/test-lfs-alsa.sh'
+      - 'scripts/lfs/build-lfs-ncurses.sh'
+      - 'scripts/lfs/test-lfs-ncurses.sh'
+      - 'scripts/lfs/verify-audio-hardware.sh'
+      - 'scripts/lfs/test-verify-audio-hardware.sh'
+      - 'config/audio-stack.txt'
+      - 'scripts/lfs/build-lfs-cmake.sh'
+      - 'scripts/lfs/test-lfs-cmake.sh'
+      - 'scripts/lfs/test-package-manager*.sh'
+      - 'scripts/lfs/validate-package-manager*.sh'
+      - 'scripts/lfs/install-package-manager-config.sh'
+      - 'scripts/lfs/test-graphics-stack.sh'
+      - 'scripts/lfs/test-graphics-target.sh'
+      - 'scripts/lfs/check-graphics-target.sh'
+      - 'scripts/lfs/validate-graphics-stack.sh'
+      - 'scripts/lfs/*lxqt-stack.sh'
+      - 'scripts/lfs/install-lxqt-config.sh'
+      - 'scripts/lfs/test-lxqt-config.sh'
+      - '.github/workflows/arm64-pi4-chapter5.yml'
+      - '.github/workflows/arm64-pi4-chapter6.yml'
+      - '.github/workflows/arm64-pi4-dpkg.yml'
+      - '.github/workflows/arm64-pi4-validation.yml'
+      - '.github/workflows/arm64-pi4-apt.yml'
+      - '.github/workflows/arm64-pi4-audio.yml'
+  pull_request:
+    branches: [ feature/arm64-raspberry-pi-4b ]
+    paths:
+      - 'config/arm64-raspberry-pi-4b.txt'
+      - 'scripts/lfs/*arm64*pi4*.sh'
+      - 'scripts/lfs/build-arm64-toolchain-chapter6.sh'
+      - 'scripts/lfs/test-arm64-toolchain-chapter6.sh'
+      - '.github/workflows/arm64-pi4-chapter6.yml'
+      - '.github/workflows/arm64-pi4-validation.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: glitchcore-arm64-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  validate-arm64-target:
+    name: Validate Raspberry Pi 4B ARM64 target and Chapter 6 toolchain
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - name: Checkout ARM64 development branch
+        uses: actions/checkout@v4
+      - name: Validate shell syntax
+        run: |
+          bash -n scripts/lfs/validate-arm64-pi4-target.sh
+          bash -n scripts/lfs/test-arm64-pi4-target.sh
+          bash -n scripts/lfs/build-arm64-toolchain-chapter5.sh
+          bash -n scripts/lfs/test-arm64-toolchain-chapter5.sh
+          bash -n scripts/lfs/normalize-arm64-libstdcxx-libdir.sh
+          bash -n scripts/lfs/test-normalize-arm64-libstdcxx-libdir.sh
+          bash -n scripts/lfs/build-arm64-toolchain-chapter6.sh
+          bash -n scripts/lfs/build-mesa-target-arm64-pi4.sh
+          bash -n scripts/lfs/test-mesa-target-builder-arm64-pi4.sh
+          bash -n scripts/lfs/build-lfs-dpkg.sh
+          bash -n scripts/lfs/test-lfs-dpkg.sh
+          bash -n scripts/lfs/fix-dpkg-1.23.11-gcc16.sh
+          bash -n scripts/lfs/test-dpkg-1.23.11-gcc16-fix.sh
+          bash -n scripts/lfs/build-lfs-berkeleydb.sh
+          bash -n scripts/lfs/build-lfs-alsa.sh
+          bash -n scripts/lfs/test-lfs-alsa.sh
+          bash -n scripts/lfs/build-lfs-ncurses.sh
+          bash -n scripts/lfs/test-lfs-ncurses.sh
+          bash -n scripts/lfs/verify-audio-hardware.sh
+          bash -n scripts/lfs/test-verify-audio-hardware.sh
+          bash -n scripts/lfs/test-lfs-berkeleydb.sh
+          bash -n scripts/lfs/test-arm64-toolchain-chapter6.sh
+          bash -n scripts/lfs/install-lxqt-config.sh
+          bash -n scripts/lfs/test-lxqt-config.sh
+      - name: Validate ARM64 APT and audio workflow YAML structure
+        run: |
+          set -Eeuo pipefail
+          if ! command -v ruby >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y ruby
+          fi
+          ruby -r yaml -e '
+            audio = YAML.load_file(".github/workflows/arm64-pi4-audio.yml")
+            abort "Missing ARM64 audio jobs mapping" unless audio.is_a?(Hash) && audio["jobs"].is_a?(Hash)
+            audio_job = audio["jobs"]["build-audio"]
+            abort "Missing ARM64 audio build job/steps" unless audio_job.is_a?(Hash) && audio_job["steps"].is_a?(Array) && !audio_job["steps"].empty?
+            abort "Missing ARM64 APT selector" unless audio_job["steps"].any? { |step| step["id"] == "select-apt" }
+            abort "Missing ARM64 Ncurses build stage" unless audio_job["steps"].any? { |step| step["name"].to_s.include?("Ncurses 6.6") }
+            abort "Missing ARM64 ALSA install stage" unless audio_job["steps"].any? { |step| step["name"].to_s.include?("ALSA Library plus Utilities") }
+
+            apt = YAML.load_file(".github/workflows/arm64-pi4-apt.yml")
+            abort "Missing ARM64 APT jobs mapping" unless apt.is_a?(Hash) && apt["jobs"].is_a?(Hash)
+            apt_job = apt["jobs"]["build-apt"]
+            abort "Missing ARM64 APT build job/steps" unless apt_job.is_a?(Hash) && apt_job["steps"].is_a?(Array) && !apt_job["steps"].empty?
+            abort "Missing ARM64 native dpkg install/remove smoke step" unless apt_job["steps"].any? { |step| step["name"].to_s.include?("Exercise native dpkg install") }
+            abort "Missing ARM64 target APT build step" unless apt_job["steps"].any? { |step| step["name"].to_s.include?("Build and install APT 3.0.4") }
+          '
+      - name: Validate target manifest and safety gates
+        run: |
+          bash scripts/lfs/test-arm64-pi4-target.sh
+          bash scripts/lfs/test-arm64-toolchain-chapter5.sh
+          bash scripts/lfs/test-arm64-toolchain-chapter6.sh
+          bash scripts/lfs/test-package-manager.sh
+          bash scripts/lfs/test-package-manager-build.sh
+          bash scripts/lfs/test-native-lfs-architecture.sh
+          bash scripts/lfs/test-lfs-pkgconf.sh
+          bash scripts/lfs/test-lfs-xxhash.sh
+          bash scripts/lfs/test-lfs-dpkg.sh
+          bash scripts/lfs/test-lfs-cmake.sh
+          bash scripts/lfs/test-lfs-berkeleydb.sh
+          bash scripts/lfs/test-lfs-openssl.sh
+          bash scripts/lfs/test-lfs-lz4.sh
+          bash scripts/lfs/test-lfs-apt.sh
+          bash scripts/lfs/test-lfs-alsa.sh
+          bash scripts/lfs/test-lfs-ncurses.sh
+          bash scripts/lfs/test-verify-audio-hardware.sh
+          bash scripts/lfs/test-package-manager-config.sh
+          bash scripts/lfs/test-graphics-stack.sh
+          bash scripts/lfs/test-graphics-target.sh
+          sudo bash scripts/lfs/test-mesa-target-builder-arm64-pi4.sh
+          bash scripts/lfs/test-lxqt-stack.sh
+          sudo bash scripts/lfs/test-lxqt-config.sh

@@ -1,0 +1,138 @@
+name: Build GLITCH//CORE Raspberry Pi 5 BCM2712 kernel
+
+on:
+  push:
+    branches: [ feature/arm64-raspberry-pi-5 ]
+    paths:
+      - 'config/kernel-arm64-pi5.fragment'
+      - '.github/workflows/arm64-pi5-kernel.yml'
+      - 'docs/ARM64-PI5-KERNEL-TRIGGER.md'
+  workflow_dispatch:
+    inputs:
+      jobs:
+        description: "Parallel kernel build jobs"
+        required: true
+        default: "4"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: glitchcore-arm64-pi5-kernel
+  cancel-in-progress: false
+
+jobs:
+  build-pi5-kernel:
+    name: Build native 4 KiB-page BCM2712 kernel and modules
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 360
+    env:
+      JOBS: ${{ inputs.jobs || '4' }}
+      KERNEL_COMMIT: ba32401d1a428be5a16e4900d03ec8334f8e5a42
+      KERNEL_SRC: ${{ runner.temp }}/raspberrypi-linux
+      OUTPUT: ${{ github.workspace }}/pi5-kernel-output
+
+    steps:
+      - name: Checkout GLITCH//CORE Pi 5 branch
+        uses: actions/checkout@v4
+        with:
+          ref: feature/arm64-raspberry-pi-5
+
+      - name: Confirm native ARM64 builder and install kernel build dependencies
+        run: |
+          set -Eeuo pipefail
+          test "$(uname -m)" = aarch64
+          [[ "$JOBS" =~ ^[1-9][0-9]*$ ]]
+          sudo apt-get update
+          sudo apt-get install -y build-essential bc bison flex libssl-dev libelf-dev libncurses-dev dwarves rsync kmod git python3
+
+      - name: Fetch pinned Raspberry Pi downstream kernel source
+        run: |
+          set -Eeuo pipefail
+          git init "$KERNEL_SRC"
+          git -C "$KERNEL_SRC" remote add origin https://github.com/raspberrypi/linux.git
+          git -C "$KERNEL_SRC" fetch --depth=1 origin "$KERNEL_COMMIT"
+          git -C "$KERNEL_SRC" checkout --detach FETCH_HEAD
+          test "$(git -C "$KERNEL_SRC" rev-parse HEAD)" = "$KERNEL_COMMIT"
+
+      - name: Configure BCM2712 kernel with 4 KiB LFS compatibility page size
+        run: |
+          set -Eeuo pipefail
+          cd "$KERNEL_SRC"
+          make ARCH=arm64 bcm2712_defconfig
+          scripts/kconfig/merge_config.sh -m .config "$GITHUB_WORKSPACE/config/kernel-arm64-pi5.fragment"
+          scripts/config --file .config --set-str LOCALVERSION "-glitchcore-pi5-4k"
+          scripts/config --file .config --disable LOCALVERSION_AUTO
+          make ARCH=arm64 olddefconfig
+
+          grep -Fxq 'CONFIG_ARM64_4K_PAGES=y' .config
+          ! grep -Fxq 'CONFIG_ARM64_16K_PAGES=y' .config
+          for symbol in \
+            CONFIG_DEVTMPFS=y \
+            CONFIG_DEVTMPFS_MOUNT=y \
+            CONFIG_PINCTRL_RP1=y \
+            CONFIG_PINCTRL_BCM2712=y \
+            CONFIG_MFD_RP1=y \
+            CONFIG_FIRMWARE_RP1=m \
+            CONFIG_RP1_PIO=m \
+            CONFIG_SERIAL_RP1_PIO_UART=m \
+            CONFIG_DRM_VC4=y \
+            CONFIG_DRM_V3D=y; do
+            grep -Fxq "$symbol" .config || {
+              echo "Required BCM2712 kernel setting missing after olddefconfig: $symbol" >&2
+              exit 1
+            }
+          done
+          make -s ARCH=arm64 kernelrelease | tee "$OUTPUT-kernelrelease.txt"
+
+      - name: Build kernel image, modules and Device Trees
+        run: |
+          set -Eeuo pipefail
+          cd "$KERNEL_SRC"
+          make -j"$JOBS" ARCH=arm64 Image.gz modules dtbs
+
+      - name: Stage Pi 5 boot files and matching kernel modules
+        run: |
+          set -Eeuo pipefail
+          cd "$KERNEL_SRC"
+          KERNEL_RELEASE="$(make -s ARCH=arm64 kernelrelease)"
+          mkdir -p "$OUTPUT/boot/overlays" "$OUTPUT/modules"
+          test -s arch/arm64/boot/Image.gz
+          test -s arch/arm64/boot/dts/broadcom/bcm2712-rpi-5-b.dtb
+          install -m 0644 arch/arm64/boot/Image.gz "$OUTPUT/boot/kernel_2712.img"
+          install -m 0644 arch/arm64/boot/dts/broadcom/bcm2712-rpi-5-b.dtb "$OUTPUT/boot/bcm2712-rpi-5-b.dtb"
+          make -j"$JOBS" ARCH=arm64 modules_install INSTALL_MOD_PATH="$OUTPUT/modules"
+          sudo depmod -b "$OUTPUT/modules" "$KERNEL_RELEASE"
+          # The first console image uses the base Pi 5 Device Tree. Optional
+          # overlays are added after display/audio hardware configuration is tested.
+          cat > "$OUTPUT/boot/overlays/README" <<'EOF'
+          GLITCH//CORE Pi 5 initial kernel artifact.
+          This first console-first build contains the base bcm2712-rpi-5-b.dtb.
+          Optional .dtbo overlays are intentionally deferred until their
+          configuration and hardware use-cases have been validated.
+          EOF
+          cat > "$OUTPUT/KERNEL-BUILD-INFO.txt" <<EOF
+          GLITCH//CORE Raspberry Pi 5 BCM2712 kernel
+          Source repository: https://github.com/raspberrypi/linux
+          Source commit: $KERNEL_COMMIT
+          Kernel release: $KERNEL_RELEASE
+          Architecture: aarch64
+          Defconfig: bcm2712_defconfig
+          Page size: 4 KiB (CONFIG_ARM64_4K_PAGES=y)
+          Kernel image: kernel_2712.img (Image.gz)
+          Device Tree: bcm2712-rpi-5-b.dtb
+          Build runner: native aarch64
+          EOF
+          test -s "$OUTPUT/boot/kernel_2712.img"
+          test -s "$OUTPUT/boot/bcm2712-rpi-5-b.dtb"
+          test -d "$OUTPUT/modules/lib/modules/$KERNEL_RELEASE"
+          test -s "$OUTPUT/KERNEL-BUILD-INFO.txt"
+
+      - name: Upload Pi 5 kernel, Device Tree and modules checkpoint
+        uses: actions/upload-artifact@v4
+        with:
+          name: glitch-core-rpi5-kernel-4k-arm64
+          path: pi5-kernel-output/
+          if-no-files-found: error
+          retention-days: 14

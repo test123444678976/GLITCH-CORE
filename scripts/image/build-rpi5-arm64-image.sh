@@ -37,7 +37,7 @@ for f in kernel8.img bcm2712-rpi-5-b.dtb; do
 done
 [[ -d "$BOOT_FILES_DIR/overlays" ]] || die "Missing Raspberry Pi 5 device-tree overlays directory."
 [[ -s "$BOOT_FILES_DIR/overlays/README" || -n "$(find "$BOOT_FILES_DIR/overlays" -maxdepth 1 -type f -print -quit)" ]] || die "Pi 5 overlays directory is empty."
-# Pi 5 uses EEPROM-resident boot firmware; reject accidental Pi 4 firmware copies.
+# Pi 5 boot firmware is bootloader-EEPROM-resident; reject accidental Pi 4 firmware copies.
 [[ ! -e "$BOOT_FILES_DIR/start4.elf" && ! -e "$BOOT_FILES_DIR/fixup4.dat" ]] || die "Pi 5 boot files must not include Pi 4 start4.elf/fixup4.dat."
 
 mkdir -p "$(dirname "$OUT")" "$WORK"

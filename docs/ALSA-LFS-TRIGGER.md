@@ -37,3 +37,5 @@ integration.
 25 December 2026 diagnostic update: the latest x86_64 audio workflow reached the Ncurses source-verification step and exited before compilation. The workflow now prints the exact LFS source URL, number of matching checksum entries, and a visible checksum result so the next run identifies whether the restored checkpoint has a missing or mismatched Ncurses checksum. The Ncurses 6.6 version check now accepts upstream patch-level version strings such as 6.6.20251230.
 
 25 December 2026: corrected an over-escaped slash in the workflow's awk URL matcher; the source-selection step now matches the official ncurses-6.6 URL and will report checksum failures explicitly.
+
+Checksum diagnostic follow-up: corrected the checksum input line to emit a real newline, rather than a literal backslash-n in the filename field.

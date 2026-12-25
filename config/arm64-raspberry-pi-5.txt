@@ -1,0 +1,91 @@
+# GLITCH//CORE ARM64 target — Raspberry Pi 5 (4 GB RAM)
+# Requirements manifest; not proof that the target image currently boots.
+# Independent LFS 13.1-systemd userspace; not Debian.
+# AArch64 LP64. Initial kernel contract uses kernel8.img (4 KiB pages)
+# to avoid assuming a 16 KiB userspace ABI before it is explicitly validated.
+
+[identity]
+architecture=aarch64
+target_triplet=aarch64-lfs-linux-gnu
+board=Raspberry Pi 5
+soc=BCM2712
+cpu=cortex-a76
+memory=4GiB
+lfs=13.1-systemd
+init=systemd
+
+[boot]
+bootloader=on-board EEPROM bootloader
+firmware=bootloader-EEPROM
+boot_partition=FAT32
+root_partition=ext4
+kernel=kernel8.img
+kernel_mode=arm_64bit
+device_tree=bcm2712-rpi-5-b.dtb
+boot_config=config.txt
+config_txt_required=non-empty
+root_mount=UUID
+root_filesystem=ext4
+
+[required_hardware]
+storage=microSD
+ethernet=BCM2712 and RP1 networking path; validate driver and firmware
+wifi=on-board wireless; validate brcmfmac firmware and regulatory configuration
+bluetooth=on-board Bluetooth; validate UART and firmware integration
+usb=RP1 USB host controller path
+pcie=BCM2712 PCIe link to RP1
+display=HDMI with DRM/KMS and V3D where supported
+audio=HDMI and onboard audio path; validate on physical hardware
+gpio=on-board 40-pin GPIO
+cooling=thermal monitoring and fan control where applicable
+
+[linux_kernel_capabilities]
+architecture=ARM64
+soc_support=BCM2712
+device_tree_support=required
+rp1_pcie=required
+mmc_sd_host=required
+usb_xhci=required
+ethernet_driver=required
+brcmfmac_wifi=required
+bluetooth_uart=required
+vc4_v3d_drm=required-for-accelerated-desktop
+thermal_monitoring=required
+cpufreq=desired
+watchdog=desired
+systemd_cgroups=required
+
+[base_system]
+libc=glibc
+init=systemd
+package_manager=apt-and-dpkg-native-aarch64-builds
+shell=bash
+network=NetworkManager
+desktop=LXQt
+display_server=Xorg
+graphics=Mesa
+graphics_drivers=V3D
+audio=ALSA-and-PipeWire-after-validation
+
+[delivery_priority]
+first_hardware_test=2026-12-25
+first_boot_goal=systemd-console-login
+desktop_goal=install-LXQt-after-APT-dpkg-is-usable
+kernel_page_size=4KiB-initial-compatibility-target
+kernel_note=kernel8.img-built-for-BCM2711-defconfig-is-supported-on-BCM2712
+
+[release_gates]
+- Every executable in the target rootfs must be AArch64; no x86_64 host binaries copied into target.
+- Kernel, firmware boot flow, Device Tree and overlays must match Raspberry Pi 5.
+- The FAT boot partition must contain a non-empty config.txt, kernel8.img, bcm2712-rpi-5-b.dtb and matching overlays.
+- First boot must reach a systemd login on serial or local console.
+- Ethernet, Wi-Fi, Bluetooth, USB and PCIe/RP1 paths must be independently tested on the physical board.
+- APT/dpkg must install, query, upgrade and remove a test package in the target.
+- LXQt must start with working input and display output; measure memory on the 4 GiB board.
+- Preserve a recoverable microSD image and build provenance for each release candidate.
+
+[notes]
+- Raspberry Pi 5 boot firmware is held in the board's EEPROM; do not copy Pi 4 start4.elf or fixup4.dat files into this boot partition.
+- Raspberry Pi 5 requires a non-empty config.txt.
+- kernel8.img is intentionally selected for the initial 4 KiB page-size compatibility target. kernel_2712.img uses the Pi 5 optimised 16 KiB page-size path and requires a separate userspace page-size compatibility audit.
+- This manifest describes requirements only. It does not claim that drivers, services, APT, LXQt or a bootable image are complete.

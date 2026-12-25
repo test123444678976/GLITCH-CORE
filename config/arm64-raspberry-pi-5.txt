@@ -19,7 +19,7 @@ bootloader=on-board EEPROM bootloader
 firmware=bootloader-EEPROM
 boot_partition=FAT32
 root_partition=ext4
-kernel=kernel8.img
+kernel=kernel_2712.img
 kernel_mode=arm_64bit
 device_tree=bcm2712-rpi-5-b.dtb
 boot_config=config.txt
@@ -71,8 +71,8 @@ audio=ALSA-and-PipeWire-after-validation
 first_hardware_test=2026-12-25
 first_boot_goal=systemd-console-login
 desktop_goal=install-LXQt-after-APT-dpkg-is-usable
-kernel_page_size=4KiB-initial-compatibility-target
-kernel_note=kernel8.img-built-for-BCM2711-defconfig-is-supported-on-BCM2712
+kernel_page_size=4KiB-overridden-from-bcm2712_defconfig
+kernel_note=bcm2712_defconfig-with-4KiB-page-override-produces-kernel_2712.img
 
 [release_gates]
 - Every executable in the target rootfs must be AArch64; no x86_64 host binaries copied into target.
@@ -87,5 +87,5 @@ kernel_note=kernel8.img-built-for-BCM2711-defconfig-is-supported-on-BCM2712
 [notes]
 - Raspberry Pi 5 boot firmware is held in the board's EEPROM; do not copy Pi 4 start4.elf or fixup4.dat files into this boot partition.
 - Raspberry Pi 5 requires a non-empty config.txt.
-- kernel8.img is intentionally selected for the initial 4 KiB page-size compatibility target. kernel_2712.img uses the Pi 5 optimised 16 KiB page-size path and requires a separate userspace page-size compatibility audit.
+- The Pi 5 bcm2712_defconfig is the starting point. The kernel fragment overrides its default 16 KiB page size to 4 KiB for the initial LFS userspace compatibility target. Keep the output name kernel_2712.img and verify the final .config page-size symbols.
 - This manifest describes requirements only. It does not claim that drivers, services, APT, LXQt or a bootable image are complete.

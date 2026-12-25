@@ -1,0 +1,84 @@
+# GLITCH//CORE ARM64 target — Raspberry Pi 4 Model B
+# Priority target through 2027-01-01. This is a specification, not a bootable image.
+# Independent LFS 13.1-systemd; not Debian.
+# Build/runtime architecture: AArch64 LP64
+# Board: BCM2711, Cortex-A72, 4 cores, 2 GiB RAM
+
+[identity]
+architecture=aarch64
+target_triplet=aarch64-lfs-linux-gnu
+board=Raspberry Pi 4 Model B
+soc=BCM2711
+cpu=cortex-a72
+lfs=13.1-systemd
+init=systemd
+
+[boot]
+bootloader=on-board EEPROM bootloader
+boot_partition=FAT32
+root_partition=ext4
+firmware=start4.elf,fixup4.dat
+device_tree=bcm2711-rpi-4-b.dtb
+kernel=kernel8.img
+kernel_mode=arm_64bit
+arm_64bit=1
+boot_config=config.txt
+root_mount=UUID
+root_filesystem=ext4
+
+[required_hardware]
+storage=microSD
+ethernet=BCM2711 integrated Gigabit Ethernet
+wifi=Broadcom wireless; verify brcmfmac firmware and regulatory configuration
+bluetooth=Bluetooth; verify UART and firmware integration
+usb=USB 2.0 and USB 3.0 host controllers
+display=HDMI with VC4/V3D DRM/KMS where supported
+audio=HDMI and analog audio support
+gpio=on-board 40-pin GPIO
+
+[linux_kernel_capabilities]
+architecture=ARM64
+soc_support=BCM2711
+device_tree_support=required
+mmc_sd_host=required
+usb_xhci_and_ehci=required
+ethernet_driver=required
+brcmfmac_wifi=required
+bluetooth_uart=required
+vc4_v3d_drm=required-for-accelerated-desktop
+thermal_monitoring=required
+cpufreq=desired
+watchdog=desired
+
+[base_system]
+libc=glibc
+init=systemd
+package_manager=apt-and-dpkg-native-aarch64-builds
+shell=bash
+network=NetworkManager
+desktop=LXQt
+display_server=Xorg
+graphics=Mesa
+graphics_drivers=VC4-V3D
+audio=ALSA-and-PipeWire-after-validation
+
+[delivery_priority]
+until=2027-01-01
+first_hardware_test=2026-12-25
+pre-hardware-goal=ARM64-Chapter5-6-7-and-native-APT-dpkg-readiness
+first-boot-goal=systemd-console-login
+desktop-goal=install-LXQt-manually-after-APT-dpkg-is-usable
+
+[release_gates]
+- Every executable in the target rootfs must be AArch64; no x86_64 host binaries copied into target.
+- Kernel, firmware, Device Tree and overlays must match Raspberry Pi 4 Model B.
+- First boot must reach a systemd login on serial or local console.
+- Ethernet and Wi-Fi must be independently tested on the physical board.
+- APT/dpkg must install, query, upgrade and remove a test package in the target.
+- LXQt must start with working input and display output; measure idle and session memory on the 2 GiB board.
+- Preserve a recoverable microSD image and build provenance for each release candidate.
+
+[notes]
+- The Pi 4 uses its on-board EEPROM bootloader; do not package the legacy bootcode.bin as the Pi 4 boot stage.
+- Firmware loads the kernel and Device Tree from the FAT boot partition. Confirm exact firmware files and overlays against the selected Raspberry Pi firmware revision.
+- This file is a requirements manifest, not proof that any listed driver or service is already built or working.

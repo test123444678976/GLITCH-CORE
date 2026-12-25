@@ -1,0 +1,55 @@
+name: Validate GLITCH//CORE Raspberry Pi 5 ARM64 target
+
+on:
+  push:
+    branches: [ feature/arm64-raspberry-pi-5 ]
+    paths:
+      - 'config/arm64-raspberry-pi-5.txt'
+      - 'scripts/lfs/*pi5*.sh'
+      - 'scripts/image/*rpi5*.sh'
+      - 'docs/IMAGE-BUILD-RPI5-ARM64.md'
+      - '.github/workflows/arm64-pi5-validation.yml'
+  pull_request:
+    branches: [ feature/arm64-raspberry-pi-5 ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: glitchcore-arm64-pi5-validation
+  cancel-in-progress: true
+
+jobs:
+  validate-pi5-target:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20
+    steps:
+      - name: Checkout Raspberry Pi 5 branch
+        uses: actions/checkout@v4
+        with:
+          ref: feature/arm64-raspberry-pi-5
+
+      - name: Confirm native ARM64 runner
+        run: |
+          set -Eeuo pipefail
+          test "$(uname -m)" = aarch64
+          test "$(getconf LONG_BIT)" = 64
+
+      - name: Validate shell syntax
+        run: |
+          set -Eeuo pipefail
+          bash -n scripts/lfs/validate-arm64-pi5-target.sh
+          bash -n scripts/lfs/test-arm64-pi5-target.sh
+          bash -n scripts/image/build-rpi5-arm64-image.sh
+          bash -n scripts/image/test-rpi5-image-builder.sh
+
+      - name: Run Raspberry Pi 5 manifest and image-builder tests
+        run: |
+          set -Eeuo pipefail
+          bash scripts/lfs/validate-arm64-pi5-target.sh
+          bash scripts/lfs/test-arm64-pi5-target.sh
+          bash scripts/image/test-rpi5-image-builder.sh
+
+      - name: Check whitespace errors
+        run: git diff --check

@@ -44,18 +44,25 @@ The 24 December ARM64 audio workflow restored the successful APT checkpoint but 
 
 Run: [#51578124768](https://github.com/test123444678976/GLITCH-CORE/actions/runs/51578124768).
 
-## ARM64 build pipeline inherited from the Pi 4 work
+## ARM64 LFS bootstrap and Pi 5 development
 
-The following LFS workflows and scripts were inherited from the earlier ARM64 branch. Their native AArch64 toolchain and userspace work can be reused, but Pi 4 boot firmware and BCM2711 board configuration are not Pi 5 boot support:
+The first native AArch64 LFS Chapter 7 and package-manager checkpoints were
+produced by the legacy ARM64 bootstrap pipeline. Its verified APT/dpkg
+checkpoint is reusable as generic AArch64 userspace input; it is not Pi 4
+firmware or a Pi 4 kernel.
 
-- `.github/workflows/arm64-pi4-chapter5.yml` — AArch64 cross-toolchain.
-- `.github/workflows/arm64-pi4-chapter6.yml` — Chapter 6 temporary AArch64 tools.
-- `.github/workflows/arm64-pi4-chapter7.yml` — native AArch64 Chapter 7 temporary tools and chroot checkpoint.
-- `.github/workflows/arm64-pi4-validation.yml` and `.github/workflows/arm64-pi4-chapter7-validation.yml` — inherited regression tests.
-- `scripts/lfs/prepare-arm64-chroot-rootfs.sh` — prepares the ARM64 chroot.
-- `scripts/lfs/build-arm64-toolchain-chapter5.sh`, `build-arm64-toolchain-chapter6.sh`, and `build-arm64-toolchain-chapter7.sh` — target-specific LFS builders.
+Pi 4 board manifests, kernel fragments, image builders, and legacy workflow
+definitions have been moved to `trash-can/legacy-pi4/` on this branch. The
+original Pi 4 development branch remains unchanged. Active Pi 5 board support
+lives in the Pi 5 manifest, BCM2712 kernel fragment, Pi 5 image builder, and
+Pi 5-specific Actions workflows.
 
-A passing validation workflow proves only that its checks pass. It does not mean a complete ARM64 rootfs, bootable SD image, or graphical desktop exists.
+The generic LFS helpers retained for ARM64 include
+`scripts/lfs/prepare-arm64-chroot-rootfs.sh`,
+`scripts/lfs/build-arm64-toolchain-chapter5.sh`,
+`scripts/lfs/build-arm64-toolchain-chapter6.sh`,
+`scripts/lfs/build-arm64-toolchain-chapter7.sh`, and
+`scripts/lfs/package-arm64-chroot-checkpoint.sh`.
 
 ## Raspberry Pi 5 image builder
 

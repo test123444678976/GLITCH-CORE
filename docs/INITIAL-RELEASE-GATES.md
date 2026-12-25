@@ -90,3 +90,17 @@ the complete install path has been tested.
 - The Pi 5 CI workflow must pass before treating the new manifest and image
   builder as validated. Physical boot, networking, graphics and audio still
   require testing on the actual board.
+
+## Pi 5 APT checkpoint — 25 December 2026
+
+The Pi 5 development branch's native APT 3.0.4 workflow completed successfully:
+[Actions run #51773209053](https://github.com/test123444678976/GLITCH-CORE/actions/runs/51773209053).
+The native ARM64 dpkg lifecycle smoke test, OpenSSL 3.5.10, LZ4 1.11.1,
+APT 3.0.4, CLI checks, safe repository defaults, and checkpoint packaging all
+passed. Artifact: `glitch-core-lfs-chapter8-apt-cli-arm64`.
+
+This verifies the native package-manager CLI checkpoint. It does not yet verify
+a signed GLITCH//CORE repository, `apt update`, or full package operations
+against published signed repository metadata. The Pi 5 audio workflow has now
+been triggered from this checkpoint; the BCM2712 kernel and SD image remain
+separate build and physical-hardware gates.

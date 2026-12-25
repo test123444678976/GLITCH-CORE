@@ -65,21 +65,22 @@ BOOT_PARTUUID="$(sfdisk --part-uuid "$OUT" 1)"
 ROOT_PARTUUID="$(sfdisk --part-uuid "$OUT" 2)"
 [[ -n "$BOOT_PARTUUID" && -n "$ROOT_PARTUUID" ]] || die "Could not read generated partition UUIDs."
 
-LOOP="$(losetup --find --show --partscan "$OUT")"
-udevadm settle || true
-for part in "${LOOP}p1" "${LOOP}p2"; do
-  for _ in {1..20}; do [[ -b "$part" ]] && break; sleep 0.25; done
-  [[ -b "$part" ]] || die "Partition device did not appear: $part"
-done
 BOOT_MNT="$WORK/boot"
 ROOT_MNT="$WORK/root"
 mkdir -p "$BOOT_MNT" "$ROOT_MNT"
+LOOP=""
+LOOP="$(losetup --find --show --partscan "$OUT")"
 cleanup(){
   if mountpoint -q "$BOOT_MNT"; then umount "$BOOT_MNT" || true; fi
   if mountpoint -q "$ROOT_MNT"; then umount "$ROOT_MNT" || true; fi
   if [[ -n "${LOOP:-}" ]]; then losetup -d "$LOOP" || true; fi
 }
 trap cleanup EXIT
+udevadm settle || true
+for part in "${LOOP}p1" "${LOOP}p2"; do
+  for _ in {1..20}; do [[ -b "$part" ]] && break; sleep 0.25; done
+  [[ -b "$part" ]] || die "Partition device did not appear: $part"
+done
 
 mkfs.vfat -F 32 -n GLITCHBOOT "${LOOP}p1"
 mkfs.ext4 -F -L GLITCHROOT "${LOOP}p2"

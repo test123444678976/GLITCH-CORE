@@ -87,7 +87,7 @@ LXQt inventories and build order are in `config/lxqt-stack.txt` and `config/lxqt
 
 1. Reproduce the successful native ARM64 APT checkpoint from a clean workflow run.
 2. Fix Ncurses 6.6 and complete ALSA userspace; validate audio on the physical Pi 5.
-3. Build and validate the Pi 5 kernel, modules, Device Tree and boot configuration.
+3. Build and validate the Pi 5 kernel, modules, Device Tree and boot configuration. The pinned BCM2712 kernel workflow is now running against Raspberry Pi Linux commit `ba32401d1a428be5a16e4900d03ec8334f8e5a42`.
 4. Produce the first SD image and reach a systemd console login on the physical Pi 5.
 5. Validate USB, Ethernet, Wi-Fi, Bluetooth, HDMI/display and RP1 paths on hardware.
 6. Complete signed repository metadata and APT update/install/upgrade/remove tests.

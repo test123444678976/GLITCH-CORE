@@ -26,11 +26,21 @@ INIT="$ROOTFS/usr/lib/systemd/systemd"
 [[ -x "$INIT" ]] || die "Rootfs is not a complete systemd installation."
 [[ -x "$ROOTFS/sbin/init" ]] || die "Rootfs must provide /sbin/init."
 [[ -x "$ROOTFS/usr/bin/dpkg" && -x "$ROOTFS/usr/bin/apt-get" ]] || die "Rootfs must contain native APT and dpkg."
-[[ -x "$ROOTFS/usr/bin/lxqt-session" ]] || die "Rootfs must contain the LXQt session."
-[[ -x "$ROOTFS/usr/bin/aplay" ]] || die "Rootfs must contain ALSA userspace (aplay)."
-[[ -e "$ROOTFS/usr/lib/libEGL.so.1" ]] || die "Rootfs must contain the Mesa EGL runtime."
 readelf -h "$ROOTFS/usr/bin/dpkg" | grep -Eq 'Machine:.*AArch64' || die "dpkg is not AArch64 ELF."
 readelf -h "$ROOTFS/usr/bin/apt-get" | grep -Eq 'Machine:.*AArch64' || die "apt-get is not AArch64 ELF."
+
+# The first hardware image is console-first. Opt into the later desktop/audio
+# release gate with REQUIRE_DESKTOP=1 once those components are integrated.
+REQUIRE_DESKTOP="${REQUIRE_DESKTOP:-0}"
+case "$REQUIRE_DESKTOP" in
+  0) ;;
+  1)
+    [[ -x "$ROOTFS/usr/bin/lxqt-session" ]] || die "Desktop image requires the LXQt session."
+    [[ -x "$ROOTFS/usr/bin/aplay" ]] || die "Desktop image requires ALSA userspace (aplay)."
+    [[ -e "$ROOTFS/usr/lib/libEGL.so.1" ]] || die "Desktop image requires the Mesa EGL runtime."
+    ;;
+  *) die "REQUIRE_DESKTOP must be 0 or 1." ;;
+esac
 
 for f in kernel8.img bcm2712-rpi-5-b.dtb; do
   [[ -s "$BOOT_FILES_DIR/$f" ]] || die "Missing Pi 5 boot file: $BOOT_FILES_DIR/$f"
@@ -50,6 +60,10 @@ unit: sectors
 start=2048, size=1048576, type=c, bootable
 start=1050624, type=83
 PARTITIONS
+
+BOOT_PARTUUID="$(sfdisk --part-uuid "$OUT" 1)"
+ROOT_PARTUUID="$(sfdisk --part-uuid "$OUT" 2)"
+[[ -n "$BOOT_PARTUUID" && -n "$ROOT_PARTUUID" ]] || die "Could not read generated partition UUIDs."
 
 LOOP="$(losetup --find --show --partscan "$OUT")"
 udevadm settle || true
@@ -89,13 +103,13 @@ disable_overscan=1
 CONFIG
 
 cat > "$BOOT_MNT/cmdline.txt" <<'CMDLINE'
-console=serial0,115200 console=tty1 root=/dev/mmcblk0p2 rootfstype=ext4 fsck.repair=yes rootwait rw
+console=serial0,115200 console=tty1 root=PARTUUID=${ROOT_PARTUUID} rootfstype=ext4 fsck.repair=yes rootwait rw
 CMDLINE
 
 mkdir -p "$ROOT_MNT/boot/firmware" "$ROOT_MNT/etc"
 touch "$ROOT_MNT/etc/fstab"
-if ! grep -Eq '^[[:space:]]*/dev/mmcblk0p1[[:space:]]+/boot/firmware[[:space:]]' "$ROOT_MNT/etc/fstab"; then
-  printf '%s\n' '/dev/mmcblk0p1  /boot/firmware  vfat  defaults  0  2' >> "$ROOT_MNT/etc/fstab"
+if ! grep -Fq "PARTUUID=${BOOT_PARTUUID} /boot/firmware" "$ROOT_MNT/etc/fstab"; then
+  printf 'PARTUUID=%s  /boot/firmware  vfat  defaults  0  2\n' "$BOOT_PARTUUID" >> "$ROOT_MNT/etc/fstab"
 fi
 sync
 cleanup

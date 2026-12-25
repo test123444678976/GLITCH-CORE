@@ -15,11 +15,13 @@ rootfs, matching kernel modules, and Raspberry Pi 5 boot files.
   `start4.elf` or `fixup4.dat` into the Pi 5 boot partition.
 - A non-empty `config.txt` is mandatory.
 
-The Pi 5 optimised `kernel_2712.img` uses the BCM2712 kernel configuration
-and a 16 KiB page-size path. It is intentionally not selected by this first
-image builder until the LFS userspace has passed a 16 KiB page-size audit.
-The generic 64-bit `kernel_2712.img` is supported on BCM2712 and provides the
-conservative first-hardware-test path.
+The kernel starts from Raspberry Pi's `bcm2712_defconfig`, which normally
+selects 16 KiB pages. `config/kernel-arm64-pi5.fragment` overrides the page
+size to 4 KiB for the initial LFS userspace compatibility target while keeping
+the BCM2712/RP1 platform configuration. Before packaging, the kernel workflow
+must verify `CONFIG_ARM64_4K_PAGES=y` and confirm
+`CONFIG_ARM64_16K_PAGES` is unset. The resulting kernel is named
+`kernel_2712.img`, so the Pi 5 firmware selects the BCM2712-specific image.
 
 ## Required inputs
 

@@ -11,6 +11,8 @@ grep -Fq -- '--with-cxx-shared' "$BUILDER" || fail "Ncurses must provide shared 
 grep -Fq -- '--enable-pc-files' "$BUILDER" || fail "Ncurses pkg-config metadata must be installed."
 grep -Fq 'sed -e' "$BUILDER" || fail "Ncurses wide-character curses.h ABI adjustment is missing."
 grep -Fq 'setupterm(' "$BUILDER" || fail "Ncurses native terminfo smoke consumer is missing."
+grep -Fq '6.6.*)' "$BUILDER" || fail "Ncurses must accept the upstream 6.6 patch-level version string."
+if grep -Fq 'grep -Fxq "6.6"' "$BUILDER"; then fail "Ncurses version check must not reject upstream patch-level version output."; fi
 grep -Fq '"/usr/include/ncursesw/$header"' "$BUILDER" || fail "Ncurses wide-character header compatibility prefix is missing."
 terminators="$(grep -c '^CHROOT' "$BUILDER" || true)"
 [[ "$terminators" == 1 ]] || fail "Ncurses builder must have exactly one chroot here-document terminator."

@@ -1,0 +1,142 @@
+name: GLITCH//CORE Raspberry Pi 4B ARM64 LFS extra dependency — libmd
+on:
+  push:
+    branches: [ feature/arm64-raspberry-pi-4b ]
+    paths: [ "docs/ARM64-LIBMD-LFS-TRIGGER.md" ]
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: "Successful native ARM64 Chapter 7 run containing its rootfs checkpoint (blank = latest successful run)"
+        required: false
+        type: string
+      jobs:
+        description: "Parallel jobs inside LFS chroot"
+        required: true
+        default: "2"
+        type: string
+permissions:
+  actions: read
+  contents: read
+concurrency:
+  group: glitchcore-lfs-extra-libmd-arm64
+  cancel-in-progress: false
+jobs:
+  build-libmd:
+    name: Restore Chapter 7 ARM64 rootfs and install native libmd 1.3.0
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 180
+    env:
+      LFS: ${{ github.workspace }}/work-lfs-arm64/lfs
+      JOBS: ${{ inputs.jobs || '2' }}
+    steps:
+      - name: Checkout Raspberry Pi development branch
+        uses: actions/checkout@v4
+        with:
+          ref: feature/arm64-raspberry-pi-4b
+
+      - name: Select and verify successful native ARM64 Chapter 7 run and artifact
+        id: select-source-run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RUN_ID_INPUT: ${{ inputs.source_run_id }}
+        run: |
+          set -Eeuo pipefail
+          SOURCE_RUN_ID="$SOURCE_RUN_ID_INPUT"
+          if [[ -z "$SOURCE_RUN_ID" ]]; then
+            runs="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/arm64-pi4-chapter7.yml/runs?branch=feature/arm64-raspberry-pi-4b&status=success&per_page=50")"
+            SOURCE_RUN_ID="$(jq -er '
+              [.workflow_runs[]
+                | select(
+                    .status == "completed" and
+                    .conclusion == "success" and
+                    .head_branch == "feature/arm64-raspberry-pi-4b" and
+                    .name == "Build GLITCH//CORE Raspberry Pi 4B ARM64 LFS Chapter 7 on native ARM64"
+                  )
+              ]
+              | max_by(.created_at)
+              | .id
+            ' <<< "$runs")"
+          fi
+          [[ "$SOURCE_RUN_ID" =~ ^[0-9]+$ ]]
+          run_json="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN_ID")"
+          echo "Selected successful ARM64 Chapter 7 run: $SOURCE_RUN_ID"
+          echo "run_id=$SOURCE_RUN_ID" >> "$GITHUB_OUTPUT"
+          jq -e --arg run_id "$SOURCE_RUN_ID" '.id == ($run_id|tonumber) and .status == "completed" and .conclusion == "success" and .head_branch == "feature/arm64-raspberry-pi-4b" and .name == "Build GLITCH//CORE Raspberry Pi 4B ARM64 LFS Chapter 7 on native ARM64"' <<< "$run_json" >/dev/null
+          artifacts="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN_ID/artifacts")"
+          jq -e 'any(.artifacts[]; .name == "glitch-core-lfs-toolchain-chapter7-arm64" and .expired == false)' <<< "$artifacts" >/dev/null
+
+      - name: Download verified ARM64 Chapter 7 checkpoint
+        uses: actions/download-artifact@v4
+        with:
+          name: glitch-core-lfs-toolchain-chapter7-arm64
+          path: work-lfs-arm64
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: ${{ steps.select-source-run.outputs.run_id }}
+
+      - name: Restore and verify the native ARM64 LFS rootfs
+        run: |
+          set -Eeuo pipefail
+          archive=work-lfs-arm64/glitch-core-lfs-toolchain-chapter7-arm64.tar.gz
+          test -s "$archive"
+          tar -tzf "$archive" > "$RUNNER_TEMP/arm64-chapter7-list.txt"
+          grep -Fxq 'lfs/tools/.glitchcore-chapter7-temporary-tools-complete' "$RUNNER_TEMP/arm64-chapter7-list.txt"
+          tar -xzf "$archive" -C work-lfs-arm64
+          grep -Fxq 'LFS_BOOK=13.1-systemd' work-lfs-arm64/LFS-VERSION
+          grep -Fxq 'TARGET=aarch64-lfs-linux-gnu' work-lfs-arm64/LFS-VERSION
+          test -f "$LFS/tools/.glitchcore-chapter7-temporary-tools-complete"
+          test -x "$LFS/usr/bin/bash"
+          test -x "$LFS/usr/bin/gcc"
+          test -x "$LFS/usr/bin/make"
+          test -s "$LFS/usr/lib/ld-linux-aarch64.so.1"
+          readelf -h "$LFS/usr/bin/gcc" | grep -Eq 'Machine:.*AArch64'
+
+      - name: Install native ARM64 LFS chroot build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential binutils curl xz-utils
+
+      - name: Download and verify pinned libmd source
+        run: |
+          set -Eeuo pipefail
+          entry="$(awk -F'|' '$1=="libmd"{print; n++} END{if(n!=1)exit 1}' config/lfs-extra-sources.lock)"
+          IFS='|' read -r name version archive url checksum <<< "$entry"
+          curl --fail --location --retry 3 --silent --show-error "$url" --output "$LFS/sources/$archive"
+          printf '%s  %s\n' "$checksum" "$LFS/sources/$archive" | sha256sum --check --status
+
+      - name: Run libmd preflight tests and validate ARM64 target rootfs
+        run: |
+          set -Eeuo pipefail
+          bash scripts/lfs/test-lfs-libmd.sh
+          sudo bash scripts/lfs/build-lfs-libmd.sh --check-only "$LFS"
+
+      - name: Build, test and install libmd natively inside ARM64 LFS chroot
+        run: sudo --preserve-env=JOBS bash scripts/lfs/build-lfs-libmd.sh "$LFS"
+
+      - name: Verify native ARM64 libmd installation and provenance
+        run: |
+          set -Eeuo pipefail
+          test -f "$LFS/tools/.glitchcore-extra-libmd-complete"
+          test -e "$LFS/usr/lib/libmd.so.0"
+          test -f "$LFS/usr/include/md5.h"
+          test -s "$LFS/usr/share/glitch-core/build-info/libmd-1.3.0.txt"
+          grep -Fq 'Target: aarch64-lfs-linux-gnu' "$LFS/usr/share/glitch-core/build-info/libmd-1.3.0.txt"
+          sudo chroot "$LFS" /usr/bin/env -i PATH=/usr/bin:/usr/sbin /usr/bin/gcc --version
+
+      - name: Package native ARM64 LFS checkpoint with libmd
+        run: |
+          set -Eeuo pipefail
+          archive="$GITHUB_WORKSPACE/work-lfs-arm64/glitch-core-lfs-extra-libmd-arm64.tar.gz"
+          sudo bash scripts/lfs/package-arm64-chroot-checkpoint.sh "$GITHUB_WORKSPACE/work-lfs-arm64" "$archive" "$(id -u)" "$(id -g)"
+          test -s "$archive"
+          tar -tzf "$archive" > "$RUNNER_TEMP/arm64-libmd-list.txt"
+          grep -Fxq 'lfs/tools/.glitchcore-extra-libmd-complete' "$RUNNER_TEMP/arm64-libmd-list.txt"
+          grep -Fxq 'lfs/usr/share/glitch-core/build-info/libmd-1.3.0.txt' "$RUNNER_TEMP/arm64-libmd-list.txt"
+
+      - name: Upload native ARM64 libmd LFS checkpoint
+        uses: actions/upload-artifact@v4
+        with:
+          name: glitch-core-lfs-extra-libmd-arm64
+          path: work-lfs-arm64/glitch-core-lfs-extra-libmd-arm64.tar.gz
+          if-no-files-found: error
+          retention-days: 14

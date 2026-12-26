@@ -27,8 +27,9 @@ must verify `CONFIG_ARM64_4K_PAGES=y` and confirm
 
 Set these environment variables before running the builder:
 
-- `ROOTFS`: complete target rootfs containing systemd, native AArch64 APT
-  and dpkg, LXQt session, ALSA utilities and Mesa EGL.
+- `ROOTFS`: complete target rootfs containing systemd and native AArch64 APT
+  and dpkg. The default console-first image does not require LXQt, ALSA or Mesa EGL.
+  Set `REQUIRE_DESKTOP=1` only after those desktop/audio components are installed.
 - `BOOT_FILES_DIR`: directory containing `kernel_2712.img`,
   `bcm2712-rpi-5-b.dtb`, and the matching `overlays/` directory.
 - `KERNEL_MODULES_DIR`: modules installed by the exact kernel build used

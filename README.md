@@ -197,7 +197,10 @@ manifest, packages it with the SDK and inspects the resulting archive.
 The native x86_64 APT 3.0.4 installation workflow passed on 24 December 2026.
 The temporary dpkg package lifecycle smoke test, OpenSSL/LZ4 builds, APT
 installation, CLI checks and safe repository defaults all completed
-successfully. The workflow uploaded a target-native APT checkpoint:
+successfully. This is a package-manager checkpoint in a partial LFS chroot,
+not a complete bootable LFS rootfs: systemd, the full Chapter 8 base, Xorg,
+Mesa and MATE still need to be built and integrated. The workflow uploaded
+a target-native APT checkpoint:
 [Actions run #51575146574](https://github.com/test123444678976/GLITCH-CORE/actions/runs/51575146574).
 
 The follow-on audio workflow did not complete: Ncurses reached the staged

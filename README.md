@@ -208,3 +208,20 @@ install and then the target-side post-install validation returned exit code 1.
 ALSA steps were skipped. The failure must be diagnosed and the workflow rerun;
 audio remains an open target milestone:
 [Actions run #51578115271](https://github.com/test123444678976/GLITCH-CORE/actions/runs/51578115271).
+
+## 26 December 2026 — current LFS coverage and CI status
+
+The native x86_64 APT 3.0.4 checkpoint passed in Actions run
+[#51994609972](https://github.com/test123444678976/GLITCH-CORE/actions/runs/51994609972).
+This remains a partial LFS chroot, not a bootable system. The Chapter 8
+inventory contains 80 packages; an audit of this branch currently finds
+explicit per-package build scripts for 17 of those entries. The remaining
+package builders and their dependency checkpoints must be implemented before
+claiming a complete Chapter 8 base or starting a final systemd integration.
+
+The ALSA/Ncurses pipeline has been repaired after its regression test exposed
+an unset packager variable, duplicated test content and a checksum-manifest
+formatting error. A fresh native x86_64 audio workflow is queued:
+[Actions run #52002222533](https://github.com/test123444678976/GLITCH-CORE/actions/runs/52002222533).
+MATE validation passed after the test-harness cleanup, but this is preflight
+validation only; MATE itself is not yet compiled or installed.

@@ -41,3 +41,6 @@ integration.
 Checksum diagnostic follow-up: corrected the checksum input line to emit a real newline, rather than a literal backslash-n in the filename field.
 
 25 December 2026: the ALSA Utilities build now smoke-tests only non-interactive version commands and checks the interactive mixer executable is present without requiring a TTY or sound device. This avoids treating a headless CI environment as a hardware playback failure.
+
+
+<!-- CI retrigger 2026-12-26: execute the active x86_64 / Raspberry Pi 5 build pipeline after current fixes -->

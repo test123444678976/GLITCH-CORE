@@ -89,14 +89,14 @@ LXQt inventories and build order are in `config/lxqt-stack.txt` and `config/lxqt
 ## Release gates still open
 
 1. Reproduce the successful native ARM64 APT checkpoint from a clean workflow run.
-2. Fix Ncurses 6.6 and complete ALSA userspace; validate audio on the physical Pi 5.
+2. Fix the Ncurses post-install validation failure, complete ALSA userspace, and validate audio on the physical Pi 5.
 3. Build and validate the Pi 5 kernel, modules, Device Tree and boot configuration. The pinned BCM2712 kernel workflow uses Raspberry Pi Linux commit `ba32401d1a428be5a16e4900d03ec8334f8e5a42`.
 4. Assemble a console-first SD image from the successful native APT and kernel artifacts using `.github/workflows/arm64-pi5-image.yml`.
-4. Produce the first SD image and reach a systemd console login on the physical Pi 5.
-5. Validate USB, Ethernet, Wi-Fi, Bluetooth, HDMI/display and RP1 paths on hardware.
-6. Complete signed repository metadata and APT update/install/upgrade/remove tests.
-7. Integrate X.Org/Mesa and LXQt, then test a graphical session.
-8. Add Calamares only after the live/install environment, partitioning and recovery paths are independently tested.
+5. Produce the first SD image and reach a systemd console login on the physical Pi 5.
+6. Validate USB, Ethernet, Wi-Fi, Bluetooth, HDMI/display and RP1 paths on hardware.
+7. Complete signed repository metadata and APT update/install/upgrade/remove tests.
+8. Integrate X.Org/Mesa and LXQt, then test a graphical session.
+9. Add Calamares only after the live/install environment, partitioning and recovery paths are independently tested.
 
 ## Archive policy
 

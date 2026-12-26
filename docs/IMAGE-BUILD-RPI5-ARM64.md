@@ -65,3 +65,6 @@ bash scripts/lfs/validate-arm64-pi5-target.sh
 bash scripts/lfs/test-arm64-pi5-target.sh
 bash scripts/image/test-rpi5-image-builder.sh
 ```
+
+
+<!-- CI retrigger 2026-12-26: validate and assemble the console-first Raspberry Pi 5 SD image from current successful checkpoints -->

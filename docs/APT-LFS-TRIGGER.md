@@ -44,3 +44,6 @@ The latest APT attempt restored dpkg and passed its native dpkg smoke test; Open
 24 December 2026 follow-up: LZ4 preflight test repaired. CHROOT delimiter count now uses a plain grep count without nested test parsing; duplicate trailing test body removed. Rerun after this commit validates the corrected test.
 
 Final LZ4 regression assertion: the builder has one here-document, represented by two literal CHROOT markers (opening and closing). The preflight now expects exactly two matches.
+
+
+<!-- CI retrigger 2026-12-26: execute the active x86_64 / Raspberry Pi 5 build pipeline after current fixes -->

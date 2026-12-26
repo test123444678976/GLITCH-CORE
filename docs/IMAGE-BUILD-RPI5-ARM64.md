@@ -68,3 +68,6 @@ bash scripts/image/test-rpi5-image-builder.sh
 
 
 <!-- CI retrigger 2026-12-26: validate and assemble the console-first Raspberry Pi 5 SD image from current successful checkpoints -->
+
+
+<!-- CI retrigger 2026-12-26: retry SD image assembly after excluding build-only rootfs tool/source directories -->

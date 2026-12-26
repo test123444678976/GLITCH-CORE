@@ -1,5 +1,5 @@
 # GLITCH//CORE — proposed LXQt build order
-# Target: Raspberry Pi 4B, AArch64, LFS 13.1-systemd, 2 GiB RAM.
+# Target: Raspberry Pi 5, AArch64, LFS 13.1-systemd, 4 GiB RAM.
 # Planning only. Pin exact versions, URLs and SHA-256 values before building.
 
 ## Gate 0 — completed native LFS base
@@ -9,15 +9,15 @@
 - Native AArch64 dpkg and APT installed and tested inside the target rootfs.
 
 ## Stage 1 — device and graphics foundations
-- Linux kernel configured for BCM2711, Device Tree, MMC, USB, Ethernet and Wi-Fi.
-- Raspberry Pi firmware and overlays matched to the selected kernel.
+- Raspberry Pi 5 BCM2712 kernel, RP1/PCIe, Device Tree and boot configuration.
+- Validate USB, Ethernet, Wi-Fi firmware and RP1 device paths on the Pi 5.
 - libdrm, libinput, libevdev, mtdev and X.Org protocol dependencies.
-- Mesa configured for the Pi VC4/V3D driver stack; retain software rendering as fallback.
-- Do not claim acceleration until a real Pi test confirms the renderer.
+- Mesa configured for the Pi 5 V3D/DRM stack; retain software rendering as fallback.
+- Do not claim acceleration until a real Pi 5 test confirms the renderer.
 
 ## Stage 2 — X.Org
 - Build X.Org server, xinit, xauth, xkeyboard-config and xf86-input-libinput.
-- Validate a minimal X session on the physical Pi before adding LXQt.
+- Validate a minimal X session on the physical Pi 5 before adding LXQt.
 
 ## Stage 3 — Qt base
 - Build QtBase first, then QtTools, QtSvg and only the Qt modules required by LXQt.
@@ -35,9 +35,9 @@
 - Integrate systemd-logind, D-Bus, polkit and NetworkManager.
 - Add removable-media integration only after udisks2/GVFS tests.
 
-## Raspberry Pi acceptance gates
+## Raspberry Pi 5 acceptance gates
 - Every installed executable and shared library is AArch64.
-- HDMI display, keyboard, mouse, USB and network work on the physical Pi 4B.
-- VC4/V3D acceleration is verified; software rendering remains a fallback.
-- Measure idle memory and memory during a normal LXQt session on the 2 GiB board.
+- HDMI display, keyboard, mouse, USB and network work on the physical Pi 5.
+- V3D acceleration is verified; software rendering remains a fallback.
+- Measure idle memory and memory during a normal LXQt session on the 4 GiB board.
 - Keep optional services and applications out until the base desktop is stable.

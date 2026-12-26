@@ -241,4 +241,3 @@ if [[ "$STAGE" == utils || "$STAGE" == all ]]; then
   fi
 fi
 echo "GLITCH//CORE ALSA $STAGE: PASSED (target=$TARGET_ARCH)"
-CHROOT

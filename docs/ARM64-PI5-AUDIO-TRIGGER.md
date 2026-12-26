@@ -11,3 +11,6 @@ The Pi 5-native APT 3.0.4 checkpoint completed successfully in Actions run
 [#51773209053](https://github.com/test123444678976/GLITCH-CORE/actions/runs/51773209053)
 and published artifact `glitch-core-lfs-chapter8-apt-cli-arm64`.
 This commit triggers the Pi 5 Ncurses/ALSA build against that checkpoint.
+
+
+<!-- CI retrigger 2026-12-26: execute the active x86_64 / Raspberry Pi 5 build pipeline after current fixes -->

@@ -50,3 +50,5 @@ Checksum diagnostic follow-up: corrected the checksum input line to emit a real 
 
 
 <!-- CI retrigger 2026-12-26: retry after correcting the CHROOT regression assertion itself -->
+
+Retrigger native x86_64 ALSA checkpoint after test harness repair.

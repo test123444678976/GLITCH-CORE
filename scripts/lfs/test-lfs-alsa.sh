@@ -6,7 +6,8 @@ LOCK="$ROOT/config/lfs-extra-sources.lock"
 fail(){ echo "ERROR: $*" >&2; exit 1; }
 
 bash -n "$BUILDER" || fail "Native LFS ALSA builder has invalid Bash syntax."
-terminators="$(grep -c '^CHROOT"$ROOT/scripts/lfs/package-chapter8-checkpoint.sh"
+terminators="$(grep -c '^CHROOT$' "$BUILDER" || true)"
+[[ "$terminators" == 1 ]] || fail "ALSA builder must have exactly one closing CHROOT here-document marker."
 bash -n "$PACKAGER" || fail "Chapter 8 checkpoint packager has invalid Bash syntax."
 grep -Fq 'ch8|extra' "$PACKAGER" || fail "Chapter 8 checkpoint packager must accept validated extra-package markers."
 read_pin(){

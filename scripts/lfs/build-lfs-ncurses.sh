@@ -129,7 +129,7 @@ if [[ -e /usr/lib/libncurses.so && ! -L /usr/lib/libncurses.so ]]; then
   echo "Refusing to replace non-symlink /usr/lib/libncurses.so" >&2
   exit 1
 fi
-ln -sfnv libncursesw.so /usr/lib/libncurses.so
+ln -sfnv libncursesw.so.6.6 /usr/lib/libncurses.so
 
 test -s /usr/include/ncursesw/curses.h
 test -s /usr/include/curses.h

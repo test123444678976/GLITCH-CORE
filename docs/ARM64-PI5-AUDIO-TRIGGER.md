@@ -17,3 +17,6 @@ This commit triggers the Pi 5 Ncurses/ALSA build against that checkpoint.
 
 
 <!-- CI retrigger 2026-12-26: retry ALSA after removing the duplicate trailing CHROOT command and adding a terminator regression check -->
+
+
+<!-- CI retrigger 2026-12-26: retry after correcting the CHROOT regression assertion itself -->

@@ -38,7 +38,7 @@ verify_source(){
   else
     curl --fail --location --retry 3 --retry-all-errors --connect-timeout 20 --max-time 180 --silent --show-error "$url" --output "$T/$archive"
   fi
-  printf '%s  %s\\n' "$sha" "$T/$archive" | sha256sum --check --status || fail "ALSA source SHA-256 mismatch: $archive"
+  printf '%s  %s\n' "$sha" "$T/$archive" | sha256sum --check --status || fail "ALSA source SHA-256 mismatch: $archive"
 }
 verify_source LIB "$LIB_ARCHIVE" "$LIB_URL" "$LIB_SHA"
 verify_source UTILS "$UTILS_ARCHIVE" "$UTILS_URL" "$UTILS_SHA"

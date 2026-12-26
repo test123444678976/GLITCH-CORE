@@ -36,7 +36,7 @@ The native ARM64 APT workflow completed successfully on the Pi 5 development bra
 
 Pi 5 branch run: [#51773209053](https://github.com/test123444678976/GLITCH-CORE/actions/runs/51773209053). The resulting artifact `glitch-core-lfs-chapter8-apt-cli-arm64` is available for the Pi 5 audio and image workflows. The original generic ARM64 bootstrap run is [#51575152696](https://github.com/test123444678976/GLITCH-CORE/actions/runs/51575152696).
 
-This is a major milestone, but it does **not** yet prove signed repository metadata, `apt update`, installation/upgrading from a live GLITCH//CORE repository, or a complete bootable target image. Keep repositories disabled until the project signing key and signed Release metadata are ready.
+This is a major package-manager milestone, not a complete bootable target rootfs. The checkpoint currently contains native APT/dpkg but does **not** contain the systemd executable or `/sbin/init`; the first SD-image workflow correctly refused to package it as a bootable system (run [#51994935275](https://github.com/test123444678976/GLITCH-CORE/actions/runs/51994935275)). Signed repository metadata, `apt update`, installation/upgrading from a live GLITCH//CORE repository, and the complete LFS Chapter 8 base are also still open. Keep repositories disabled until the project signing key and signed Release metadata are ready.
 
 ## Audio progress
 
@@ -88,11 +88,11 @@ LXQt inventories and build order are in `config/lxqt-stack.txt` and `config/lxqt
 
 ## Release gates still open
 
-1. Reproduce the successful native ARM64 APT checkpoint from a clean workflow run.
-2. Fix the Ncurses post-install validation failure, complete ALSA userspace, and validate audio on the physical Pi 5.
-3. Build and validate the Pi 5 kernel, modules, Device Tree and boot configuration. The pinned BCM2712 kernel workflow uses Raspberry Pi Linux commit `ba32401d1a428be5a16e4900d03ec8334f8e5a42`.
-4. Assemble a console-first SD image from the successful native APT and kernel artifacts using `.github/workflows/arm64-pi5-image.yml`.
-5. Produce the first SD image and reach a systemd console login on the physical Pi 5.
+1. Complete the missing LFS Chapter 8 base, including systemd and `/sbin/init`, on the Pi 5 target rootfs.
+2. Reproduce the successful native ARM64 APT checkpoint and keep the signed repository disabled until Release metadata is ready.
+3. Complete ALSA userspace and validate audio on the physical Pi 5; a duplicate trailing `CHROOT` command in the ALSA builder has been fixed and the retry is running.
+4. Build and validate the Pi 5 kernel, modules, Device Tree and boot configuration. The pinned BCM2712 kernel workflow uses Raspberry Pi Linux commit `ba32401d1a428be5a16e4900d03ec8334f8e5a42`.
+5. Assemble a console-first SD image only after the rootfs contains systemd, `/sbin/init`, APT/dpkg and matching Pi 5 kernel artifacts.
 6. Validate USB, Ethernet, Wi-Fi, Bluetooth, HDMI/display and RP1 paths on hardware.
 7. Complete signed repository metadata and APT update/install/upgrade/remove tests.
 8. Integrate X.Org/Mesa and LXQt, then test a graphical session.

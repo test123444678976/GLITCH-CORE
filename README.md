@@ -2,14 +2,16 @@
 
 Experimental independent x86_64 Linux distribution project.
 
-## Current status (November 2026)
+## Current status (26 December 2026)
 
 GLITCH//CORE is being developed as an independent Linux From Scratch (LFS)
 13.1-systemd-based distribution. Debian is **not** the operating-system base.
 
 The current bootable ISO is still a BusyBox rescue prototype. It is useful
 for checking the kernel, GRUB and initramfs, but it is **not** the finished
-desktop operating system.
+desktop operating system. Native x86_64 APT 3.0.4 and dpkg have passed their
+LFS target CLI and temporary package lifecycle checks; this does not yet make
+the rescue ISO a complete LFS desktop image.
 
 ## Desktop target: MATE
 
@@ -198,7 +200,8 @@ installation, CLI checks and safe repository defaults all completed
 successfully. The workflow uploaded a target-native APT checkpoint:
 [Actions run #51575146574](https://github.com/test123444678976/GLITCH-CORE/actions/runs/51575146574).
 
-The follow-on audio workflow did not complete: it failed while downloading
-the Ncurses 6.6 source, before ALSA build steps. Audio therefore remains an
-open target milestone:
+The follow-on audio workflow did not complete: Ncurses reached the staged
+install and then the target-side post-install validation returned exit code 1.
+ALSA steps were skipped. The failure must be diagnosed and the workflow rerun;
+audio remains an open target milestone:
 [Actions run #51578115271](https://github.com/test123444678976/GLITCH-CORE/actions/runs/51578115271).

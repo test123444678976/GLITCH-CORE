@@ -28,8 +28,8 @@ IFS='|' read -r _ _ UTILS_ARCHIVE UTILS_URL UTILS_SHA <<< "$UTILS_LINE"
 command -v sha256sum >/dev/null || fail "sha256sum is required."
 T="$(mktemp -d)"
 trap 'rm -rf "$T"' EXIT
-for item in "LIB:$LIB_ARCHIVE:$LIB_URL:$LIB_SHA" "UTILS:$UTILS_ARCHIVE:$UTILS_URL:$UTILS_SHA"; do
-  IFS=: read -r kind archive url sha <<< "$item"
+verify_source(){
+  local kind="$1" archive="$2" url="$3" sha="$4" variable source_path
   variable="ALSA_${kind}_SOURCE_ARCHIVE"
   source_path="${!variable:-}"
   if [[ -n "$source_path" ]]; then
@@ -38,8 +38,10 @@ for item in "LIB:$LIB_ARCHIVE:$LIB_URL:$LIB_SHA" "UTILS:$UTILS_ARCHIVE:$UTILS_UR
   else
     curl --fail --location --retry 3 --retry-all-errors --connect-timeout 20 --max-time 180 --silent --show-error "$url" --output "$T/$archive"
   fi
-  printf '%s  %s\n' "$sha" "$T/$archive" | sha256sum --check --status || fail "ALSA source SHA-256 mismatch: $archive"
-done
+  printf '%s  %s\\n' "$sha" "$T/$archive" | sha256sum --check --status || fail "ALSA source SHA-256 mismatch: $archive"
+}
+verify_source LIB "$LIB_ARCHIVE" "$LIB_URL" "$LIB_SHA"
+verify_source UTILS "$UTILS_ARCHIVE" "$UTILS_URL" "$UTILS_SHA"
 tar -tjf "$T/$LIB_ARCHIVE" > "$T/alsa-lib-list.txt" || fail "Cannot read ALSA Library source archive."
 tar -tjf "$T/$UTILS_ARCHIVE" > "$T/alsa-utils-list.txt" || fail "Cannot read ALSA Utilities source archive."
 grep -Fxq 'alsa-lib-1.2.16.1/configure' "$T/alsa-lib-list.txt" || fail "ALSA Library configure script missing."

@@ -96,12 +96,19 @@ jobs:
           # Stream only the installed system out of the CI checkpoint. The
           # temporary toolchain and source archives are build-only and are
           # deliberately excluded to conserve runner disk space.
-          tar --numeric-owner --exclude='lfs/tools' --exclude='lfs/sources' -xzf "$archive" -C rootfs
+          tar --numeric-owner --exclude='lfs/tools' --exclude='lfs/tools/**' --exclude='lfs/sources' --exclude='lfs/sources/**' -xzf "$archive" -C rootfs
+          # GNU tar may preserve the empty directory entries even when their
+          # contents are excluded. Remove these build-only trees explicitly.
+          rm -rf rootfs/lfs/tools rootfs/lfs/sources
           test ! -e rootfs/lfs/tools
           test ! -e rootfs/lfs/sources
           test -x rootfs/lfs/usr/bin/apt-get
           test -x rootfs/lfs/usr/bin/dpkg
-          test -x rootfs/lfs/usr/lib/systemd/systemd || test -x rootfs/lfs/lib/systemd/systemd
+          if [[ ! -x rootfs/lfs/usr/lib/systemd/systemd && ! -x rootfs/lfs/lib/systemd/systemd ]]; then
+            echo "LFS checkpoint is missing systemd; cannot create a bootable Pi 5 image." >&2
+            find rootfs/lfs -maxdepth 5 \( -name systemd -o -name init \) -ls || true
+            exit 1
+          fi
           test -s kernel-artifact/boot/kernel_2712.img
           test -s kernel-artifact/boot/bcm2712-rpi-5-b.dtb
           test -d kernel-artifact/modules/lib/modules

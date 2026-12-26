@@ -5,6 +5,7 @@ on:
     branches: [ feature/arm64-raspberry-pi-5 ]
     paths:
       - 'docs/ARM64-PI5-IMAGE-TRIGGER.md'
+      - 'docs/IMAGE-BUILD-RPI5-ARM64.md'
   workflow_dispatch:
     inputs:
       image_size_mib:

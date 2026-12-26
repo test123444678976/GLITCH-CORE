@@ -101,3 +101,24 @@ LXQt inventories and build order are in `config/lxqt-stack.txt` and `config/lxqt
 ## Archive policy
 
 Pi 4-specific material remains available in the inherited history and legacy branch. Files specific to x86_64/MATE remain under `trash-can/` on this ARM64 branch rather than being deleted. The x86_64 branch remains the place for active MATE development. The repository `main` branch is not modified by this work.
+
+## 26 December 2026 — current Pi 5 LFS coverage and CI status
+
+The native ARM64 APT 3.0.4 checkpoint verification passed in Actions run
+[#51994838592](https://github.com/test123444678976/GLITCH-CORE/actions/runs/51994838592),
+and the BCM2712 kernel, modules and Device Trees passed in run
+[#51994621852](https://github.com/test123444678976/GLITCH-CORE/actions/runs/51994621852).
+The 80-package Chapter 8 inventory currently has explicit per-package build
+scripts for 14 entries on this branch. The other package builders, including
+the dependencies required before systemd, remain outstanding. The existing
+APT artifact is not a complete bootable rootfs.
+
+The ALSA/Ncurses pipeline regression tests were repaired after CI identified
+an unset packager variable, duplicated test content and a checksum-manifest
+formatting error. A fresh native Pi 5 ARM64 audio workflow is queued:
+[Actions run #52002227605](https://github.com/test123444678976/GLITCH-CORE/actions/runs/52002227605).
+
+The console SD-image workflow correctly refuses to package the current
+checkpoint because systemd and /sbin/init are absent. Do not treat the
+failed image attempt as an image artifact:
+[Actions run #51994935275](https://github.com/test123444678976/GLITCH-CORE/actions/runs/51994935275).

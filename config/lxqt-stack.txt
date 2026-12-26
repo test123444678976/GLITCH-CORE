@@ -1,5 +1,5 @@
 # GLITCH//CORE LXQt desktop stack
-# Target: Raspberry Pi 4B, AArch64, LFS 13.1-systemd, 2 GiB RAM.
+# Target: Raspberry Pi 5, AArch64, LFS 13.1-systemd, 4 GiB RAM.
 # Inventory only: not a pinned package list and not proof of installation.
 
 [graphics-foundations]

@@ -30,3 +30,6 @@ Kernel config follow-up: VC4 and V3D remain loadable modules (`=m`) as in the Ra
 The kernel fragment now explicitly enables the Pi 5 microSD/SDHCI path, ext4/MBR root partition support, and the RP1 MACB Ethernet driver. These are checked after `olddefconfig` so the first boot can mount the root filesystem without an initramfs.
 
 Kernel workflow staging fix: create the workspace parent directory and output directory before cloning the pinned source or writing build provenance.
+
+
+<!-- CI retrigger 2026-12-26: execute the active x86_64 / Raspberry Pi 5 build pipeline after current fixes -->

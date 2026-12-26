@@ -5,3 +5,6 @@ This file intentionally triggers `.github/workflows/arm64-pi5-apt.yml` on the Pi
 APT workflow file is now present on this branch; this commit triggers the Pi 5-native APT rebuild.
 
 Trigger path aligned with the Pi 5 workflow.
+
+
+<!-- CI retrigger 2026-12-26: verify the existing Pi 5-native APT/dpkg checkpoint without invoking the legacy Pi 4 bootstrap -->

@@ -22,3 +22,5 @@ This commit triggers the Pi 5 Ncurses/ALSA build against that checkpoint.
 <!-- CI retrigger 2026-12-26: retry after correcting the CHROOT regression assertion itself -->
 
 Retrigger native Raspberry Pi 5 ARM64 ALSA checkpoint after test harness repair.
+
+Retry Raspberry Pi 5 ALSA after correcting the source-checksum manifest newline.

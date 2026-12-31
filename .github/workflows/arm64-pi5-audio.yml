@@ -211,6 +211,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: glitch-core-lfs-chapter8-audio-arm64
-          path: $GITHUB_WORKSPACE/work-lfs-arm64/glitch-core-lfs-chapter8-audio-arm64.tar.gz
+          path: work-lfs-arm64/glitch-core-lfs-chapter8-audio-arm64.tar.gz
           if-no-files-found: error
           retention-days: 14

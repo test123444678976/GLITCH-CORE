@@ -33,7 +33,6 @@ integration.
 
 24 December 2026 follow-up: the first Ncurses run exposed a missing compatibility include prefix (`/usr/include/ncursesw`). The builder now creates relative header links under that prefix after staging Ncurses, and its regression test checks this behavior. The audio workflow is retriggered from this fix; ALSA still awaits a successful Ncurses stage.
 
-
 25 December 2026 diagnostic update: the latest x86_64 audio workflow reached the Ncurses source-verification step and exited before compilation. The workflow now prints the exact LFS source URL, number of matching checksum entries, and a visible checksum result so the next run identifies whether the restored checkpoint has a missing or mismatched Ncurses checksum. The Ncurses 6.6 version check now accepts upstream patch-level version strings such as 6.6.20251230.
 
 25 December 2026: corrected an over-escaped slash in the workflow's awk URL matcher; the source-selection step now matches the official ncurses-6.6 URL and will report checksum failures explicitly.
@@ -42,15 +41,14 @@ Checksum diagnostic follow-up: corrected the checksum input line to emit a real 
 
 25 December 2026: the ALSA Utilities build now smoke-tests only non-interactive version commands and checks the interactive mixer executable is present without requiring a TTY or sound device. This avoids treating a headless CI environment as a hardware playback failure.
 
-
 <!-- CI retrigger 2026-12-26: execute the active x86_64 / Raspberry Pi 5 build pipeline after current fixes -->
 
-
 <!-- CI retrigger 2026-12-26: retry ALSA after removing the duplicate trailing CHROOT command and adding a terminator regression check -->
-
 
 <!-- CI retrigger 2026-12-26: retry after correcting the CHROOT regression assertion itself -->
 
 Retrigger native x86_64 ALSA checkpoint after test harness repair.
 
 Retry ALSA after correcting the source-checksum manifest newline.
+
+31 December 2026: retrigger the native x86_64 Ncurses/ALSA checkpoint after fixing the artifact upload path. The previous run completed build, verification and checkpoint packaging; only the upload step failed. This artifact remains a rootfs checkpoint, not an ISO or hardware-audio certification.
